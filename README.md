@@ -12,11 +12,34 @@ Rich GeoNB vector layers: nb_drill_holes.gpkg (15,403 collars) and nb_mineral_oc
 
 Checking the retained data/processed/rasters_reprojected/ grids on the 100 m master extent (804,332 pixels = 8,043.3 km²) shows why:
 
-Coverage Rule	Valid Area (100 m grid)	% of Master Grid	Impact on the 45 Known VMS Deposits
-Option A (100% non-zero across all 43 sanitized bands)	605.9 km² (60,588 px)	7.5%	Unusable — drops over half of the deposits (e.g., mag_rmi_bmc_combined1 is 0 at 22/45 deposits, rad_k_bmc at 6/45, gra_ggr_hgm_bmc at 4/45)
-Option A (relaxed to FFT mag/grav + non-zero K/Th/U + geochem)	2,029.3 km² (202,931 px)	25.2%	Drops deposits where radiometrics are 0-padded (>= 6/45 lost)
-Option B (>= 80% valid sanitized features)	3,960.9 km² (396,086 px)	49.2%	Preserves 45 / 45 deposits (min = 83.7%, median = 97.7% valid features)
-Option B (slightly looser >= 70%)	4,763.6 km² (476,357 px)	59.2%	Preserves 45 / 45 deposits, but expands into the outer mag/geochem-only rim
+Ran measure valid area under strict vs footprint-matched options
+Ran compute exact camp area across Option B coverage thresholds
+
+**Option B (Footprint-Matched Coverage Mask, `>= 80%` valid sanitized features)** is strongly the better choice for this dataset—and **Option A (Strict 100% Overlap)** is actually destructive here.
+
+Checking the retained `data/processed/rasters_reprojected/` grids on the 100 m master extent (`804,332` pixels = `8,043.3 km²`) shows why:
+
+| Coverage Rule | Valid Area (`100 m` grid) | % of Master Grid | Impact on the 45 Known VMS Deposits |
+|---|---:|---:|---|
+| **Option A** (`100%` non-zero across all 43 sanitized bands) | **605.9 km²** (`60,588` px) | **7.5%** | **Unusable** — drops over half of the deposits (e.g., `mag_rmi_bmc_combined1` is `0` at 22/45 deposits, `rad_k_bmc` at 6/45, `gra_ggr_hgm_bmc` at 4/45) |
+| **Option A (relaxed to FFT mag/grav + non-zero K/Th/U + geochem)** | **2,029.3 km²** (`202,931` px) | **25.2%** | Drops deposits where radiometrics are `0`-padded (`>= 6/45` lost) |
+| **Option B** (`>= 80%` valid sanitized features) | **3,960.9 km²** (`396,086` px) | **49.2%** | **Preserves 45 / 45 deposits** (`min = 83.7%`, `median = 97.7%` valid features) |
+| **Option B (slightly looser `>= 70%`)** | **4,763.6 km²** (`476,357` px) | **59.2%** | Preserves 45 / 45 deposits, but expands into the outer mag/geochem-only rim |
+
+---
+
+### Why Option B (`>= 80%`) Wins Here
+
+1. **Preserves all 45 positive deposits**: With only 45 VMS deposits total, losing 6–22 positives under Option A severely weakens spatial cross-validation. At `>= 80%` valid sanitized features, **all 45 deposits remain** while the prediction domain (`3,960.9 km²`) matches the core Bathurst Mining Camp footprint.
+2. **Keeps ample verified negatives**: Inside the active radiometric + gravity + magnetic footprint (with `>= 1,500 m` VMS guard and `>= 1,000 m` Cu/Zn/Pb/Ag/Au occurrence guard), **1,213 GeoNB drillholes** remain available for declustered negative sampling.
+3. **Eliminates survey-edge leakage without sacrificing coverage**: Requiring negatives to meet the same `>= 80%` valid-feature threshold (and matching missingness rates / using `0 -> NaN` border masking + fold-internal imputation) prevents the model from equating missing/zero gravity or radiometrics with *"barren."*
+
+---
+
+### Two Practical Refinements to Pair with Option B
+
+1. **Drop or de-emphasize `mag_rmi_bmc_combined1` (keep its FFT derivatives)**: Because `mag_rmi_bmc_combined1` is `0` at `70.4%` of pixels (and `22/45` deposits) due to `uint8` stretching, whereas its Fourier derivatives (`mag_rmi_as_bmc`, `mag_rmi_fvd_bmc`, `mag_rmi_tdr_bmc`, `mag_rmi_thg_bmc`) are continuous and non-zero at `45/45` deposits, relying on the continuous derivatives avoids artificial `0`/`NaN` gaps on magnetics.
+2. **Add a sensor-coverage flag on output targets**: Alongside the prospectivity score on the `3,960.9 km²` Option B map, attach `n_sensors_valid` (or `%` valid features) to every extracted target polygon so geologists can immediately see whether an anomaly is backed by all four sensors (magnetics + gravity + radiometrics + till geochemistry) or missing one radiometric/gravity band.
 
 The numbers (2493088..2562388, etc.) are Easting (west-to-east) coordinates in metres in EPSG:2953 (NAD83 / New Brunswick Double Stereographic). Looking at both Easting and Northing bounds:
 
