@@ -9,11 +9,18 @@ Raw geophysical 0-padding & ratio blowups: The 7 raw GeoTIFFs in data/raw/raster
 Different sensor footprints: Gravity (2493088..2562388), radiometrics (2482075..2567225), and magnetics (2481060..2576360) cover different extents, while till IDW layers cover province-wide bounds.
 Rich GeoNB vector layers: nb_drill_holes.gpkg (15,403 collars) and nb_mineral_occurrences.gpkg (1,208 occurrences) provide enough verified locations to avoid survey-edge pseudo-absence artifacts (1,213 drillholes survive >= 1,500 m VMS guard + >= 1,000 m Cu/Zn/Pb/Ag/Au occurrence guard + active radiometric/gravity coverage).
 
+The numbers (2493088..2562388, etc.) are Easting (west-to-east) coordinates in metres in EPSG:2953 (NAD83 / New Brunswick Double Stereographic). (In addition, the raw airborne geophysical grids are irregular survey polygons padded with 0s inside those rectangles.)
 
-Checking the retained data/processed/rasters_reprojected/ grids on the 100 m master extent (804,332 pixels = 8,043.3 km²) shows why:
+**Why This Matters for MPM**
+If all 43 rasters are stacked onto the 95.3 × 84.4 km magnetic grid without accounting for their different footprints:
 
-Ran measure valid area under strict vs footprint-matched options
-Ran compute exact camp area across Option B coverage thresholds
+**Missing features around the outer ring:** Points or pixels in the outer ~12–14 km rim have Magnetics + Till Geochemistry, but no Gravity (and on the eastern ~9 km strip, no Radiometrics). Those missing layers become NaN (or 0 if borders aren't masked).
+**Survey-boundary bias ("missingness = barren" leakage):** Most known VMS deposits sit inside the dense central core where Gravity and Radiometrics were flown. If negative points (barren holes or pseudo-absences) are sampled across the wider magnetic/till box—where Gravity or Radiometrics are missing or 0-padded—the model learns "outside the gravity/radiometric survey = barren" instead of real mineralization geology.
+**Imputation artifacts on the final map:** When predicting across the full 95.3 × 84.4 km box, every pixel outside the Gravity footprint gets its missing Gravity values filled with a single constant (the training median), creating artificial steps or flat background predictions along the rectangle edges.
+
+**How to Handle It in the Workflow**
+Option A — Strict Common Overlap (cleanest for physics consistency): Restrict modeling and mapping to the inner core where Magnetics, Gravity, Radiometrics, and Till Geochemistry all overlap with real (non-zero-padded) data.
+Option B — Footprint-Matched Coverage Mask: Keep the wider camp extent where most sensors overlap (e.g., >= 80% valid non-zero features), and require negative training points to come from the exact same sensor coverage distribution as the positive deposits so missingness never correlates with the label.
 
 **Option B (Footprint-Matched Coverage Mask, `>= 80%` valid sanitized features)** is strongly the better choice for this dataset—and **Option A (Strict 100% Overlap)** is actually destructive here.
 
@@ -41,21 +48,6 @@ Checking the retained `data/processed/rasters_reprojected/` grids on the 100 m m
 1. **Drop or de-emphasize `mag_rmi_bmc_combined1` (keep its FFT derivatives)**: Because `mag_rmi_bmc_combined1` is `0` at `70.4%` of pixels (and `22/45` deposits) due to `uint8` stretching, whereas its Fourier derivatives (`mag_rmi_as_bmc`, `mag_rmi_fvd_bmc`, `mag_rmi_tdr_bmc`, `mag_rmi_thg_bmc`) are continuous and non-zero at `45/45` deposits, relying on the continuous derivatives avoids artificial `0`/`NaN` gaps on magnetics.
 2. **Add a sensor-coverage flag on output targets**: Alongside the prospectivity score on the `3,960.9 km²` Option B map, attach `n_sensors_valid` (or `%` valid features) to every extracted target polygon so geologists can immediately see whether an anomaly is backed by all four sensors (magnetics + gravity + radiometrics + till geochemistry) or missing one radiometric/gravity band.
 
-The numbers (2493088..2562388, etc.) are Easting (west-to-east) coordinates in metres in EPSG:2953 (NAD83 / New Brunswick Double Stereographic). Looking at both Easting and Northing bounds:
-
-(In addition, the raw airborne geophysical grids are irregular survey polygons padded with 0s inside those rectangles.)
-
-**Why This Matters for MPM**
-If you stack all 43 rasters onto the 95.3 × 84.4 km magnetic grid without accounting for their different footprints:
-
-**Missing features around the outer ring:** Points or pixels in the outer ~12–14 km rim have Magnetics + Till Geochemistry, but no Gravity (and on the eastern ~9 km strip, no Radiometrics). Those missing layers become NaN (or 0 if borders aren't masked).
-**Survey-boundary bias ("missingness = barren" leakage):** Most known VMS deposits sit inside the dense central core where Gravity and Radiometrics were flown. If negative points (barren holes or pseudo-absences) are sampled across the wider magnetic/till box—where Gravity or Radiometrics are missing or 0-padded—the model learns "outside the gravity/radiometric survey = barren" instead of real mineralization geology.
-**Imputation artifacts on the final map:** When predicting across the full 95.3 × 84.4 km box, every pixel outside the Gravity footprint gets its missing Gravity values filled with a single constant (the training median), creating artificial steps or flat background predictions along the rectangle edges.
-
-**How to Handle It in the Workflow**
-Option A — Strict Common Overlap (cleanest for physics consistency): Restrict modeling and mapping to the inner core where Magnetics, Gravity, Radiometrics, and Till Geochemistry all overlap with real (non-zero-padded) data.
-Option B — Footprint-Matched Coverage Mask: Keep the wider camp extent where most sensors overlap (e.g., >= 80% valid non-zero features), and require negative training points to come from the exact same sensor coverage distribution as the positive deposits so missingness never correlates with the label.
-
 ### End-to-End Workflow Overview
 
 ```text
@@ -67,7 +59,7 @@ Option B — Footprint-Matched Coverage Mask: Keep the wider camp extent where m
          ▼
 [Stage 2: Label Hygiene]
    ├─ Positives (n = 45): Known BMC VMS deposits (45/45 pass >= 80% mask)
-   └─ Negatives (n = 225, 1:5): Verified GeoNB drillholes (nb_drill_holes.gpkg)
+   └─ Negatives (n = 446, 1:10.6): Verified GeoNB drillholes (nb_drill_holes.gpkg)
          • Inside Option B >= 80% footprint & active rad/grav coverage (pool = 1,213)
          • >= 1,500 m from VMS deposits; >= 1,000 m from Cu/Zn/Pb/Ag/Au occurrences
          • Declustered (>= 500 m spacing) & 4x4 spatially stratified
