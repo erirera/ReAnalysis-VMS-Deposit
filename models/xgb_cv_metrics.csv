@@ -1,2 +1,0 @@
-roc_auc_mean,roc_auc_std,avg_prec_mean,avg_prec_std,balanced_acc_mean,balanced_acc_std,best_params
-0.9098070869878219,0.036871071054277026,0.6225896524992891,0.14812558134394935,0.8456483971176126,0.06539748617250196,"{'n_estimators': 229, 'max_depth': 5, 'learning_rate': 0.05657662453694862, 'subsample': 0.5480331239460943, 'colsample_bytree': 0.9112764727214692, 'min_child_weight': 1, 'gamma': 0.002403579022591893, 'reg_alpha': 0.0018086734540730938, 'reg_lambda': 1.0600014776542677e-06}"
