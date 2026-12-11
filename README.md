@@ -3,6 +3,33 @@ Reanalysis
 
 **End-to-End MPM Workflow and Pipeline** incorporating **Option B (`>= 80%` valid features)**, both refinements, and **Option A sensitivity/baseline models**
 ---
+**Observed Data Constraints That Shape the Pipeline**
+Empty study area boundary: studyArea.shp has 0 geometries, so an active survey mask must be derived from the geophysical rasters.
+Raw geophysical 0-padding & ratio blowups: The 7 raw GeoTIFFs in data/raw/rasters/ are 4-band uint8 images (~600 m native resolution, nodata=None) with 0-padded borders (49.7% in gravity, 76.8% in magnetics, 71.9%–73.7% in radiometrics). In data/processed/rasters_reprojected/, rad_k_th_bmc.tif and rad_u_th_bmc.tif reach ~2.2e8 from dividing by 0, while mag_rmi_bmc_combined_epsg2953.tif has shifted coordinates (4.68e6, 1.426e7) and must be excluded in favor of mag_rmi_bmc_combined1_epsg2953.tif ((2481060, 7551140) → (2576360, 7635540)).
+Different sensor footprints: Gravity (2493088..2562388), radiometrics (2482075..2567225), and magnetics (2481060..2576360) cover different extents, while till IDW layers cover province-wide bounds.
+Rich GeoNB vector layers: nb_drill_holes.gpkg (15,403 collars) and nb_mineral_occurrences.gpkg (1,208 occurrences) provide enough verified locations to avoid survey-edge pseudo-absence artifacts (1,213 drillholes survive >= 1,500 m VMS guard + >= 1,000 m Cu/Zn/Pb/Ag/Au occurrence guard + active radiometric/gravity coverage).
+
+
+Sensor / Layer Group	Easting Range (W → E)	Northing Range (S → N)	Approx. Box Size
+Till Geochemistry (IDW & PCA/FA)	2,454,729 – 2,632,929	7,366,544 – 7,685,244	178 × 319 km (regional / northern NB)
+Magnetics (mag_rmi_bmc_combined1)	2,481,060 – 2,576,360	7,551,140 – 7,635,540	95.3 × 84.4 km (Bathurst camp box)
+Radiometrics (rad_*)	2,482,075 – 2,567,225	7,552,325 – 7,634,675	85.2 × 82.4 km (misses ~9.1 km on the east)
+Gravity (gra_ggr_*)	2,493,088 – 2,562,388	7,563,212 – 7,627,912	69.3 × 64.7 km (inner core only)
+
+The numbers (2493088..2562388, etc.) are Easting (west-to-east) coordinates in metres in EPSG:2953 (NAD83 / New Brunswick Double Stereographic). Looking at both Easting and Northing bounds:
+
+(In addition, the raw airborne geophysical grids are irregular survey polygons padded with 0s inside those rectangles.)
+
+**Why This Matters for MPM**
+If you stack all 43 rasters onto the 95.3 × 84.4 km magnetic grid without accounting for their different footprints:
+
+**Missing features around the outer ring:** Points or pixels in the outer ~12–14 km rim have Magnetics + Till Geochemistry, but no Gravity (and on the eastern ~9 km strip, no Radiometrics). Those missing layers become NaN (or 0 if borders aren't masked).
+**Survey-boundary bias ("missingness = barren" leakage):** Most known VMS deposits sit inside the dense central core where Gravity and Radiometrics were flown. If negative points (barren holes or pseudo-absences) are sampled across the wider magnetic/till box—where Gravity or Radiometrics are missing or 0-padded—the model learns "outside the gravity/radiometric survey = barren" instead of real mineralization geology.
+**Imputation artifacts on the final map:** When predicting across the full 95.3 × 84.4 km box, every pixel outside the Gravity footprint gets its missing Gravity values filled with a single constant (the training median), creating artificial steps or flat background predictions along the rectangle edges.
+
+**How to Handle It in the Workflow**
+Option A — Strict Common Overlap (cleanest for physics consistency): Restrict modeling and mapping to the inner core where Magnetics, Gravity, Radiometrics, and Till Geochemistry all overlap with real (non-zero-padded) data.
+Option B — Footprint-Matched Coverage Mask: Keep the wider camp extent where most sensors overlap (e.g., >= 80% valid non-zero features), and require negative training points to come from the exact same sensor coverage distribution as the positive deposits so missingness never correlates with the label.
 
 ### End-to-End Workflow Overview
 
