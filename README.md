@@ -48,6 +48,30 @@ Checking the retained `data/processed/rasters_reprojected/` grids on the 100 m m
 1. **Drop or de-emphasize `mag_rmi_bmc_combined1` (keep its FFT derivatives)**: Because `mag_rmi_bmc_combined1` is `0` at `70.4%` of pixels (and `22/45` deposits) due to `uint8` stretching, whereas its Fourier derivatives (`mag_rmi_as_bmc`, `mag_rmi_fvd_bmc`, `mag_rmi_tdr_bmc`, `mag_rmi_thg_bmc`) are continuous and non-zero at `45/45` deposits, relying on the continuous derivatives avoids artificial `0`/`NaN` gaps on magnetics.
 2. **Add a sensor-coverage flag on output targets**: Alongside the prospectivity score on the `3,960.9 km²` Option B map, attach `n_sensors_valid` (or `%` valid features) to every extracted target polygon so geologists can immediately see whether an anomaly is backed by all four sensors (magnetics + gravity + radiometrics + till geochemistry) or missing one radiometric/gravity band.
 
+Ran check clean GeoNB barren drillhole counts by spacing
+
+**Checking the clean GeoNB drillhole counts across spatial declustering distances;**
+Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,000 m` Cu/Zn/Pb/Ag/Au occurrence guard), [nb_drill_holes.gpkg](actually provides **1,876** clean drillholes:
+
+   | Spatial Declustering Spacing | Clean GeoNB Negatives | Pos : Neg Ratio | Trade-off |
+   |---|---:|---:|---|
+   | **Unfiltered** | `1,876` | `1 : 41.7` | Over-represents densely drilled property grids |
+   | **`>= 250 m`** | `1,118` | `1 : 24.8` | Still somewhat dense near historical drill fences |
+   | **`>= 500 m`** | **`778`** | **`1 : 17.3`** | Strong camp-wide background coverage; low clustering bias |
+   | **`>= 750 m`** | `593` | `1 : 13.2` | Good balance of spatial spread and sample size |
+   | **`>= 1,000 m`** | **`476`** | **`1 : 10.6`** | Matches 1 km guard scale; very clean spatial independence |
+   | *Subsampled `1:5`* | *`225`* | *`1 : 5.0`* | *Discards 70%+ of verified barren holes; inflates predicted base-rate* |
+
+---
+
+### Recommendation for Negatives
+
+* **Use all `778` (`>= 500 m` declustered) — or `476` (`>= 1,000 m` declustered) — instead of throwing data away at `225`.**
+  Using the full declustered GeoNB set gives much better coverage of non-mineralized rocks across the `3,960.9 km²` camp and reduces false-positive target bloat on the prospectivity map.
+* **Handle the `1:17` (or `1:11`) imbalance cleanly without over-synthesizing positives**: instead of full `1:1` SMOTE (which would synthesize ~700 artificial positives from ~36 training deposits per fold), use **moderate fold-internal SMOTE** (e.g. `sampling_strategy=0.3`–`0.5`) or **class weighting (`class_weight="balanced"` / `scale_pos_weight`)**—and optionally log `1:5` (`225`) alongside the full declustered set as a quick ratio sensitivity check.
+
+---
+
 ### End-to-End Workflow Overview
 
 ```text
