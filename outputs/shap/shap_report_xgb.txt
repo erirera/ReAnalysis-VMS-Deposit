@@ -1,0 +1,16 @@
+=== XGBoost (Option B) Top 15 Features ===
+ 1. geochem_bi_ppm_idw            mean|SHAP|=0.02691
+ 2. geochem_mo_ppm_idw            mean|SHAP|=0.02362
+ 3. rad_th_k_bmc                  mean|SHAP|=0.02267
+ 4. gra_ggr_as_bmc                mean|SHAP|=0.02185
+ 5. mag_rmi_thg_bmc               mean|SHAP|=0.02040
+ 6. geochem_cu_ppm_idw            mean|SHAP|=0.01990
+ 7. rad_u_th_bmc                  mean|SHAP|=0.01769
+ 8. mag_rmi_as_bmc                mean|SHAP|=0.01690
+ 9. mag_rmi_fvd_bmc               mean|SHAP|=0.01659
+10. rad_th_bmc                    mean|SHAP|=0.01609
+11. rad_k_bmc                     mean|SHAP|=0.01527
+12. rad_u_bmc                     mean|SHAP|=0.01435
+13. geochem_pca_pc2_idw           mean|SHAP|=0.01434
+14. geochem_cd_ppm_idw            mean|SHAP|=0.01420
+15. mag_rmi_tdr_bmc               mean|SHAP|=0.01372

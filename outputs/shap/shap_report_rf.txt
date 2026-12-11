@@ -1,0 +1,16 @@
+=== Random Forest (Option B) Top 15 Features ===
+ 1. geochem_bi_ppm_idw            mean|SHAP|=0.02490
+ 2. geochem_pca_pc2_idw           mean|SHAP|=0.01952
+ 3. gra_ggr_as_bmc                mean|SHAP|=0.01927
+ 4. mag_rmi_thg_bmc               mean|SHAP|=0.01470
+ 5. geochem_ni_ppm_idw            mean|SHAP|=0.01443
+ 6. geochem_cu_ppm_idw            mean|SHAP|=0.01409
+ 7. geochem_mo_ppm_idw            mean|SHAP|=0.01208
+ 8. geochem_cd_ppm_idw            mean|SHAP|=0.01185
+ 9. geochem_fa_factor2_idw        mean|SHAP|=0.01056
+10. mag_rmi_as_bmc                mean|SHAP|=0.01015
+11. geochem_sb_ppm_idw            mean|SHAP|=0.00954
+12. geochem_pb_ppm_idw            mean|SHAP|=0.00937
+13. mag_rmi_tdr_bmc               mean|SHAP|=0.00936
+14. rad_u_bmc                     mean|SHAP|=0.00885
+15. geochem_ba_ppm_idw            mean|SHAP|=0.00873
