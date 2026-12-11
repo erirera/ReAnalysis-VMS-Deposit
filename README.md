@@ -68,7 +68,6 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
 
 * **Use all `778` (`>= 500 m` declustered) — or `476` (`>= 1,000 m` declustered) — instead of throwing data away at `225`.**
   Using the full declustered GeoNB set gives much better coverage of non-mineralized rocks across the `3,960.9 km²` camp and reduces false-positive target bloat on the prospectivity map.
-* **Handle the `1:17` (or `1:11`) imbalance cleanly without over-synthesizing positives**: instead of full `1:1` SMOTE (which would synthesize ~700 artificial positives from ~36 training deposits per fold), use **moderate fold-internal SMOTE** (e.g. `sampling_strategy=0.3`–`0.5`) or **class weighting (`class_weight="balanced"` / `scale_pos_weight`)**—and optionally log `1:5` (`225`) alongside the full declustered set as a quick ratio sensitivity check.
 
 ---
 
