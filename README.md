@@ -1,10 +1,7 @@
 # ReAnalysis-VMS-Deposit
 Reanalysis
 
-**End-to-End MPM Workflow and Pipeline** incorporating **Option B (`>= 80%` valid features)**, both refinements, and **Option A sensitivity/baseline models**—ready for your sign-off before I build and run the remaining stages.
-
-*(Note: I paused scaffolding after creating [config.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/config.py), [mpm_features.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/mpm_features.py), `pipeline/00_environment/requirements.txt`, `pipeline/01_preprocessing/`, and `pipeline/02_labels/_vms_catalog.py`.)*
-
+**End-to-End MPM Workflow and Pipeline** incorporating **Option B (`>= 80%` valid features)**, both refinements, and **Option A sensitivity/baseline models**
 ---
 
 ### End-to-End Workflow Overview
