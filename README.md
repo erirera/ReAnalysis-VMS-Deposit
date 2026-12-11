@@ -10,11 +10,13 @@ Different sensor footprints: Gravity (2493088..2562388), radiometrics (2482075..
 Rich GeoNB vector layers: nb_drill_holes.gpkg (15,403 collars) and nb_mineral_occurrences.gpkg (1,208 occurrences) provide enough verified locations to avoid survey-edge pseudo-absence artifacts (1,213 drillholes survive >= 1,500 m VMS guard + >= 1,000 m Cu/Zn/Pb/Ag/Au occurrence guard + active radiometric/gravity coverage).
 
 
-Sensor / Layer Group	Easting Range (W → E)	Northing Range (S → N)	Approx. Box Size
-Till Geochemistry (IDW & PCA/FA)	2,454,729 – 2,632,929	7,366,544 – 7,685,244	178 × 319 km (regional / northern NB)
-Magnetics (mag_rmi_bmc_combined1)	2,481,060 – 2,576,360	7,551,140 – 7,635,540	95.3 × 84.4 km (Bathurst camp box)
-Radiometrics (rad_*)	2,482,075 – 2,567,225	7,552,325 – 7,634,675	85.2 × 82.4 km (misses ~9.1 km on the east)
-Gravity (gra_ggr_*)	2,493,088 – 2,562,388	7,563,212 – 7,627,912	69.3 × 64.7 km (inner core only)
+Checking the retained data/processed/rasters_reprojected/ grids on the 100 m master extent (804,332 pixels = 8,043.3 km²) shows why:
+
+Coverage Rule	Valid Area (100 m grid)	% of Master Grid	Impact on the 45 Known VMS Deposits
+Option A (100% non-zero across all 43 sanitized bands)	605.9 km² (60,588 px)	7.5%	Unusable — drops over half of the deposits (e.g., mag_rmi_bmc_combined1 is 0 at 22/45 deposits, rad_k_bmc at 6/45, gra_ggr_hgm_bmc at 4/45)
+Option A (relaxed to FFT mag/grav + non-zero K/Th/U + geochem)	2,029.3 km² (202,931 px)	25.2%	Drops deposits where radiometrics are 0-padded (>= 6/45 lost)
+Option B (>= 80% valid sanitized features)	3,960.9 km² (396,086 px)	49.2%	Preserves 45 / 45 deposits (min = 83.7%, median = 97.7% valid features)
+Option B (slightly looser >= 70%)	4,763.6 km² (476,357 px)	59.2%	Preserves 45 / 45 deposits, but expands into the outer mag/geochem-only rim
 
 The numbers (2493088..2562388, etc.) are Easting (west-to-east) coordinates in metres in EPSG:2953 (NAD83 / New Brunswick Double Stereographic). Looking at both Easting and Northing bounds:
 
