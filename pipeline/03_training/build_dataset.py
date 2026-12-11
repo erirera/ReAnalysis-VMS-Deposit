@@ -1,0 +1,109 @@
+﻿"""
+build_dataset.py — Assembles the leak-free, raster-aligned training dataset
+for Option B (>=80% valid, 42 continuous features, 45 VMS + 476 declustered GeoNB (>= 1,000 m).
+Preserves NaNs and raw class counts (no pre-CV imputation or SMOTE).
+"""
+
+import sys
+import logging
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+from sklearn.cluster import KMeans
+
+PIPELINE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PIPELINE_DIR))
+
+from config import (
+    VMS_LABELS_GPKG, BARREN_LABELS_GPKG, DATASET_DIR,
+    CRS_TARGET, N_OUTER_FOLDS, RANDOM_STATE
+)
+from mpm_features import (
+    OPTION_B_FEATURES,
+    OPTION_A_ZEROPADFREE_FEATURES,
+    sample_rasters_at_points,
+    compute_valid_footprint_mask,
+    compute_sensor_coverage,
+)
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
+log = logging.getLogger(__name__)
+
+
+def assign_voronoi_folds(coords: np.ndarray, y: np.ndarray, n_folds: int = N_OUTER_FOLDS) -> np.ndarray:
+    """Assign spatial folds via K-means clusters on positive deposits (Voronoi cells)."""
+    pos_xy = coords[y == 1]
+    km = KMeans(n_clusters=n_folds, random_state=RANDOM_STATE, n_init=20).fit(pos_xy)
+    folds = km.predict(coords).astype(int)
+    for f in range(n_folds):
+        n_pos = int(((folds == f) & (y == 1)).sum())
+        n_neg = int(((folds == f) & (y == 0)).sum())
+        log.info(f"  Spatial Fold {f}: total={n_pos + n_neg:3d} (pos={n_pos:2d}, neg={n_neg:3d})")
+        if n_pos == 0:
+            raise RuntimeError(f"Fold {f} has 0 positive deposits.")
+    return folds
+
+
+def main():
+    log.info("=== Stage 3a: Building Leak-Free MPM Dataset (Option B >= 80%) ===")
+    DATASET_DIR.mkdir(parents=True, exist_ok=True)
+
+    vms = gpd.read_file(VMS_LABELS_GPKG, layer="vms_deposits")
+    bar = gpd.read_file(BARREN_LABELS_GPKG, layer="barren_holes")
+    if vms.crs != CRS_TARGET:
+        vms = vms.to_crs(CRS_TARGET)
+    if bar.crs != CRS_TARGET:
+        bar = bar.to_crs(CRS_TARGET)
+
+    meta = pd.concat([
+        pd.DataFrame({
+            "point_id": [f"VMS_{i}" for i in range(len(vms))],
+            "name": vms["deposit_name"].astype(str),
+            "label": 1,
+            "source": "vms_deposit",
+            "x": vms.geometry.x.values,
+            "y": vms.geometry.y.values,
+        }),
+        pd.DataFrame({
+            "point_id": [f"NEG_{i}" for i in range(len(bar))],
+            "name": bar["hole_id"].astype(str),
+            "label": 0,
+            "source": bar["source"].astype(str),
+            "x": bar.geometry.x.values,
+            "y": bar.geometry.y.values,
+        }),
+    ], ignore_index=True)
+
+    coords = list(zip(meta["x"].values, meta["y"].values))
+    feat_df = sample_rasters_at_points(coords, OPTION_B_FEATURES)
+    cov_df = compute_sensor_coverage(feat_df)
+
+    ok = compute_valid_footprint_mask(feat_df, OPTION_B_FEATURES)
+    if not ok.all():
+        log.warning(f"Dropping {(~ok).sum()} points outside >=80% footprint")
+        meta = meta.iloc[ok].reset_index(drop=True)
+        feat_df = feat_df.iloc[ok].reset_index(drop=True)
+        cov_df = cov_df.iloc[ok].reset_index(drop=True)
+
+    X = feat_df[OPTION_B_FEATURES].values.astype(np.float32)
+    y = meta["label"].values.astype(int)
+    xy = meta[["x", "y"]].values.astype(np.float64)
+    folds = assign_voronoi_folds(xy, y, N_OUTER_FOLDS)
+
+    np.savez_compressed(DATASET_DIR / "training_data.npz", X=X, y=y, coords=xy, spatial_folds=folds)
+    np.save(DATASET_DIR / "spatial_folds.npy", folds)
+    pd.Series(OPTION_B_FEATURES).to_csv(DATASET_DIR / "feature_names.csv", index=False, header=False)
+    pd.Series(OPTION_A_ZEROPADFREE_FEATURES).to_csv(DATASET_DIR / "option_a_zeropadfree_features.csv", index=False, header=False)
+
+    full_df = pd.concat([meta, pd.Series(folds, name="spatial_fold"), cov_df, feat_df], axis=1)
+    full_df.to_parquet(DATASET_DIR / "labelled_feature_matrix.parquet", index=False)
+
+    n_strict_pos = int(((cov_df["valid_feature_frac"] >= 1.0) & (y == 1)).sum())
+    n_strict_neg = int(((cov_df["valid_feature_frac"] >= 1.0) & (y == 0)).sum())
+    log.info(f"Saved Option B dataset: X={X.shape}, pos={(y==1).sum()}, neg={(y==0).sum()}")
+    log.info(f"Option A-Strict complete-case subset available: pos={n_strict_pos}, neg={n_strict_neg}")
+
+
+if __name__ == "__main__":
+    main()
