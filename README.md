@@ -1,7 +1,10 @@
 # ReAnalysis-VMS-Deposit
 Reanalysis
 
-**End-to-End MPM Workflow and Pipeline** incorporating **Option B (`>= 80%` valid features)**, both refinements, and **Option A sensitivity/baseline models**
+# Bathurst Mining Camp VMS Mineral Prospectivity Mapping (MPM)
+
+End-to-end, leakage-free Machine Learning pipeline for **Volcanogenic Massive Sulfide (VMS)** mineral prospectivity mapping across the **Bathurst Mining Camp (BMC), New Brunswick, Canada** (`EPSG:2953`, 100 m grid), using **Random Forest** and **XGBoost**.
+
 ---
 **Observed Data Constraints That Shape the Pipeline**
 Empty study area boundary: studyArea.shp has 0 geometries, so an active survey mask must be derived from the geophysical rasters.
@@ -48,8 +51,6 @@ Checking the retained `data/processed/rasters_reprojected/` grids on the 100 m m
 1. **Drop or de-emphasize `mag_rmi_bmc_combined1` (keep its FFT derivatives)**: Because `mag_rmi_bmc_combined1` is `0` at `70.4%` of pixels (and `22/45` deposits) due to `uint8` stretching, whereas its Fourier derivatives (`mag_rmi_as_bmc`, `mag_rmi_fvd_bmc`, `mag_rmi_tdr_bmc`, `mag_rmi_thg_bmc`) are continuous and non-zero at `45/45` deposits, relying on the continuous derivatives avoids artificial `0`/`NaN` gaps on magnetics.
 2. **Add a sensor-coverage flag on output targets**: Alongside the prospectivity score on the `3,960.9 km²` Option B map, attach `n_sensors_valid` (or `%` valid features) to every extracted target polygon so geologists can immediately see whether an anomaly is backed by all four sensors (magnetics + gravity + radiometrics + till geochemistry) or missing one radiometric/gravity band.
 
-Ran check clean GeoNB barren drillhole counts by spacing
-
 **Checking the clean GeoNB drillhole counts across spatial declustering distances;**
 Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,000 m` Cu/Zn/Pb/Ag/Au occurrence guard), [nb_drill_holes.gpkg](actually provides **1,876** clean drillholes:
 
@@ -63,7 +64,6 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
    | *Subsampled `1:5`* | *`225`* | *`1 : 5.0`* | *Discards 70%+ of verified barren holes; inflates predicted base-rate* |
 
 ---
-
 ### Recommendation for Negatives
 
 * **Use all `778` (`>= 500 m` declustered) — or `476` (`>= 1,000 m` declustered) — instead of throwing data away at `225`.**
@@ -72,83 +72,131 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
 
 ---
 
-### End-to-End Workflow Overview
+## Key Design Principles
 
-```text
-[Stage 1: Raw-to-Processed Grids]  data/raw/ (.tif + .gpkg)
-   ├─ Geochemistry: 17 bmc_*.gpkg → IDW (50 m) → CLR-PCA (4) + CLR-FA (4)
-   ├─ Geophysics:   Mask uint8 0-borders → NaN → EPSG:2953 derivatives + clean ratios
-   └─ Study Mask:   bmc_valid_mask_100m.tif (Option B >= 80% valid = 3,960.9 km²)
-         │
-         ▼
-[Stage 2: Label Hygiene]
-   ├─ Positives (n = 45): Known BMC VMS deposits (45/45 pass >= 80% mask)
-   └─ Negatives (n = 446, 1:10.6): Verified GeoNB drillholes (nb_drill_holes.gpkg)
-         • Inside Option B >= 80% footprint & active rad/grav coverage (pool = 1,213)
-         • >= 1,500 m from VMS deposits; >= 1,000 m from Cu/Zn/Pb/Ag/Au occurrences
-         • Declustered (>= 500 m spacing) & 4x4 spatially stratified
-         │
-         ▼
-[Stage 3: Leak-Free Spatial Modeling + Option A Baselines]
-   ├─ Features (42 continuous raster bands; 0 point-only geochem columns)
-   │     • 4 Mag FFT (excludes uint8-clipped mag_rmi_bmc_combined1)
-   │     • 6 Gravity + 7 Radiometrics + 17 Till IDW + 4 CLR-PCA + 4 CLR-FA
-   ├─ 5-Fold Voronoi Spatial Block CV (anchored on KMeans(5) deposit clusters)
-   ├─ Nested Spatial CV (5 outer x 4 inner Optuna folds)
-   │     • SimpleImputer(median) + SMOTE strictly INSIDE each training fold
-   │     • Models: Random Forest, XGBoost, ExtraTrees + Soft-Voting Ensemble
-   └─ Option A Sensitivity Baselines (identical CV protocol):
-         • Option A-ZeroPadFree (34 features, 45/45 deposits, 0% missingness/padding)
-         • Option A-Strict Complete-Case (all 42 features, 33/45 deposits, 0 imputation)
-         │
-         ▼
-[Stage 4: Prospectivity, Uncertainty & Sensor-Tagged Targets]  (100 m grid)
-   ├─ Outputs: RF, XGB, ExtraTrees, Ensemble probability + RF tree-std uncertainty
-   ├─ Mask: Option B >= 80% footprint (396,086 pixels = 3,960.9 km²)
-   └─ Target Polygons: P-A intersection / top-percentile cutoffs (>= 0.04 km²)
-         • Tagged with valid_feature_frac, n_sensors_valid, has_mag/grav/rad/geochem
-         │
-         ▼
-[Stage 5: Explainability]
-   └─ Probability-space TreeSHAP (global rankings, beeswarm, dependence, driver summary)
-         │
-         ▼
-[Stage 6: Independent Validation]
-   ├─ OOF Label-Level Success Rate vs. Camp-Wide Prediction-Area (P-A) Curves
-   └─ GeoNB mineral occurrences (excl. training deposits) + drillhole density check
-         • Prioritizes targets into Confirmed / Extension / Under-Explored Greenfield
+- **Train / Inference Feature Parity (42 Continuous Raster Layers)**  
+  Uses only spatially continuous geophysical and interpolated geochemical raster layers (excluding point-only assay columns that do not exist across the prediction grid, and excluding `uint8`-clipped `mag_rmi_bmc_combined1` in favor of continuous FFT magnetic derivatives).
+- **Border-Padding & Ratio Sanitization**  
+  Masks `0`-padded airborne survey margins (`uint8` borders in gravity/radiometrics) and radiometric division-by-zero spikes (`> 1e4`) to `NaN` identically during training extraction, full-extent prediction, and SHAP explainability.
+- **Option B Primary Footprint (`>= 80%` Valid Features) + Option A Baselines**  
+  - **Primary Model (Option B `>= 80%`)**: Covers `3,960.9 km²` on the 100 m BMC grid and preserves all **45 / 45** known VMS deposits.
+  - **Target Sensor-Coverage Tagging**: Every extracted target polygon records `mean_valid_feature_frac`, `mean_n_sensors_valid` (`0–4`), and per-sensor availability (`mag`, `grav`, `rad`, `geochem`).
+  - **Option A Sensitivity Baselines**: Benchmarks Option B against **Option A-ZeroPadFree** (`34` zero-padding-free features, `45/45` deposits, `0%` missingness) and **Option A-Strict** (`42` features on complete-case points only, `33/45` deposits, `0` imputation) to verify predictions are not driven by missingness or survey boundaries.
+- **Verified & Declustered Negatives (`n = 476`)**  
+  Replaces unconstrained pseudo-absences with **476** verified GeoNB drillholes inside the Option B `>= 80%` footprint (`>= 1,500 m` from known VMS deposits, `>= 1,000 m` from GeoNB `Cu/Zn/Pb/Ag/Au` occurrences, spatially declustered at `>= 1,000 m`, `1 : 10.6` ratio).
+- **Zero-Leakage Nested Spatial Cross-Validation**  
+  5-fold Voronoi outer spatial blocks (anchored on `KMeans(5)` clusters of deposit coordinates) × 4-fold inner Optuna HPO. Median imputation and moderate `SMOTE` (`sampling_strategy=0.35`) are wrapped inside `imblearn.pipeline.Pipeline` strictly within each training fold.
+
+---
+
+## Workflow Architecture
+
+```mermaid
+flowchart TD
+    A["Raw Data: data/raw/<br/>Geophysics (.tif), Till Geochem (.gpkg), GeoNB Drillholes & Occurrences"] --> B["Stage 1: Preprocessing (01_preprocessing/)<br/>IDW + CLR PCA/FA, Geophysical FFT Derivatives, Option B >=80% Study Mask"]
+    B --> C["Stage 2: Label Hygiene (02_labels/)<br/>45 VMS Positives + 476 Declustered GeoNB Negatives (>=1,000 m)"]
+    C --> D["Stage 3: Nested Spatial CV (03_training/)<br/>5x4 Voronoi CV | Fold-Internal Imputer + SMOTE | RF, XGBoost & Option A Baselines"]
+    D --> E["Stage 4: 100 m Prospectivity & Targets (04_mapping/)<br/>RF, XGBoost & Consensus Maps, RF Uncertainty, Sensor-Tagged Target Polygons"]
+    D --> F["Stage 5: Explainability (05_explainability/)<br/>Probability-Space TreeSHAP (Global + Dependence)"]
+    E --> G["Stage 6: Independent Validation (06_validation/)<br/>Prediction-Area (P-A) Curves + GeoNB Occurrence & Drillhole Density"]
 ```
 
 ---
 
-### Detailed Pipeline Layout (`pipeline/`)
+## Repository Structure
 
-| Stage / File | Responsibility | Inputs | Outputs |
+```text
+├── data/
+│   ├── raw/
+│   │   ├── geonb/
+│   │   │   ├── nb_drill_holes.gpkg             # 15,403 GeoNB drillhole collars
+│   │   │   └── nb_mineral_occurrences.gpkg     # 1,208 GeoNB mineral occurrences
+│   │   ├── rasters/
+│   │   │   ├── bmc_*.gpkg                      # 17 till geochemistry element layers
+│   │   │   ├── gra_ggr_bmc_combined.tif        # Raw Bouguer gravity grid
+│   │   │   ├── mag_rmi_bmc_combined1.tif       # Raw residual magnetic grid
+│   │   │   └── rad_*_bmc_combined.tif          # Raw radiometric grids (K, Th, U, Th/K, U/K)
+│   │   └── nb_till_geochemistry.gpkg           # Compiled till geochemistry (2,753 samples)
+│   └── processed/                              # Derivatives, IDW/PCA/FA rasters, masks, labels, CV dataset
+└── pipeline/
+    ├── config.py                               # Central paths, CRS, guard distances, CV parameters
+    ├── mpm_features.py                         # 42- & 34-feature schemas, border masking, sensor coverage
+    ├── run_mpm.py                              # End-to-end pipeline orchestrator
+    ├── 00_environment/requirements.txt         # Python package dependencies
+    ├── 01_preprocessing/                       # Geochemistry IDW/PCA/FA, geophysical derivatives, study masks
+    ├── 02_labels/                              # VMS deposit catalog & declustered GeoNB negative builder
+    ├── 03_training/                            # Dataset assembly, Nested Spatial CV + Option A baselines, evaluation
+    ├── 04_mapping/                             # 100 m prospectivity/uncertainty rasters, targets, PNG maps
+    ├── 05_explainability/                      # Probability-space TreeSHAP for RF & XGBoost
+    └── 06_validation/                          # P-A curves & GeoNB occurrence/drillhole target validation
+```
+
+---
+
+## Feature Inventory (Option B — 42 Continuous Raster Layers)
+
+| Group | Count | Layers |
+|---|---:|---|
+| **Magnetics (FFT Derivatives)** | 4 | `mag_rmi_fvd_bmc`, `mag_rmi_thg_bmc`, `mag_rmi_as_bmc`, `mag_rmi_tdr_bmc` |
+| **Gravity Derivatives** | 6 | `gra_ggr_hgm_bmc`, `gra_ggr_tdr_bmc`, `gra_ggr_fvd_bmc`, `gra_ggr_as_bmc`, `gra_ggr_uc500_bmc`, `gra_ggr_res_bmc` |
+| **Radiometrics** | 7 | `rad_k_bmc`, `rad_th_bmc`, `rad_u_bmc`, `rad_k_th_bmc`, `rad_u_th_bmc`, `rad_th_k_bmc`, `rad_u_k_bmc` |
+| **Till Geochemistry (IDW, 50 m)** | 17 | `geochem_{ag,as,ba,bi,cd,co,cu,fe,in,mn,mo,ni,pb,sb,sn,tl,zn}_ppm_idw` |
+| **Till Multivariate (CLR PCA & FA)** | 8 | `geochem_pca_pc{1..4}_idw`, `geochem_fa_factor{1..4}_idw` |
+
+*(Option A-ZeroPadFree baseline uses the `34` layers free of `0`-border padding: 4 Mag + 5 Grav [excl. `hgm`] + 17 Till IDW + 8 PCA/FA.)*
+
+---
+
+## Pipeline Stages
+
+| Stage | Script(s) | Purpose | Key Outputs |
 |---|---|---|---|
-| **Shared Config** | | | |
-| `pipeline/config.py` | Paths, `EPSG:2953`, 100 m master grid, guard distances, CV settings | — | Imported by all scripts |
-| `pipeline/mpm_features.py` | 42-feature Option B schema, 34-feature Option A-ZeroPadFree schema, `0 -> NaN` border & `> 1e4` ratio sanitization, `compute_sensor_coverage()` | Processed GeoTIFFs | Sanitized arrays & coverage masks |
-| **Stage 1: Preprocessing** (`01_preprocessing/`) | *(Skippable when using existing `data/processed/rasters_reprojected/`, or runnable end-to-end from `data/raw/` via `--from-raw`)* | | |
-| `compile_geochem.py`, `interpolate_geochem.py`, `pca_fa_geochem.py` | Merge `bmc_*.gpkg` → 50 m IDW surfaces → CLR-PCA (`PC1–4`) & FA (`FA1–4`) | `data/raw/rasters/bmc_*.gpkg` | `geochem_*_idw.tif`, `geochem_pca/fa_*.tif` |
-| `reproject_grids.py`, `compute_*_derivatives.py` | Reproject raw geophysical `.tif`s to `EPSG:2953`, compute FFT derivatives & ratios (with `rad_*.tif` synced to `rasters_reprojected/`) | `data/raw/rasters/*.tif` | `*_derivatives/`, `rasters_reprojected/*.tif` |
-| `build_study_mask.py` *(to add)* | Build 100 m Option B (`>= 80%`) mask, Option A complete-case mask, and `n_sensors_valid` (`0–4`) raster | `rasters_reprojected/*.tif` | `data/processed/bmc_valid_mask_100m.tif`, `sensor_coverage_100m.tif` |
-| **Stage 2: Labels** (`02_labels/`) | | | |
-| `build_labels.py` *(to add)* | Compile 45 VMS deposits + select 225 declustered, guarded GeoNB drillholes inside Option B footprint | `_vms_catalog.py`, `nb_drill_holes.gpkg`, `nb_mineral_occurrences.gpkg` | `data/processed/labels/vms_positive_labels.gpkg`, `barren_negative_labels.gpkg` |
-| **Stage 3: Training & Sensitivity** (`03_training/`) | | | |
-| `build_dataset.py` *(to add)* | Sample & sanitize 42 raster features at label points (preserving `NaN`s, no SMOTE), assign 5-fold Voronoi spatial CV blocks | Labels + `rasters_reprojected/` | `data/processed/training_dataset/training_data.npz`, `spatial_folds.npy` |
-| `train_models.py` *(to add)* | Nested Spatial CV (`5 × 4` Optuna + fold-internal `SimpleImputer → SMOTE → RF/XGB/ET`) + **Option A-ZeroPadFree (34 feat)** & **Option A-Strict (33/45 complete)** baselines | `training_data.npz` | `models/*.joblib`, `oof_predictions.csv`, `nested_cv_summary.csv`, `sensitivity_optionA_vs_optionB.csv` |
-| `evaluate_models.py` *(to add)* | Generate OOF ROC, PR, Calibration, OOF Success-Rate curves, spatial fold map, and Option B vs Option A benchmark report | `models/*.csv`, `training_data.npz` | `outputs/evaluation_curves.png`, `spatial_cv_folds_map.png`, `model_performance_report.md` |
-| **Stage 4: Mapping & Targets** (`04_mapping/`) | | | |
-| `predict_prospectivity.py` *(to add)* | Resample 42 sanitized features onto 100 m grid, apply Option B `>= 80%` mask, predict RF/XGB/ET/Ensemble + RF tree std | `models/*.joblib`, `rasters_reprojected/` | `outputs/*_prospectivity_map.tif`, `rf_uncertainty_map.tif`, `sensor_coverage_100m.tif` |
-| `extract_targets.py` *(to add)* | Extract ranked target polygons (`>= 0.04 km²`), attaching `valid_feature_frac`, `n_sensors_valid`, `has_mag/grav/rad/geochem`, and uncertainty stats | Prospectivity + coverage rasters | `outputs/*_targets.gpkg`, `outputs/*_targets.csv` |
-| `export_maps.py` *(to add)* | Render publication maps (prospectivity, uncertainty, sensor coverage + VMS deposit overlays) | Prospectivity GeoTIFFs + targets | `outputs/*.png` |
-| **Stage 5: Explainability** (`05_explainability/`) | | | |
-| `shap_analysis.py` *(to add)* | Probability-space `TreeExplainer` SHAP for RF & XGBoost on the 42-feature raster space | `models/*.joblib`, `training_data.npz` | `outputs/shap/shap_*.png`, `shap_*.csv`, `shap_report.txt` |
-| **Stage 6: Validation** (`06_validation/`) | | | |
-| `validate_targets.py` *(to add)* | Camp-wide Prediction-Area (P-A) curves; join target polygons with held-out GeoNB mineral occurrences & drillhole counts | Targets, `nb_mineral_occurrences.gpkg`, `nb_drill_holes.gpkg` | `outputs/validation/prediction_area_curve.png`, `target_validation_summary.csv`, `validated_targets.gpkg` |
-| **Orchestrator** | | | |
-| `pipeline/run_mpm.py` *(to add)* | Single CLI entry point (`--from-raw`, `--trials`, `--skip-baselines`) running Stages 1–6 end-to-end | — | All `models/` & `outputs/` artifacts |
+| **1. Preprocessing** | `pipeline/01_preprocessing/*.py`, `build_study_mask.py` | Reproject grids (`EPSG:2953`), compute FFT derivatives, IDW/PCA/FA surfaces, and 100 m active-survey masks | `data/processed/rasters_reprojected/*.tif`, `bmc_valid_mask_100m.tif`, `sensor_coverage_100m.tif` |
+| **2. Labels** | `pipeline/02_labels/build_labels.py` | Compile 45 VMS deposits and sample `476` declustered (`>= 1,000 m`) GeoNB drillholes inside Option B footprint | `data/processed/labels/vms_positive_labels.gpkg`, `barren_negative_labels.gpkg` |
+| **3. Training** | `pipeline/03_training/build_dataset.py`, `train_models.py`, `evaluate_models.py` | Assemble un-imputed dataset + Voronoi spatial folds; run `5 × 4` Nested Spatial CV (RF, XGBoost, Consensus) + Option A baselines | `models/*.joblib`, `oof_predictions.csv`, `nested_cv_summary.csv`, `sensitivity_optionA_vs_optionB.csv`, `outputs/evaluation_curves.png`, `outputs/model_performance_report.md` |
+| **4. Mapping** | `pipeline/04_mapping/predict_prospectivity.py`, `extract_targets.py`, `export_maps.py` | Predict 100 m prospectivity & RF tree-std uncertainty; extract top-5% target polygons (`>= 0.04 km²`) with sensor coverage tags; export maps | `outputs/*_prospectivity_map.tif`, `rf_uncertainty_map.tif`, `*_targets.gpkg`, `outputs/*.png` |
+| **5. Explainability** | `pipeline/05_explainability/shap_analysis.py` | Probability-space `TreeSHAP` rankings and summary plots for RF and XGBoost | `outputs/shap/shap_{bar,summary}_{rf,xgb}.png`, `mean_shap_{rf,xgb}.csv` |
+| **6. Validation** | `pipeline/06_validation/validate_targets.py` | Camp-wide P-A curves against VMS deposits & held-out GeoNB `Cu/Zn/Pb/Ag/Au` occurrences; classify targets by occurrence & drill density | `outputs/validation/prediction_area_curve.png`, `target_validation_summary.csv`, `validated_targets.gpkg` |
 
+---
+
+## Quickstart
+
+### 1. Install Dependencies
+```bash
+pip install -r pipeline/00_environment/requirements.txt
+```
+
+### 2. Run End-to-End Pipeline
+Using existing preprocessed rasters in `data/processed/rasters_reprojected/`:
+```bash
+python pipeline/run_mpm.py
+```
+
+Rebuild all processed grids from `data/raw/` first:
+```bash
+python pipeline/run_mpm.py --from-raw
+```
+
+Optional flags:
+```bash
+python pipeline/run_mpm.py --trials 25            # Optuna HPO trials per CV fold
+python pipeline/run_mpm.py --skip-baselines       # Skip Option A sensitivity runs
+```
+
+### 3. Run Individual Stages (Example)
+```bash
+python pipeline/01_preprocessing/build_study_mask.py
+python pipeline/02_labels/build_labels.py
+python pipeline/03_training/build_dataset.py
+python pipeline/03_training/train_models.py --trials 25
+python pipeline/03_training/evaluate_models.py
+python pipeline/04_mapping/predict_prospectivity.py
+python pipeline/04_mapping/extract_targets.py
+python pipeline/04_mapping/export_maps.py
+python pipeline/05_explainability/shap_analysis.py
+python pipeline/06_validation/validate_targets.py
+```
 ---
 
 ### How Option A Validates Option B
