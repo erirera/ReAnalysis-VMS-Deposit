@@ -7,7 +7,6 @@ End-to-end, leakage-free Machine Learning pipeline for **Volcanogenic Massive Su
 
 ---
 **Observed Data Constraints That Shape the Pipeline**
-Empty study area boundary: studyArea.shp has 0 geometries, so an active survey mask must be derived from the geophysical rasters.
 Raw geophysical 0-padding & ratio blowups: The 7 raw GeoTIFFs in data/raw/rasters/ are 4-band uint8 images (~600 m native resolution, nodata=None) with 0-padded borders (49.7% in gravity, 76.8% in magnetics, 71.9%–73.7% in radiometrics). In data/processed/rasters_reprojected/, rad_k_th_bmc.tif and rad_u_th_bmc.tif reach ~2.2e8 from dividing by 0, while mag_rmi_bmc_combined_epsg2953.tif has shifted coordinates (4.68e6, 1.426e7) and must be excluded in favor of mag_rmi_bmc_combined1_epsg2953.tif ((2481060, 7551140) → (2576360, 7635540)).
 Different sensor footprints: Gravity (2493088..2562388), radiometrics (2482075..2567225), and magnetics (2481060..2576360) cover different extents, while till IDW layers cover province-wide bounds.
 Rich GeoNB vector layers: nb_drill_holes.gpkg (15,403 collars) and nb_mineral_occurrences.gpkg (1,208 occurrences) provide enough verified locations to avoid survey-edge pseudo-absence artifacts (1,213 drillholes survive >= 1,500 m VMS guard + >= 1,000 m Cu/Zn/Pb/Ag/Au occurrence guard + active radiometric/gravity coverage).
