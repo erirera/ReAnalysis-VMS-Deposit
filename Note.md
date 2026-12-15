@@ -68,3 +68,81 @@ The resulting 476 negatives for 45 positives gives a 1:10.6 ratio; the ratio is 
 The 1 km spacing was chosen as a practical balance: it preserves substantial camp-wide background coverage while providing “very clean spatial independence” and matches the 1 km mineral-occurrence guard scale (README.md).
 The configured value is explicitly 1,000 m, with no negative-count cap (config.py).
 Thus, the principle is: maximize independent, geographically representative barren samples while retaining enough negatives; do not artificially subsample to a fixed ratio.
+
+No. The negatives were not selected to maximize dissimilarity from deposits.
+
+They were selected by:
+
+Enforcing a minimum 1,500 m distance from known VMS deposits.
+Enforcing a minimum 1,000 m distance from VMS-related occurrences.
+Applying randomized, greedy 1 km declustering among negatives.
+The selected labels therefore satisfy distance guards, but they are not farthest-point samples. The actual distances to the nearest known deposit range from 1.52 km to 21.47 km, with a median of 4.72 km. The minimum is only slightly above the 1.5 km guard, confirming that maximum separation was not optimized.
+
+The relevant logic is in build_labels.py. “Dissimilar” here means spatially independent and sufficiently distant, not maximally distant or feature-space dissimilar.
+
+You could use Mahalanobis distance to the positive-deposit feature cloud as an additional negative-selection criterion:
+
+[
+d_i=\min_{j\in\text{deposits}}
+\sqrt{(x_i-x_j)^T\Sigma^{-1}(x_i-x_j)}
+]
+
+For each eligible drillhole, select those with the largest (d_i), after applying the existing spatial guards and 1 km declustering.
+
+Important implementation considerations:
+
+With only 45 positives and 42 features, the covariance matrix is singular; use a shrinkage covariance estimator or PCA-reduced feature space.
+Prefer the nearest-deposit Mahalanobis distance, rather than distance to a single centroid, because deposits may form several geological clusters.
+Use a fold-internal positive set when selecting labels for cross-validation; otherwise the selection can leak information across folds.
+Handle missing features consistently. Since the current pipeline uses fold-internal median imputation, selection should either use a separate robust imputation scheme or a feature subset with complete coverage.
+Selecting only the farthest candidates would create easy negatives, potentially inflating validation performance and excluding representative barren geology.
+A better design is to retain spatial coverage and sample across Mahalanobis-distance strata, emphasizing—but not exclusively selecting—distant negatives. This provides both hard negatives near the positive feature distribution and background negatives farther away.
+For the current objective, I would use Mahalanobis distance as a diagnostic or stratification variable, not as the sole label-selection rule. The existing 1 km spatial declustering remains the primary safeguard against clustering bias.
+
+Yes, it can add value, but mainly as a diagnostic of negative-label representativity, not as a replacement for spatial declustering.
+
+Diagnostic use
+Compute a robust Mahalanobis distance for each eligible negative relative to the positive feature distribution:
+
+[
+d_i=\sqrt{(x_i-\mu_+)^\top \Sigma_+^{-1}(x_i-\mu_+)}
+]
+
+Because there are 45 positives and 42 features, use:
+
+Ledoit–Wolf shrinkage covariance, or
+PCA-reduced features with a covariance estimated on positive samples.
+Then examine:
+
+Distribution of negative distances.
+Percentage of negatives near the positive feature cloud.
+Whether selected negatives cover the full feature-space range.
+Whether spatial folds have comparable distance distributions.
+Whether model errors or false positives concentrate in low-distance negatives.
+This would reveal whether the negatives are mostly “easy” background samples or whether they include geologically ambiguous, deposit-like samples.
+
+Stratification use
+Divide the 476 negatives into, for example, four Mahalanobis-distance strata:
+
+Stratum	Meaning
+Lowest 25%	Hard negatives: most deposit-like
+25–50%	Moderately similar
+50–75%	Moderately dissimilar
+Highest 25%	Strong background negatives
+Preserve all four strata in:
+
+Spatial CV folds.
+Training and validation samples.
+Reported model-performance summaries.
+This ensures that evaluation includes both difficult and clearly barren cases without deliberately selecting only the farthest negatives.
+
+Does it add value?
+It adds value if the goal is to answer:
+
+Are the negatives representative of the entire non-deposit feature space?
+Are spatially distant negatives also feature-space distant?
+Does model performance depend heavily on easy versus hard negatives?
+Are some spatial folds disproportionately composed of deposit-like negatives?
+It adds little value if used only to rank or select negatives. A maximum-distance rule would preferentially choose feature-space outliers, which may create artificially easy classification and distort the prospectivity model’s estimated background distribution.
+
+Therefore, I would use Mahalanobis distance as a post-selection diagnostic and stratification variable, while retaining the existing spatial guards and 1 km declustering as the primary label-selection principles.
