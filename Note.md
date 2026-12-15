@@ -60,53 +60,7 @@ From [`outputs/shap/shap_report_rf.txt`](outputs/shap/shap_report_rf.txt) and [`
 * **Evaluation & SHAP**: [`outputs/evaluation_curves.png`](outputs/evaluation_curves.png), [`outputs/spatial_cv_folds_map.png`](outputs/spatial_cv_folds_map.png), [`outputs/shap/shap_summary_rf.png`](outputs/shap/shap_summary_rf.png), [`outputs/shap/shap_summary_xgb.png`](outputs/shap/shap_summary_xgb.png)
 * **Targets & Validation**: `outputs/validation/validated_targets.gpkg`, [`outputs/validation/target_validation_summary.csv`](outputs/validation/target_validation_summary.csv)
 
-I’ll trace where the positive-to-negative sampling ratio and declustering spacing are defined, then explain the governing rule from the implementation or documentation.
-
-Search for `decluster|decluster|positive.?negative|positive.*negative|negatives|positives...`
-
-Find files matching `**/*.{md,r,py,qmd,ipynb,R,txt,yml,yaml,json,csv}`
-
-Requested chat rename
-Completed with input: {
-  "title": "Spatial declustering principle",
-  "automatic": true
-}
-
-Read , lines 1 to 115
-Completed with input: {
-  "path": "C:\\Users\\delef\\.gemini\\antigravity\\bathurst VMS\\ReAnalysis-VMS-Deposit\\pipeline\\02_labels\\build_labels.py",
-  "view_range": [
-    1,
-    115
-  ]
-}
-
-Read , lines 45 to 65
-Completed with input: {
-  "path": "C:\\Users\\delef\\.gemini\\antigravity\\bathurst VMS\\ReAnalysis-VMS-Deposit\\pipeline\\config.py",
-  "view_range": [
-    45,
-    65
-  ]
-}
-
-Read , lines 35 to 72
-Completed with input: {
-  "path": "C:\\Users\\delef\\.gemini\\antigravity\\bathurst VMS\\ReAnalysis-VMS-Deposit\\README.md",
-  "view_range": [
-    35,
-    72
-  ]
-}
-
-Read , lines 145 to 220
-Completed with input: {
-  "path": "C:\\Users\\delef\\.gemini\\antigravity\\bathurst VMS\\ReAnalysis-VMS-Deposit\\pipeline\\03_training\\train_models.py",
-  "view_range": [
-    145,
-    220
-  ]
-}
+**what principle guides the spatial declustering spacing adopted for positive:negative ratio in this analysis**
 
 The guiding principle is **spatial representativeness rather than a predetermined class ratio**.
 
@@ -118,22 +72,7 @@ The guiding principle is **spatial representativeness rather than a predetermine
 
 Thus, the principle is: **maximize independent, geographically representative barren samples while retaining enough negatives; do not artificially subsample to a fixed ratio.**
 
-I’ll check the negative-selection algorithm and the resulting distances from known deposits to distinguish “spatially separated” from “maximally dissimilar.”
-
-Search for `distance\(|VMS_GUARD|OCCURRENCE_GUARD|kept|decluster`
-
-Find files matching `data/**/*.gpkg`
-
-Read , lines 54 to 112
-Completed with input: {
-  "path": "C:\\Users\\delef\\.gemini\\antigravity\\bathurst VMS\\ReAnalysis-VMS-Deposit\\pipeline\\02_labels\\build_labels.py",
-  "view_range": [
-    54,
-    112
-  ]
-}
-
-Ran terminal command: python -c "import geopandas as gpd, numpy as np; p=gpd.read_file(r'data\processed\labels\vms_positive_labels.gpkg'); n=gpd.read_file(r'data\processed\labels\barren_negative_labels.gpkg'); d=np.array([q.distance(p.geometry).min() for q in n.geometry]); print('n=',len(n)); print('distance_to_nearest_deposit_m min/median/mean/max=',*(round(x,1) for x in (d.min(),np.median(d),d.mean(),d.max()))); print('quantiles=',dict(zip([25,50,75,90,95,99],np.round(np.percentile(d,[25,50,75,90,95,99]),1))))"
+**were the selected negative labels maximally dissimilar to known deposits?**
 
 No. The negatives were **not selected to maximize dissimilarity from deposits**.
 
@@ -146,6 +85,8 @@ They were selected by:
 The selected labels therefore satisfy distance guards, but they are not farthest-point samples. The actual distances to the nearest known deposit range from **1.52 km to 21.47 km**, with a median of **4.72 km**. The minimum is only slightly above the 1.5 km guard, confirming that maximum separation was not optimized.
 
 The relevant logic is in `build_labels.py`. “Dissimilar” here means **spatially independent and sufficiently distant**, not maximally distant or feature-space dissimilar.
+
+**what if I want feature-space dissimilar to known deposit based on Mahalonobis distance?**
 
 You could use **Mahalanobis distance to the positive-deposit feature cloud** as an additional negative-selection criterion:
 
@@ -166,6 +107,8 @@ Important implementation considerations:
 - A better design is to retain spatial coverage and sample across Mahalanobis-distance strata, emphasizing—but not exclusively selecting—distant negatives. This provides both **hard negatives** near the positive feature distribution and **background negatives** farther away.
 
 For the current objective, I would use Mahalanobis distance as a **diagnostic or stratification variable**, not as the sole label-selection rule. The existing 1 km spatial declustering remains the primary safeguard against clustering bias.
+
+**How would you use Mahalanobis distance as a **diagnostic or stratification variable**. Does it add any value to the work?**
 
 Yes, it can add value, but mainly as a **diagnostic of negative-label representativity**, not as a replacement for spatial declustering.
 
@@ -223,3 +166,36 @@ It adds value if the goal is to answer:
 It adds little value if used only to rank or select negatives. A maximum-distance rule would preferentially choose feature-space outliers, which may create artificially easy classification and distort the prospectivity model’s estimated background distribution.
 
 Therefore, I would use Mahalanobis distance as a **post-selection diagnostic and stratification variable**, while retaining the existing spatial guards and 1 km declustering as the primary label-selection principles.
+
+
+**is this consistent with Parsa, M., & Cumani, R. (2025). Class Label Representativeness in Machine Learning-Based Mineral Prospectivity Mapping. Natural Resources Research 34, 1901–1925. [https://doi.org/10.1007/s11053-025-10468-z](https://doi.org/10.1007/s11053-025-10468-z)**
+
+**Partially, but not identically.**
+
+Parsa and Cumani define label representativeness as the similarity or dissimilarity of labels’ **geospatial features** to confident positive deposits. They found that negative labels selected from geospatially distinct areas:
+
+- Improved classification performance.
+- Improved spatial selectivity.
+- Outperformed purely distance-based and geological-contrast negatives in their experiments.
+
+However, their dissimilarity-based procedure did **not** use Mahalanobis distance. It:
+
+1. Min–max scaled the features.
+2. Computed cosine similarity between each candidate and every positive deposit.
+3. Averaged those similarities.
+4. Selected candidates from the lowest 10% of average cosine similarity.
+5. Maintained a random spatial distribution.
+
+Thus:
+
+- **Mahalanobis-based diagnostic/stratification is consistent with the paper’s representativeness concept.**
+- **Using Mahalanobis distance to select only the farthest negatives is not an exact replication.**
+- **Stratifying negatives by Mahalanobis distance is arguably more defensible**, because it preserves both:
+  - hard negatives close to the positive feature cloud, and
+  - easy/background negatives farther away.
+
+In this project, the Mahalanobis analysis would add value by showing whether the 476 drillhole negatives are representative of the broader barren feature space, and whether spatially distant negatives are also feature-space distant. It would also reveal whether some spatial folds contain unusually deposit-like negatives.
+
+The key limitation is that the paper’s negative-selection result was obtained with a different dataset, feature set, similarity metric, model architecture, and class configuration. Therefore, Mahalanobis stratification should be presented as a **complementary diagnostic and sensitivity analysis**, not as evidence that it will reproduce the paper’s result.
+
+Reference: [Parsa & Cumani (2025), *Natural Resources Research* 34, 1901–1925](https://doi.org/10.1007/s11053-025-10468-z).
