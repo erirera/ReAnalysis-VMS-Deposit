@@ -199,3 +199,71 @@ In this project, the Mahalanobis analysis would add value by showing whether the
 The key limitation is that the paper’s negative-selection result was obtained with a different dataset, feature set, similarity metric, model architecture, and class configuration. Therefore, Mahalanobis stratification should be presented as a **complementary diagnostic and sensitivity analysis**, not as evidence that it will reproduce the paper’s result.
 
 Reference: [Parsa & Cumani (2025), *Natural Resources Research* 34, 1901–1925](https://doi.org/10.1007/s11053-025-10468-z).
+
+**Do I need to use any dissimilarity-based procedure at all? If yes, what should I use and at what stage of the pipeline? I am not particular about Mahalonobis distance**
+
+**You do not need a dissimilarity-based procedure to make the current analysis valid.** The existing workflow already has a defensible negative-label strategy:
+
+- verified GeoNB drillholes,
+- 1,500 m VMS guard,
+- 1,000 m occurrence guard,
+- ≥80% feature coverage,
+- 1 km negative declustering.
+
+A dissimilarity metric would add value mainly as a **representativeness diagnostic**, not as a required selection rule.
+
+### Recommended approach
+
+If you want to add it, use **average cosine dissimilarity** because it closely follows Parsa and Cumani (2025):
+
+\[
+\text{dissimilarity}_i
+=
+1-\frac{1}{N_+}\sum_{j=1}^{N_+}
+\frac{x_i^\top x_j}{\|x_i\|\|x_j\|}
+\]
+
+Use **min–max scaling** or robust standardization before calculation. Cosine similarity is appropriate when the direction of the feature vector is more meaningful than absolute feature magnitude.
+
+Alternatively, if absolute feature magnitude matters, use **standardized Euclidean distance** or **PCA-distance**. Mahalanobis is not necessary.
+
+### Where to apply it
+
+In `build_labels.py`, after:
+
+1. spatial guards,
+2. Option B feature extraction,
+3. ≥80% valid-feature filtering,
+
+and **before** the 1 km greedy declustering.
+
+The pipeline should remain:
+
+```text
+eligible negatives
+→ feature-space dissimilarity score
+→ spatial declustering
+→ final negative labels
+```
+
+### What to do with the score
+
+I recommend **stratifying**, rather than selecting only the lowest-similarity candidates:
+
+- quartiles or deciles of dissimilarity,
+- retain all strata,
+- ensure each spatial CV fold contains each stratum,
+- report model performance by stratum.
+
+This preserves hard negatives that resemble deposits and easier background negatives that are clearly dissimilar.
+
+### When it is unnecessary
+
+Do not use it if you:
+
+- consider the current 476 negatives sufficiently representative,
+- want the simplest reproducible pipeline,
+- are unwilling to justify the chosen metric and scaling,
+- would otherwise remove many useful negatives solely to create an “easy” classification problem.
+
+So the best answer is: **retain the current spatial selection as the primary method; optionally add cosine-dissimilarity as a diagnostic and stratification variable, not as a replacement or a hard cutoff.**
