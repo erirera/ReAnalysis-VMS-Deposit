@@ -592,3 +592,38 @@ Repeat the analysis with:
 If model rankings and performance remain broadly stable across these designs, the conclusions are more robust.
 
 A practical implementation should therefore not use a simple “equal quantile” split alone. It should optimize a **balanced spatial partition**, then apply a **distance-based exclusion buffer** and verify fold balance and spatial separation.
+
+
+I’ll implement the buffered balanced-block design directly, first measuring the current coordinate extent and fold balance so the partition and buffer are based on the actual dataset rather than an arbitrary split.
+
+Implemented the balanced, buffered spatial CV design.
+
+- Five folds with exact quotas: **9 positives** and **95–96 negatives** per fold.
+- Uses constrained geographic assignment minimizing distance to K-means centroids.
+- Applies a **5 km buffer** to both outer and inner CV.
+- Added fold diagnostics in `spatial_cv_diagnostics.csv`.
+- Added reusable logic in `spatial_cv.py`.
+- Added unit tests covering balance and buffering.
+
+Validation:
+- Unit tests passed.
+- Pipeline compilation passed.
+- Real-data smoke test passed across all folds and both models.
+- Minimum training-to-validation separation: **5.05–5.36 km**.
+
+The full 25-trial production metrics were not rerun; the existing performance report is explicitly marked as historical.
+
+**In summary, it uses constrained balanced geographic blocks instead means???**
+It means the new fold assignment uses a **mathematical optimization** to divide the samples into five geographically compact blocks while enforcing exact quotas:
+
+- Each fold has **9 deposits**.
+- Each fold has **95 or 96 negatives**.
+- Each fold has **104 or 105 total samples**.
+- Points are assigned to folds so that they are as close as possible to one of five geographic centroids.
+
+In short:
+
+> **Old method:** K-means groups points by nearest deposit-derived centroid, with no balance constraints.  
+> **New method:** Optimize the geographic assignment while requiring balanced sample and positive counts.
+
+The **5 km buffer** is separate: for each fold, any training point within 5 km of a validation point is removed before model training.
