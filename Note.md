@@ -59,3 +59,12 @@ From [`outputs/shap/shap_report_rf.txt`](outputs/shap/shap_report_rf.txt) and [`
 * **Maps & Rasters**: [`outputs/rf_prospectivity_map.png`](outputs/rf_prospectivity_map.png), [`outputs/xgb_prospectivity_map.png`](outputs/xgb_prospectivity_map.png), [`outputs/consensus_prospectivity_map.png`](outputs/consensus_prospectivity_map.png), [`outputs/rf_uncertainty_map.png`](outputs/rf_uncertainty_map.png), [`outputs/sensor_coverage_map.png`](outputs/sensor_coverage_map.png)
 * **Evaluation & SHAP**: [`outputs/evaluation_curves.png`](outputs/evaluation_curves.png), [`outputs/spatial_cv_folds_map.png`](outputs/spatial_cv_folds_map.png), [`outputs/shap/shap_summary_rf.png`](outputs/shap/shap_summary_rf.png), [`outputs/shap/shap_summary_xgb.png`](outputs/shap/shap_summary_xgb.png)
 * **Targets & Validation**: `outputs/validation/validated_targets.gpkg`, [`outputs/validation/target_validation_summary.csv`](outputs/validation/target_validation_summary.csv)
+
+The guiding principle is **spatial representativeness** rather than a predetermined class ratio. 15th December 2026
+
+Negative drillholes are filtered to retain only points at least 1 km apart using greedy spatial declustering (build_labels.py).
+This reduces oversampling of densely drilled property grids and minimizes spatial autocorrelation.
+The resulting 476 negatives for 45 positives gives a 1:10.6 ratio; the ratio is a consequence of the 1 km spacing, not the target.
+The 1 km spacing was chosen as a practical balance: it preserves substantial camp-wide background coverage while providing “very clean spatial independence” and matches the 1 km mineral-occurrence guard scale (README.md).
+The configured value is explicitly 1,000 m, with no negative-count cap (config.py).
+Thus, the principle is: maximize independent, geographically representative barren samples while retaining enough negatives; do not artificially subsample to a fixed ratio.
