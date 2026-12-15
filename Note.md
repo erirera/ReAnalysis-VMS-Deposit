@@ -592,3 +592,141 @@ Repeat the analysis with:
 If model rankings and performance remain broadly stable across these designs, the conclusions are more robust.
 
 A practical implementation should therefore not use a simple “equal quantile” split alone. It should optimize a **balanced spatial partition**, then apply a **distance-based exclusion buffer** and verify fold balance and spatial separation.
+
+
+I’ll implement the buffered balanced-block design directly, first measuring the current coordinate extent and fold balance so the partition and buffer are based on the actual dataset rather than an arbitrary split.
+
+Implemented the balanced, buffered spatial CV design.
+
+- Five folds with exact quotas: **9 positives** and **95–96 negatives** per fold.
+- Uses constrained geographic assignment minimizing distance to K-means centroids.
+- Applies a **5 km buffer** to both outer and inner CV.
+- Added fold diagnostics in `spatial_cv_diagnostics.csv`.
+- Added reusable logic in `spatial_cv.py`.
+- Added unit tests covering balance and buffering.
+
+Validation:
+- Unit tests passed.
+- Pipeline compilation passed.
+- Real-data smoke test passed across all folds and both models.
+- Minimum training-to-validation separation: **5.05–5.36 km**.
+
+The full 25-trial production metrics were not rerun; the existing performance report is explicitly marked as historical.
+
+**In summary, it uses constrained balanced geographic blocks instead means???**
+It means the new fold assignment uses a **mathematical optimization** to divide the samples into five geographically compact blocks while enforcing exact quotas:
+
+- Each fold has **9 deposits**.
+- Each fold has **95 or 96 negatives**.
+- Each fold has **104 or 105 total samples**.
+- Points are assigned to folds so that they are as close as possible to one of five geographic centroids.
+
+In short:
+
+> **Old method:** K-means groups points by nearest deposit-derived centroid, with no balance constraints.  
+> **New method:** Optimize the geographic assignment while requiring balanced sample and positive counts.
+
+The **5 km buffer** is separate: for each fold, any training point within 5 km of a validation point is removed before model training.
+
+The full 25-trial pipeline completed successfully and regenerated all model, map, SHAP, validation, and report artifacts.
+
+Updated primary results:
+
+| Model | Fold ROC-AUC | OOF ROC-AUC | Fold PR-AUC |
+|---|---:|---:|---:|
+| Random Forest | 0.4592 | 0.4548 | 0.1496 |
+| XGBoost | 0.5050 | 0.4954 | 0.1252 |
+| Consensus | 0.4685 | 0.4607 | 0.1128 |
+
+The updated report is `model_performance_report.md`. The historical warning has been removed because the report now contains results from the balanced, 5 km-buffered folds.
+
+These results indicate **weak but potentially useful prospectivity ranking**, not a strong predictive model for VMS exploration.
+
+- **ROC-AUC around 0.50** means the models perform close to random when distinguishing deposits from negatives in spatially held-out areas.
+- **XGBoost is the strongest by fold ROC-AUC (0.505)**, but it is still effectively chance-level.
+- **Random Forest has the highest PR-AUC (0.150)**. Because deposits represent about **8.6%** of the samples, a random classifier would have an average precision near 0.086; RF therefore provides a modest improvement.
+- The **consensus model does not improve on the individual models** in this validation.
+- The top-10% capture is only **8.9%–17.8%**, indicating limited ability to concentrate known deposits into the highest-ranked area.
+
+For exploration, this means:
+
+- The maps may be useful as a **screening or prioritization aid**, especially when combined with geological interpretation.
+- They should **not be used alone** to define drill targets or conclude that an area has high VMS potential.
+- The results are conservative because validation uses spatially separate blocks and a 5 km buffer.
+- The weak performance may reflect limited positive samples, the inherently uncertain nature of “barren” drillholes, and regional geological complexity.
+
+In practical terms: **the models show some ranking signal, but the evidence is insufficient to claim reliable spatial prediction of VMS deposits.**
+A defensible contribution statement would be:
+
+> **This study adds a reproducible, camp-scale VMS prospectivity workflow for the Bathurst Mining Camp that combines 45 known VMS deposits with 476 spatially declustered GeoNB drillholes, a multi-sensor 100 m predictor framework, and nested spatial cross-validation. It introduces balanced geographic folds with explicit positive/sample quotas and a 5 km separation buffer, reducing spatial autocorrelation and making the evaluation less susceptible to nearby-point leakage. The study also evaluates missing-data handling, negative-label representativity, model uncertainty, and the effect of alternative negative-label selections. Its results show that the available geophysical and geochemical predictors provide only modest, spatially conservative prospectivity signal, emphasizing that camp-scale models should be used as screening tools rather than standalone exploration targets.**
+
+More specific contributions you can claim:
+
+1. **A transparent camp-scale dataset**
+   - 45 VMS deposits and 476 verified, declustered drillhole negatives.
+   - A consistent `>=80%` valid-feature footprint.
+   - 42 raster-derived predictors at 100 m resolution.
+
+2. **A stricter spatial validation framework**
+   - Five balanced geographic folds.
+   - Nine deposits in every fold.
+   - A 5 km training-validation buffer.
+   - Four inner folds for hyperparameter tuning.
+   - Fold-internal imputation and SMOTE.
+
+3. **A more explicit treatment of uncertainty**
+   - Random Forest, XGBoost, and consensus predictions.
+   - Negative-label sensitivity scenarios.
+   - Fold-level diagnostics and out-of-fold predictions.
+   - Spatial maps, target ranking, SHAP explanations, and independent validation.
+
+4. **A realistic assessment of predictive capability**
+   - Fold ROC-AUC of approximately 0.46–0.51.
+   - Modest PR-AUC improvement over the class prevalence.
+   - Evidence that the available predictors are useful for ranking but do not strongly distinguish deposits from negatives in spatially held-out regions.
+
+Avoid claiming that your study “identified new VMS deposits” or that the model reliably predicts mineralization. A safer summary is:
+
+> **The principal contribution is not a demonstrated high-performing predictive model, but a more rigorous and reproducible framework for evaluating camp-scale VMS prospectivity under spatial dependence, class imbalance, incomplete coverage, and uncertain negative labels.**
+>
+Direct lookup confirms a Bathurst-specific precursor: Wright, Chung, and Leybourne’s kernel-method favorability mapping. I’m narrowing the comparison to peer-reviewed studies that report held-out performance or explicitly discuss spatial validation, rather than citing unrelated mineral-mapping papers.
+
+The strongest comparison is now clear: Bathurst has older favorability mapping rather than modern spatially held-out machine-learning benchmarks, while broader studies often report high apparent scores from random or spatially non-independent splits. I’m verifying exact titles and metrics before presenting the comparison.
+
+Your results are **more conservative than many published mineral prospectivity studies**, particularly because your validation explicitly separates geographic regions and removes nearby training points.
+
+### Bathurst Mining Camp
+
+The closest published Bathurst work is Wright, Chung and Leybourne’s [kernel-method favorability mapping](https://doi.org/10.5382/mono.11.41). It integrated stream-sediment and till-geochemical evidence to identify VMS-favorable areas, but it predates modern machine-learning validation and does not provide a directly comparable spatially buffered ROC-AUC benchmark.
+
+The earlier [Harris and Pan comparison](https://doi.org/10.1023/a:1021886501912) of neural networks, logistic regression and discriminant analysis also illustrates the traditional prospectivity-modeling approach: compare model outputs and prediction-area performance, but generally without modern spatial-block validation.
+
+Therefore, there is **no directly comparable published Bathurst study** demonstrating that a modern RF/XGBoost model achieves a particular spatially held-out AUC.
+
+### Elsewhere
+
+Several authors have used machine-learning prospectivity models:
+
+- [Carranza and Laborte](https://doi.org/10.1016/j.cageo.2014.10.004) explicitly addressed RF modeling with a small number of prospects and missing data, which is relevant to your 45-positive dataset.
+- [Rodriguez-Galiano et al.](https://doi.org/10.1016/j.oregeorev.2015.01.001) compared RF, neural networks, regression trees and SVMs for mineral prospectivity.
+- [Zuo and Carranza](https://doi.org/10.1016/j.cageo.2010.09.014) demonstrated SVM-based mineral prospectivity mapping.
+- [Roberts et al.](https://doi.org/10.1111/ecog.02881) showed that random cross-validation can overestimate performance when observations are spatially or temporally structured.
+
+These studies commonly report relatively strong apparent discrimination, but their validation is often based on random holdouts, deposit-based splits, or prediction-area curves. Such results are not necessarily comparable with your geographically held-out evaluation.
+
+### Interpretation
+
+| Aspect | Typical published studies | Your study |
+|---|---|---|
+| Positive samples | Often many or unspecified | 45 |
+| Negative samples | Random pseudo-absences or broad barren areas | 476 declustered drillholes |
+| Validation | Random or deposit-based splits | 5 balanced geographic blocks |
+| Spatial leakage control | Often limited | 5 km buffer |
+| Reported discrimination | Frequently strong | Near-random to modest |
+| Main claim | High predictive capability | Conservative ranking capability |
+
+A defensible comparison is therefore:
+
+> **Unlike many mineral prospectivity studies, which report strong discrimination from random or spatially non-independent validation, this study produces only modest spatially held-out performance. Its contribution is consequently not a demonstrated high-performance predictor, but a more conservative and reproducible assessment of what the available Bathurst data can support.**
+
+This is not necessarily a weakness. It may be scientifically stronger because your ROC-AUC of approximately **0.46–0.51** is less likely to be inflated by nearby training observations. Your study is therefore closer to a **strict generalization test** than to a conventional in-sample or random-holdout prospectivity assessment.
