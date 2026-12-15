@@ -52,6 +52,7 @@ VMS_GUARD_M = 1500.0
 OCCURRENCE_GUARD_M = 1000.0
 NEG_DECLUSTER_SPACING_M = 1000.0
 USE_ALL_DECLUSTERED_NEG = True   # Uses all 476 declustered GeoNB holes (>= 1,000 m)
+NEGATIVE_SENSITIVITY_QUARTILE = 0.25
 
 # Spatial CV, class-imbalance, and HPO settings
 N_OUTER_FOLDS = 5

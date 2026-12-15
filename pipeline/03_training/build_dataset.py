@@ -16,7 +16,7 @@ PIPELINE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PIPELINE_DIR))
 
 from config import (
-    VMS_LABELS_GPKG, BARREN_LABELS_GPKG, DATASET_DIR,
+    VMS_LABELS_GPKG, BARREN_LABELS_GPKG, LABELS_DIR, DATASET_DIR,
     CRS_TARGET, N_OUTER_FOLDS, RANDOM_STATE
 )
 from mpm_features import (
@@ -97,7 +97,26 @@ def main():
     pd.Series(OPTION_A_ZEROPADFREE_FEATURES).to_csv(DATASET_DIR / "option_a_zeropadfree_features.csv", index=False, header=False)
 
     full_df = pd.concat([meta, pd.Series(folds, name="spatial_fold"), cov_df, feat_df], axis=1)
+    dissimilarity = pd.read_csv(LABELS_DIR / "negative_label_dissimilarity.csv")
+    if len(dissimilarity) != len(bar):
+        raise RuntimeError("Negative dissimilarity diagnostics do not match the negative label file")
+    full_df.loc[full_df["label"] == 0, "feature_dissimilarity"] = (
+        dissimilarity["feature_dissimilarity"].to_numpy()
+    )
+    full_df.loc[full_df["label"] == 0, "dissimilarity_stratum"] = (
+        dissimilarity["dissimilarity_stratum"].to_numpy()
+    )
     full_df.to_parquet(DATASET_DIR / "labelled_feature_matrix.parquet", index=False)
+
+    neg_diag = full_df.loc[full_df["label"] == 0].groupby(
+        ["spatial_fold", "dissimilarity_stratum"],
+        observed=True,
+    ).agg(
+        n_negatives=("point_id", "size"),
+        mean_dissimilarity=("feature_dissimilarity", "mean"),
+        median_dissimilarity=("feature_dissimilarity", "median"),
+    ).reset_index()
+    neg_diag.to_csv(DATASET_DIR / "negative_label_diagnostics.csv", index=False)
 
     n_strict_pos = int(((cov_df["valid_feature_frac"] >= 1.0) & (y == 1)).sum())
     n_strict_neg = int(((cov_df["valid_feature_frac"] >= 1.0) & (y == 0)).sum())

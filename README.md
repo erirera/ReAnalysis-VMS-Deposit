@@ -83,6 +83,8 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
   - **Option A Sensitivity Baselines**: Benchmarks Option B against **Option A-ZeroPadFree** (`34` zero-padding-free features, `45/45` deposits, `0%` missingness) and **Option A-Strict** (`42` features on complete-case points only, `33/45` deposits, `0` imputation) to verify predictions are not driven by missingness or survey boundaries.
 - **Verified & Declustered Negatives (`n = 476`)**  
   Replaces unconstrained pseudo-absences with **476** verified GeoNB drillholes inside the Option B `>= 80%` footprint (`>= 1,500 m` from known VMS deposits, `>= 1,000 m` from GeoNB `Cu/Zn/Pb/Ag/Au` occurrences, spatially declustered at `>= 1,000 m`, `1 : 10.6` ratio).
+- **Negative-Label Representativity & Uncertainty**
+  Each selected negative receives a cosine-dissimilarity score relative to the positive-deposit feature cloud and a quartile stratum. The primary 476-negative model remains unchanged; equal-sized top-quartile, bottom-quartile, and random sensitivity scenarios are evaluated on the same spatial folds. Each scenario scores candidates against only the positives available in that outer-training fold, preventing test-positive leakage. This quantifies whether model conclusions depend on easy or deposit-like negatives without treating any negative as proof of true non-mineralization.
 - **Zero-Leakage Nested Spatial Cross-Validation**  
   5-fold Voronoi outer spatial blocks (anchored on `KMeans(5)` clusters of deposit coordinates) × 4-fold inner Optuna HPO. Median imputation and moderate `SMOTE` (`sampling_strategy=0.35`) are wrapped inside `imblearn.pipeline.Pipeline` strictly within each training fold.
 

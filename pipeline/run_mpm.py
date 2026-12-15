@@ -30,6 +30,16 @@ def main():
     parser.add_argument("--from-raw", action="store_true", help="Recompute all processed rasters from data/raw/ first.")
     parser.add_argument("--trials", type=int, default=25, help="Optuna HPO trials per fold (default: 25).")
     parser.add_argument("--skip-baselines", action="store_true", help="Skip Option A sensitivity baselines.")
+    parser.add_argument(
+        "--skip-negative-sensitivity",
+        action="store_true",
+        help="Skip feature-dissimilarity negative-label sensitivity scenarios.",
+    )
+    parser.add_argument(
+        "--skip-final-fit",
+        action="store_true",
+        help="Skip final-model tuning and serialization.",
+    )
     args = parser.parse_args()
 
     t_start = time.time()
@@ -53,6 +63,10 @@ def main():
     train_args = ["--trials", str(args.trials)]
     if args.skip_baselines:
         train_args.append("--skip-baselines")
+    if args.skip_negative_sensitivity:
+        train_args.append("--skip-negative-sensitivity")
+    if args.skip_final_fit:
+        train_args.append("--skip-final-fit")
     run_step("03_training/train_models.py", train_args)
     run_step("03_training/evaluate_models.py")
 

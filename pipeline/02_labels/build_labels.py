@@ -30,6 +30,10 @@ from mpm_features import (
     compute_valid_footprint_mask,
 )
 from _vms_catalog import VMS_DEPOSITS
+from negative_label_utils import (
+    assign_dissimilarity_strata,
+    compute_cosine_dissimilarity,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
@@ -87,6 +91,23 @@ def build_declustered_geonb_negatives(
     dh_clean = dh_in.iloc[ok].copy().reset_index(drop=True)
     log.info(f"Inside Option B >=80% footprint: {len(dh_clean):,}")
 
+    positive_coords = [(g.x, g.y) for g in vms_gdf.geometry]
+    positive_features = sample_rasters_at_points(positive_coords, OPTION_B_FEATURES)
+    negative_features = sample_rasters_at_points(coords, OPTION_B_FEATURES)
+    dissimilarity = compute_cosine_dissimilarity(
+        positive_features,
+        negative_features.iloc[ok].reset_index(drop=True),
+        OPTION_B_FEATURES,
+    )
+    strata, cut_points = assign_dissimilarity_strata(dissimilarity)
+    dh_clean["feature_dissimilarity"] = dissimilarity
+    dh_clean["dissimilarity_stratum"] = strata
+    log.info(
+        "Negative feature dissimilarity: "
+        f"min={dissimilarity.min():.3f}, median={np.median(dissimilarity):.3f}, "
+        f"max={dissimilarity.max():.3f}"
+    )
+
     rng = np.random.default_rng(seed)
     order = rng.permutation(len(dh_clean))
     xs, ys = dh_clean.geometry.x.values, dh_clean.geometry.y.values
@@ -109,6 +130,7 @@ def build_declustered_geonb_negatives(
         log.info(f"Subsampled negatives to {len(dh_decl)} as requested")
 
     records = []
+    diagnostic_records = []
     for i, row in dh_decl.iterrows():
         hole_name = row.get("label") or row.get("hole_id") or row.get("name") or f"DH_{row.get('objectid', i)}"
         obj_id = row.get("objectid", i)
@@ -123,8 +145,24 @@ def build_declustered_geonb_negatives(
             "source": "barren_hole_geonb",
             "geometry": row.geometry,
         })
+        stratum = int(row["dissimilarity_stratum"])
+        diagnostic_records.append({
+            "hole_id": str(hole_name),
+            "geonb_objectid": int(obj_id) if pd.notna(obj_id) else int(i),
+            "feature_dissimilarity": float(row["feature_dissimilarity"]),
+            "dissimilarity_stratum": stratum,
+            "stratum_lower": float(cut_points[stratum]),
+            "stratum_upper": float(cut_points[stratum + 1]),
+        })
     gdf = gpd.GeoDataFrame(records, crs=CRS_TARGET)
     gdf["buffer_geom_wkt"] = gdf.geometry.buffer(POSITIVE_BUFFER_M).to_wkt()
+    gdf["feature_dissimilarity"] = dh_decl["feature_dissimilarity"].to_numpy()
+    gdf["dissimilarity_stratum"] = dh_decl["dissimilarity_stratum"].to_numpy()
+
+    pd.DataFrame(diagnostic_records).to_csv(
+        LABELS_DIR / "negative_label_dissimilarity.csv",
+        index=False,
+    )
     return gdf
 
 

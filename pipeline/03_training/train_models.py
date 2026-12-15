@@ -32,12 +32,15 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 PIPELINE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PIPELINE_DIR))
+sys.path.insert(0, str(PIPELINE_DIR / "02_labels"))
 
 from config import (
     DATASET_DIR, MODELS_DIR, N_OUTER_FOLDS, N_INNER_FOLDS,
-    N_OPTUNA_TRIALS, SMOTE_SAMPLING_STRATEGY, RANDOM_STATE
+    N_OPTUNA_TRIALS, SMOTE_SAMPLING_STRATEGY,
+    NEGATIVE_SENSITIVITY_QUARTILE, RANDOM_STATE
 )
 from mpm_features import OPTION_B_FEATURES, OPTION_A_ZEROPADFREE_FEATURES
+from negative_label_utils import compute_cosine_dissimilarity
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
@@ -52,7 +55,8 @@ def make_pipeline(model_name: str, params: dict, y_train: np.ndarray, seed: int)
     target_pos = int(round(n_neg * SMOTE_SAMPLING_STRATEGY))
     steps = [("imputer", SimpleImputer(strategy="median"))]
     if target_pos > n_pos and n_pos >= 2:
-        steps.append(("smote", SMOTE(sampling_strategy=SMOTE_SAMPLING_STRATEGY, k_neighbors=k_neigh, random_state=seed)))
+        exact_ratio = target_pos / n_neg
+        steps.append(("smote", SMOTE(sampling_strategy=exact_ratio, k_neighbors=k_neigh, random_state=seed)))
 
     if model_name == "rf":
         clf = RandomForestClassifier(**params, class_weight="balanced", n_jobs=-1, random_state=seed)
@@ -142,6 +146,38 @@ def compute_oof_success_auc(y_true: np.ndarray, y_prob: np.ndarray) -> tuple[flo
     return sr_auc, c10, c20, c30
 
 
+def select_negative_sensitivity_mask(
+    X: np.ndarray,
+    y: np.ndarray,
+    folds: np.ndarray,
+    test_fold: int,
+    scenario: str,
+) -> np.ndarray:
+    """Select a fold-internal, equal-sized negative-label scenario."""
+    train_mask = folds != test_fold
+    neg_mask = y == 0
+    neg_indices = np.flatnonzero(neg_mask)
+    n_select = max(1, int(round(len(neg_indices) * NEGATIVE_SENSITIVITY_QUARTILE)))
+
+    train_pos = pd.DataFrame(X[train_mask & (y == 1)], columns=OPTION_B_FEATURES)
+    candidates = pd.DataFrame(X[neg_mask], columns=OPTION_B_FEATURES)
+    scores = compute_cosine_dissimilarity(train_pos, candidates, OPTION_B_FEATURES)
+
+    if scenario == "top":
+        selected = neg_indices[np.argsort(-scores)[:n_select]]
+    elif scenario == "bottom":
+        selected = neg_indices[np.argsort(scores)[:n_select]]
+    elif scenario == "random":
+        rng = np.random.default_rng(RANDOM_STATE + int(test_fold))
+        selected = rng.choice(neg_indices, size=n_select, replace=False)
+    else:
+        raise ValueError(f"Unsupported negative-label scenario: {scenario}")
+
+    mask = y == 1
+    mask[selected] = True
+    return mask
+
+
 def run_nested_cv(
     X: np.ndarray,
     y: np.ndarray,
@@ -149,16 +185,24 @@ def run_nested_cv(
     folds: np.ndarray,
     n_trials: int,
     tag: str,
+    negative_scenario: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, np.ndarray, np.ndarray]:
     """Run 5-fold outer x 4-fold inner leak-free Nested Spatial CV for RF & XGB."""
     log.info(f"\n--- Nested Spatial CV: {tag} (N={len(y)}, pos={(y==1).sum()}, neg={(y==0).sum()}, feat={X.shape[1]}) ---")
-    oof_rf = np.zeros(len(y), dtype=np.float32)
-    oof_xgb = np.zeros(len(y), dtype=np.float32)
+    oof_rf = np.full(len(y), np.nan, dtype=np.float32)
+    oof_xgb = np.full(len(y), np.nan, dtype=np.float32)
     fold_rows = []
 
     for f in sorted(np.unique(folds)):
-        te_m = folds == f
-        tr_m = ~te_m
+        te_m_all = folds == f
+        tr_m_all = ~te_m_all
+        scenario_mask = (
+            select_negative_sensitivity_mask(X, y, folds, f, negative_scenario)
+            if negative_scenario is not None
+            else np.ones(len(y), dtype=bool)
+        )
+        te_m = te_m_all & scenario_mask
+        tr_m = tr_m_all & scenario_mask
         X_tr, y_tr, c_tr = X[tr_m], y[tr_m], coords[tr_m]
         X_te, y_te = X[te_m], y[te_m]
 
@@ -203,23 +247,31 @@ def run_nested_cv(
         )
 
     fold_df = pd.DataFrame(fold_rows)
-    oof_ens = 0.5 * (oof_rf + oof_xgb)
+    valid_oof = np.isfinite(oof_rf) & np.isfinite(oof_xgb)
+    y_oof = y[valid_oof]
+    oof_rf_oof = oof_rf[valid_oof]
+    oof_xgb_oof = oof_xgb[valid_oof]
+    oof_ens = 0.5 * (oof_rf_oof + oof_xgb_oof)
     summary_rows = []
-    for m_name, oof_p in [("Random Forest", oof_rf), ("XGBoost", oof_xgb), ("RF+XGB Consensus", oof_ens)]:
+    for m_name, oof_p in [
+        ("Random Forest", oof_rf_oof),
+        ("XGBoost", oof_xgb_oof),
+        ("RF+XGB Consensus", oof_ens),
+    ]:
         sub = fold_df[fold_df["model"] == m_name]
-        sr_auc, c10, c20, c30 = compute_oof_success_auc(y, oof_p)
+        sr_auc, c10, c20, c30 = compute_oof_success_auc(y_oof, oof_p)
         summary_rows.append({
             "config": tag,
             "model": m_name,
-            "n_samples": int(len(y)),
-            "n_pos": int((y == 1).sum()),
+            "n_samples": int(len(y_oof)),
+            "n_pos": int((y_oof == 1).sum()),
             "n_features": int(X.shape[1]),
             "roc_auc_mean": float(sub["roc_auc"].mean()),
             "roc_auc_std": float(sub["roc_auc"].std()),
-            "oof_roc_auc": float(roc_auc_score(y, oof_p)),
+            "oof_roc_auc": float(roc_auc_score(y_oof, oof_p)),
             "avg_prec_mean": float(sub["avg_prec"].mean()),
             "avg_prec_std": float(sub["avg_prec"].std()),
-            "oof_avg_prec": float(average_precision_score(y, oof_p)),
+            "oof_avg_prec": float(average_precision_score(y_oof, oof_p)),
             "balanced_acc_mean": float(sub["balanced_acc"].mean()),
             "balanced_acc_std": float(sub["balanced_acc"].std()),
             "brier_mean": float(sub["brier"].mean()),
@@ -235,6 +287,16 @@ def main():
     parser = argparse.ArgumentParser(description="Train RF & XGBoost via leak-free Nested Spatial CV.")
     parser.add_argument("--trials", type=int, default=N_OPTUNA_TRIALS, help="Optuna trials per fold (default: 25).")
     parser.add_argument("--skip-baselines", action="store_true", help="Skip Option A sensitivity baselines.")
+    parser.add_argument(
+        "--skip-negative-sensitivity",
+        action="store_true",
+        help="Skip feature-dissimilarity negative-label sensitivity scenarios.",
+    )
+    parser.add_argument(
+        "--skip-final-fit",
+        action="store_true",
+        help="Skip final-model tuning and serialization (useful for sensitivity checks).",
+    )
     args = parser.parse_args()
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
@@ -267,26 +329,27 @@ def main():
     sum_b.to_csv(MODELS_DIR / "nested_cv_summary.csv", index=False)
 
     # 2. Final HPO & full-fit pipelines for Option B (fold-internal imputer + SMOTE)
-    log.info("\n--- Tuning Final Option B RF & XGBoost Pipelines ---")
-    best_rf_params = tune_model("rf", X_b, y_b, coords_b, n_trials=max(args.trials, 35), seed=RANDOM_STATE)
-    best_xgb_params = tune_model("xgb", X_b, y_b, coords_b, n_trials=max(args.trials, 35), seed=RANDOM_STATE)
+    if not args.skip_final_fit:
+        log.info("\n--- Tuning Final Option B RF & XGBoost Pipelines ---")
+        best_rf_params = tune_model("rf", X_b, y_b, coords_b, n_trials=max(args.trials, 35), seed=RANDOM_STATE)
+        best_xgb_params = tune_model("xgb", X_b, y_b, coords_b, n_trials=max(args.trials, 35), seed=RANDOM_STATE)
 
-    rf_final = make_pipeline("rf", best_rf_params, y_b, RANDOM_STATE)
-    xgb_final = make_pipeline("xgb", best_xgb_params, y_b, RANDOM_STATE)
-    rf_final.fit(X_b, y_b)
-    xgb_final.fit(X_b, y_b)
+        rf_final = make_pipeline("rf", best_rf_params, y_b, RANDOM_STATE)
+        xgb_final = make_pipeline("xgb", best_xgb_params, y_b, RANDOM_STATE)
+        rf_final.fit(X_b, y_b)
+        xgb_final.fit(X_b, y_b)
 
-    joblib.dump(rf_final, MODELS_DIR / "rf_best_model.joblib")
-    joblib.dump(xgb_final, MODELS_DIR / "xgb_best_model.joblib")
+        joblib.dump(rf_final, MODELS_DIR / "rf_best_model.joblib")
+        joblib.dump(xgb_final, MODELS_DIR / "xgb_best_model.joblib")
 
-    pd.Series(rf_final.named_steps["clf"].feature_importances_, index=OPTION_B_FEATURES).sort_values(ascending=False).to_csv(
-        MODELS_DIR / "rf_feature_importances.csv", header=["importance"]
-    )
-    pd.Series(xgb_final.named_steps["clf"].feature_importances_, index=OPTION_B_FEATURES).sort_values(ascending=False).to_csv(
-        MODELS_DIR / "xgb_feature_importances.csv", header=["importance"]
-    )
-    with open(MODELS_DIR / "best_params.json", "w", encoding="utf-8") as f:
-        json.dump({"rf": best_rf_params, "xgb": best_xgb_params}, f, indent=2)
+        pd.Series(rf_final.named_steps["clf"].feature_importances_, index=OPTION_B_FEATURES).sort_values(ascending=False).to_csv(
+            MODELS_DIR / "rf_feature_importances.csv", header=["importance"]
+        )
+        pd.Series(xgb_final.named_steps["clf"].feature_importances_, index=OPTION_B_FEATURES).sort_values(ascending=False).to_csv(
+            MODELS_DIR / "xgb_feature_importances.csv", header=["importance"]
+        )
+        with open(MODELS_DIR / "best_params.json", "w", encoding="utf-8") as f:
+            json.dump({"rf": best_rf_params, "xgb": best_xgb_params}, f, indent=2)
 
     # 3. Option A Sensitivity Baselines
     sens_frames = [sum_b]
@@ -315,6 +378,49 @@ def main():
     sens_df.to_csv(MODELS_DIR / "sensitivity_optionA_vs_optionB.csv", index=False)
     log.info("\n=== Option B vs Option A Sensitivity Summary ===")
     log.info("\n" + sens_df[["config", "model", "n_pos", "n_samples", "n_features", "roc_auc_mean", "avg_prec_mean", "oof_sr_auc"]].to_string(index=False))
+
+    if not args.skip_negative_sensitivity:
+        negative_sensitivity_frames = [sum_b]
+        negative_sensitivity_fold_frames = [fold_b]
+        scenario_configs = [
+            ("Dissimilarity top quartile", "top"),
+            ("Dissimilarity bottom quartile", "bottom"),
+            ("Random equal-size sample", "random"),
+        ]
+        for scenario_name, scenario_key in scenario_configs:
+            fold_s, summary_s, _, _ = run_nested_cv(
+                X_b,
+                y_b,
+                coords_b,
+                folds_b,
+                n_trials=args.trials,
+                tag=scenario_name,
+                negative_scenario=scenario_key,
+            )
+            negative_sensitivity_frames.append(summary_s)
+            negative_sensitivity_fold_frames.append(fold_s)
+
+        negative_sensitivity_df = pd.concat(
+            negative_sensitivity_frames,
+            ignore_index=True,
+        )
+        negative_sensitivity_df.to_csv(
+            MODELS_DIR / "negative_label_sensitivity.csv",
+            index=False,
+        )
+        pd.concat(
+            negative_sensitivity_fold_frames,
+            ignore_index=True,
+        ).to_csv(
+            MODELS_DIR / "negative_label_sensitivity_fold_metrics.csv",
+            index=False,
+        )
+        log.info("\n=== Negative-Label Feature-Dissimilarity Sensitivity ===")
+        log.info(
+            "\n" + negative_sensitivity_df[
+                ["config", "model", "n_pos", "n_samples", "roc_auc_mean", "avg_prec_mean", "oof_sr_auc"]
+            ].to_string(index=False)
+        )
 
 
 if __name__ == "__main__":

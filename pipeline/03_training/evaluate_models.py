@@ -113,7 +113,13 @@ def plot_spatial_folds(oof: pd.DataFrame, out_path: Path):
     log.info(f"Saved -> {out_path}")
 
 
-def write_report(sum_df: pd.DataFrame, sens_df: pd.DataFrame, out_path: Path):
+def write_report(
+    sum_df: pd.DataFrame,
+    sens_df: pd.DataFrame,
+    negative_sens_df: pd.DataFrame,
+    negative_diag_df: pd.DataFrame,
+    out_path: Path,
+):
     params = {}
     p_path = MODELS_DIR / "best_params.json"
     if p_path.exists():
@@ -159,6 +165,41 @@ def write_report(sum_df: pd.DataFrame, sens_df: pd.DataFrame, out_path: Path):
             f"- **XGBoost:** `{params.get('xgb')}`",
         ]
 
+    if not negative_sens_df.empty:
+        lines += [
+            "",
+            "## 4. Negative-Label Uncertainty Sensitivity",
+            "",
+            "Feature-space dissimilarity uses average cosine distance from each eligible negative to the positive-deposit feature cloud. "
+            "For every outer fold, scoring uses only training-fold positives; top/bottom quartile scenarios are equal-sized and retain the primary spatial folds.",
+            "",
+            "| Configuration | Model | Pos / Total | Fold ROC-AUC | Fold PR-AUC | OOF SR-AUC |",
+            "|---|---|---:|---:|---:|---:|",
+        ]
+        for _, r in negative_sens_df.iterrows():
+            lines.append(
+                f"| {r['config']} | {r['model']} | {int(r['n_pos'])} / {int(r['n_samples'])} | "
+                f"{r['roc_auc_mean']:.4f} ± {r['roc_auc_std']:.4f} | "
+                f"{r['avg_prec_mean']:.4f} ± {r['avg_prec_std']:.4f} | {r['oof_sr_auc']:.4f} |"
+            )
+
+    if not negative_diag_df.empty:
+        lines += [
+            "",
+            "### Negative-Label Representativity by Spatial Fold",
+            "",
+            "| Fold | Dissimilarity Stratum | Negatives | Mean Dissimilarity | Median Dissimilarity |",
+            "|---:|---:|---:|---:|---:|",
+        ]
+        for _, r in negative_diag_df.sort_values(
+            ["spatial_fold", "dissimilarity_stratum"]
+        ).iterrows():
+            lines.append(
+                f"| {int(r['spatial_fold'])} | {int(r['dissimilarity_stratum'])} | "
+                f"{int(r['n_negatives'])} | {r['mean_dissimilarity']:.3f} | "
+                f"{r['median_dissimilarity']:.3f} |"
+            )
+
     out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     log.info(f"Saved -> {out_path}")
 
@@ -169,10 +210,20 @@ def main():
     sum_df = pd.read_csv(MODELS_DIR / "nested_cv_summary.csv")
     sens_path = MODELS_DIR / "sensitivity_optionA_vs_optionB.csv"
     sens_df = pd.read_csv(sens_path) if sens_path.exists() else sum_df
+    negative_sens_path = MODELS_DIR / "negative_label_sensitivity.csv"
+    negative_sens_df = pd.read_csv(negative_sens_path) if negative_sens_path.exists() else pd.DataFrame()
+    negative_diag_path = DATASET_DIR / "negative_label_diagnostics.csv"
+    negative_diag_df = pd.read_csv(negative_diag_path) if negative_diag_path.exists() else pd.DataFrame()
 
     plot_evaluation_curves(oof, OUTPUTS_DIR / "evaluation_curves.png")
     plot_spatial_folds(oof, OUTPUTS_DIR / "spatial_cv_folds_map.png")
-    write_report(sum_df, sens_df, OUTPUTS_DIR / "model_performance_report.md")
+    write_report(
+        sum_df,
+        sens_df,
+        negative_sens_df,
+        negative_diag_df,
+        OUTPUTS_DIR / "model_performance_report.md",
+    )
 
 
 if __name__ == "__main__":
