@@ -84,8 +84,8 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
   Replaces unconstrained pseudo-absences with **476** verified GeoNB drillholes inside the Option B `>= 80%` footprint (`>= 1,500 m` from known VMS deposits, `>= 1,000 m` from GeoNB `Cu/Zn/Pb/Ag/Au` occurrences, spatially declustered at `>= 1,000 m`, `1 : 10.6` ratio).
 - **Negative-Label Representativity & Uncertainty**
   Each selected negative receives a cosine-dissimilarity score relative to the positive-deposit feature cloud and a quartile stratum. The primary 476-negative model remains unchanged; equal-sized top-quartile, bottom-quartile, and random sensitivity scenarios are evaluated on the same spatial folds. Each scenario scores candidates against only the positives available in that outer-training fold, preventing test-positive leakage. This quantifies whether model conclusions depend on easy or deposit-like negatives without treating any negative as proof of true non-mineralization.
-- **Zero-Leakage Nested Spatial Cross-Validation**  
-  5-fold Voronoi outer spatial blocks (anchored on `KMeans(5)` clusters of deposit coordinates) × 4-fold inner Optuna HPO. Median imputation and moderate `SMOTE` (`sampling_strategy=0.35`) are wrapped inside `imblearn.pipeline.Pipeline` strictly within each training fold.
+- **Leak-Free Nested Spatial Cross-Validation**
+  Five geographically compact outer blocks with exact positive and sample quotas (9 positives and 95–96 negatives per fold) × four balanced inner Optuna HPO folds. A 5 km buffer excludes nearby training points from each validation block. Median imputation and moderate `SMOTE` (`sampling_strategy=0.35`) are wrapped inside `imblearn.pipeline.Pipeline` strictly within each training fold.
 
 ---
 
@@ -95,7 +95,7 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
 flowchart TD
     A["Raw Data: data/raw/<br/>Geophysics (.tif), Till Geochem (.gpkg), GeoNB Drillholes & Occurrences"] --> B["Stage 1: Preprocessing (01_preprocessing/)<br/>IDW + CLR PCA/FA, Geophysical FFT Derivatives, Option B >=80% Study Mask"]
     B --> C["Stage 2: Label Hygiene (02_labels/)<br/>45 VMS Positives + 476 Declustered GeoNB Negatives (>=1,000 m)"]
-    C --> D["Stage 3: Nested Spatial CV (03_training/)<br/>5x4 Voronoi CV | Fold-Internal Imputer + SMOTE | RF, XGBoost & Option A Baselines"]
+    C --> D["Stage 3: Nested Spatial CV (03_training/)<br/>5x4 Balanced Buffered CV | Fold-Internal Imputer + SMOTE | RF, XGBoost & Option A Baselines"]
     D --> E["Stage 4: 100 m Prospectivity & Targets (04_mapping/)<br/>RF, XGBoost & Consensus Maps, RF Uncertainty, Sensor-Tagged Target Polygons"]
     D --> F["Stage 5: Explainability (05_explainability/)<br/>Probability-Space TreeSHAP (Global + Dependence)"]
     E --> G["Stage 6: Independent Validation (06_validation/)<br/>Prediction-Area (P-A) Curves + GeoNB Occurrence & Drillhole Density"]
@@ -162,7 +162,7 @@ If Option B's OOF ROC-AUC, Average Precision, and spatial target rankings stay c
 |---|---|---|---|
 | **1. Preprocessing** | `pipeline/01_preprocessing/*.py`, `build_study_mask.py` | Reproject grids (`EPSG:2953`), compute FFT derivatives, IDW/PCA/FA surfaces, and 100 m active-survey masks | `data/processed/rasters_reprojected/*.tif`, `bmc_valid_mask_100m.tif`, `sensor_coverage_100m.tif` |
 | **2. Labels** | `pipeline/02_labels/build_labels.py` | Compile 45 VMS deposits and sample `476` declustered (`>= 1,000 m`) GeoNB drillholes inside Option B footprint | `data/processed/labels/vms_positive_labels.gpkg`, `barren_negative_labels.gpkg` |
-| **3. Training** | `pipeline/03_training/build_dataset.py`, `train_models.py`, `evaluate_models.py` | Assemble un-imputed dataset + Voronoi spatial folds; run `5 × 4` Nested Spatial CV (RF, XGBoost, Consensus) + Option A baselines | `models/*.joblib`, `oof_predictions.csv`, `nested_cv_summary.csv`, `sensitivity_optionA_vs_optionB.csv`, `outputs/evaluation_curves.png`, `outputs/model_performance_report.md` |
+| **3. Training** | `pipeline/03_training/build_dataset.py`, `train_models.py`, `evaluate_models.py` | Assemble un-imputed dataset + balanced buffered spatial folds; run `5 × 4` Nested Spatial CV (RF, XGBoost, Consensus) + Option A baselines | `models/*.joblib`, `oof_predictions.csv`, `nested_cv_summary.csv`, `sensitivity_optionA_vs_optionB.csv`, `outputs/evaluation_curves.png`, `outputs/model_performance_report.md` |
 | **4. Mapping** | `pipeline/04_mapping/predict_prospectivity.py`, `extract_targets.py`, `export_maps.py` | Predict 100 m prospectivity & RF tree-std uncertainty; extract top-5% target polygons (`>= 0.04 km²`) with sensor coverage tags; export maps | `outputs/*_prospectivity_map.tif`, `rf_uncertainty_map.tif`, `*_targets.gpkg`, `outputs/*.png` |
 | **5. Explainability** | `pipeline/05_explainability/shap_analysis.py` | Probability-space `TreeSHAP` rankings and summary plots for RF and XGBoost | `outputs/shap/shap_{bar,summary}_{rf,xgb}.png`, `mean_shap_{rf,xgb}.csv` |
 | **6. Validation** | `pipeline/06_validation/validate_targets.py` | Camp-wide P-A curves against VMS deposits & held-out GeoNB `Cu/Zn/Pb/Ag/Au` occurrences; classify targets by occurrence & drill density | `outputs/validation/prediction_area_curve.png`, `target_validation_summary.csv`, `validated_targets.gpkg` |

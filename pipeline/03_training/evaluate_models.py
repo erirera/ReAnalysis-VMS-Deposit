@@ -101,7 +101,7 @@ def plot_spatial_folds(oof: pd.DataFrame, out_path: Path):
         c = colors[int(f) % len(colors)]
         ax.scatter(neg["x"], neg["y"], s=18, color=c, alpha=0.45, label=f"Fold {f} barren (n={len(neg)})")
         ax.scatter(pos["x"], pos["y"], s=90, color=c, marker="*", edgecolor="black", linewidth=0.7, label=f"Fold {f} VMS (n={len(pos)})")
-    ax.set_title("5-Fold Voronoi Spatial Cross-Validation Blocks (EPSG:2953)")
+    ax.set_title("5-Fold Balanced Buffered Spatial Cross-Validation Blocks (EPSG:2953)")
     ax.set_xlabel("Easting (m)")
     ax.set_ylabel("Northing (m)")
     ax.set_aspect("equal")
@@ -130,7 +130,7 @@ def write_report(
         "",
         "**Study area:** Bathurst Mining Camp, New Brunswick, Canada (`EPSG:2953`)  ",
         "**Coverage Rule:** Option B (`>= 80%` valid sanitized continuous features; excludes `uint8`-clipped `mag_rmi_bmc_combined1`)  ",
-        "**Validation:** 5-fold Voronoi outer × 4-fold inner Nested Spatial Block CV (fold-internal median imputation & moderate SMOTE `0.35`)  ",
+        "**Validation:** 5-fold balanced geographic outer × 4-fold balanced geographic inner Nested Spatial Block CV with a 5 km buffer (fold-internal median imputation & moderate SMOTE `0.35`)  ",
         "",
         "## 1. Option B Primary Model Performance (45 VMS Deposits, 476 Declustered GeoNB Negatives (>= 1,000 m))",
         "",

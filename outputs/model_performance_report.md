@@ -1,5 +1,7 @@
 # VMS Prospectivity Model Performance Report (Leak-Free Nested Spatial CV)
 
+> **Historical artifact:** The metrics below were generated with the former Voronoi fold design. Re-run the full training workflow to regenerate them with the current balanced, 5 km-buffered spatial folds.
+
 **Study area:** Bathurst Mining Camp, New Brunswick, Canada (`EPSG:2953`)  
 **Coverage Rule:** Option B (`>= 80%` valid sanitized continuous features; excludes `uint8`-clipped `mag_rmi_bmc_combined1`)  
 **Validation:** 5-fold Voronoi outer × 4-fold inner Nested Spatial Block CV (fold-internal median imputation & moderate SMOTE `0.35`)  

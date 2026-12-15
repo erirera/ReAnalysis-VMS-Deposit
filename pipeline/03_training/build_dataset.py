@@ -10,15 +10,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import geopandas as gpd
-from sklearn.cluster import KMeans
-
 PIPELINE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PIPELINE_DIR))
 
 from config import (
     VMS_LABELS_GPKG, BARREN_LABELS_GPKG, LABELS_DIR, DATASET_DIR,
-    CRS_TARGET, N_OUTER_FOLDS, RANDOM_STATE
+    CRS_TARGET, N_OUTER_FOLDS, SPATIAL_CV_BUFFER_M, RANDOM_STATE
 )
+from spatial_cv import assign_balanced_spatial_folds, spatial_fold_diagnostics
 from mpm_features import (
     OPTION_B_FEATURES,
     OPTION_A_ZEROPADFREE_FEATURES,
@@ -29,20 +28,6 @@ from mpm_features import (
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
-
-
-def assign_voronoi_folds(coords: np.ndarray, y: np.ndarray, n_folds: int = N_OUTER_FOLDS) -> np.ndarray:
-    """Assign spatial folds via K-means clusters on positive deposits (Voronoi cells)."""
-    pos_xy = coords[y == 1]
-    km = KMeans(n_clusters=n_folds, random_state=RANDOM_STATE, n_init=20).fit(pos_xy)
-    folds = km.predict(coords).astype(int)
-    for f in range(n_folds):
-        n_pos = int(((folds == f) & (y == 1)).sum())
-        n_neg = int(((folds == f) & (y == 0)).sum())
-        log.info(f"  Spatial Fold {f}: total={n_pos + n_neg:3d} (pos={n_pos:2d}, neg={n_neg:3d})")
-        if n_pos == 0:
-            raise RuntimeError(f"Fold {f} has 0 positive deposits.")
-    return folds
 
 
 def main():
@@ -89,7 +74,21 @@ def main():
     X = feat_df[OPTION_B_FEATURES].values.astype(np.float32)
     y = meta["label"].values.astype(int)
     xy = meta[["x", "y"]].values.astype(np.float64)
-    folds = assign_voronoi_folds(xy, y, N_OUTER_FOLDS)
+    folds = assign_balanced_spatial_folds(xy, y, N_OUTER_FOLDS, RANDOM_STATE)
+    fold_diagnostics = spatial_fold_diagnostics(xy, y, folds, SPATIAL_CV_BUFFER_M)
+    fold_diagnostics.to_csv(DATASET_DIR / "spatial_cv_diagnostics.csv", index=False)
+    for row in fold_diagnostics.itertuples(index=False):
+        log.info(
+            "  Spatial Fold %d: total=%3d (pos=%2d, neg=%3d), "
+            "training=%3d, removed_by_buffer=%3d, min_distance=%.0f m",
+            row.spatial_fold,
+            row.n_samples,
+            row.n_positives,
+            row.n_negatives,
+            row.n_training_samples,
+            row.n_training_removed_by_buffer,
+            row.min_training_validation_distance_m,
+        )
 
     np.savez_compressed(DATASET_DIR / "training_data.npz", X=X, y=y, coords=xy, spatial_folds=folds)
     np.save(DATASET_DIR / "spatial_folds.npy", folds)

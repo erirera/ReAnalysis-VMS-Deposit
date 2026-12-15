@@ -16,7 +16,6 @@ import numpy as np
 import pandas as pd
 import joblib
 import optuna
-from sklearn.cluster import KMeans
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
@@ -36,11 +35,12 @@ sys.path.insert(0, str(PIPELINE_DIR / "02_labels"))
 
 from config import (
     DATASET_DIR, MODELS_DIR, N_OUTER_FOLDS, N_INNER_FOLDS,
-    N_OPTUNA_TRIALS, SMOTE_SAMPLING_STRATEGY,
+    N_OPTUNA_TRIALS, SMOTE_SAMPLING_STRATEGY, SPATIAL_CV_BUFFER_M,
     NEGATIVE_SENSITIVITY_QUARTILE, RANDOM_STATE
 )
 from mpm_features import OPTION_B_FEATURES, OPTION_A_ZEROPADFREE_FEATURES
 from negative_label_utils import compute_cosine_dissimilarity
+from spatial_cv import assign_balanced_spatial_folds, buffered_training_mask
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", datefmt="%H:%M:%S")
 log = logging.getLogger(__name__)
@@ -70,10 +70,7 @@ def make_pipeline(model_name: str, params: dict, y_train: np.ndarray, seed: int)
 
 
 def assign_inner_spatial_folds(coords: np.ndarray, y: np.ndarray, n_splits: int) -> np.ndarray:
-    pos_xy = coords[y == 1]
-    k = min(n_splits, len(pos_xy))
-    km = KMeans(n_clusters=k, random_state=RANDOM_STATE, n_init=10).fit(pos_xy)
-    return km.predict(coords).astype(int)
+    return assign_balanced_spatial_folds(coords, y, n_splits, RANDOM_STATE)
 
 
 def tune_model(
@@ -111,7 +108,7 @@ def tune_model(
         aucs = []
         for f in unique_folds:
             va_m = inner_folds == f
-            tr_m = ~va_m
+            tr_m = buffered_training_mask(coords_tr, inner_folds, f, SPATIAL_CV_BUFFER_M)
             if len(np.unique(y_tr[va_m])) < 2 or len(np.unique(y_tr[tr_m])) < 2:
                 continue
             pipe = make_pipeline(model_name, params, y_tr[tr_m], seed)
@@ -195,7 +192,7 @@ def run_nested_cv(
 
     for f in sorted(np.unique(folds)):
         te_m_all = folds == f
-        tr_m_all = ~te_m_all
+        tr_m_all = buffered_training_mask(coords, folds, f, SPATIAL_CV_BUFFER_M)
         scenario_mask = (
             select_negative_sensitivity_mask(X, y, folds, f, negative_scenario)
             if negative_scenario is not None
@@ -235,6 +232,8 @@ def run_nested_cv(
                 "model": m_name,
                 "n_test": int(len(y_te)),
                 "n_pos_test": int((y_te == 1).sum()),
+                "n_train": int(tr_m.sum()),
+                "n_train_removed_by_buffer": int((~te_m_all & ~tr_m_all).sum()),
                 "roc_auc": float(roc_auc_score(y_te, prob)),
                 "avg_prec": float(average_precision_score(y_te, prob)),
                 "balanced_acc": float(balanced_accuracy_score(y_te, pred)),
@@ -367,8 +366,12 @@ def main():
         X_a2 = df_cc[OPTION_B_FEATURES].values.astype(np.float32)
         y_a2 = df_cc["label"].values.astype(int)
         c_a2 = df_cc[["x", "y"]].values.astype(np.float64)
-        km_a2 = KMeans(n_clusters=N_OUTER_FOLDS, random_state=RANDOM_STATE, n_init=20).fit(c_a2[y_a2 == 1])
-        folds_a2 = km_a2.predict(c_a2).astype(int)
+        folds_a2 = assign_balanced_spatial_folds(
+            c_a2,
+            y_a2,
+            N_OUTER_FOLDS,
+            RANDOM_STATE,
+        )
         _, sum_a2, _, _ = run_nested_cv(
             X_a2, y_a2, c_a2, folds_a2, n_trials=args.trials, tag="Option A-Strict Complete-Case (42 feat, 0 imp)"
         )

@@ -57,6 +57,7 @@ NEGATIVE_SENSITIVITY_QUARTILE = 0.25
 # Spatial CV, class-imbalance, and HPO settings
 N_OUTER_FOLDS = 5
 N_INNER_FOLDS = 4
+SPATIAL_CV_BUFFER_M = 5000.0
 N_OPTUNA_TRIALS = 25
 SMOTE_SAMPLING_STRATEGY = 0.35   # Moderate fold-internal SMOTE (avoids over-synthesizing ~700 points)
 RANDOM_STATE = 42
