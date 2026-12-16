@@ -950,4 +950,29 @@ Predictor uncertainty and missing-data coverage
 Scientific limitation
 This study can still identify areas requiring further exploration. It cannot estimate the probability that a deposit exists or prove that a sample location is barren. The absence of confirmed barren holes means the negative class cannot define a supervised deposit/non-deposit boundary.
 
+
+Yes. A reliable geological map could be the project’s most important improvement, though it does not convert undrilled areas into confirmed barren ground.
+
+It can help by:
+
+- Mapping favorable host units, volcanic sequences, exhalites, iron formations, and the main Bathurst Supergroup stratigraphy.
+- Identifying faults, shear zones, contacts, and structural repetitions that may control VMS lenses.
+- Defining geologically inappropriate areas as **exclusion zones**, such as post-mineral cover or units without VMS affinity.
+- Providing a geological basis for positive occurrence stratification and independent validation.
+- Adding categorical lithology, unit age, fault proximity, and horizon proximity as model predictors.
+- Ranking background points within the same stratigraphic and structural setting as known deposits.
+- Distinguishing **geologically favorable non-deposit terrain** from clearly unfavorable terrain.
+
+For negative sampling, favor selecting background points only when the geology is understood and coverage is adequate. Do not automatically label every cell outside a favorable unit as barren. Unknown cover, poor mapping, and untested favorable sequences must remain uncertain.
+
+A suitable workflow would be:
+
+1. Convert the geological map into validated raster or polygon layers.
+2. Capture deposit-host-unit membership and distance to favorable horizons/contacts.
+3. Exclude mapped cover or unrepresentative domains from training if predictors cannot distinguish them from target geology.
+4. Generate background or pseudo-absence points within mapped, well-characterized permissive domains.
+5. Quantify sensitivity to distance from horizon, fault proximity, and mapped lithology.
+6. Validate results against withheld known occurrences and independent drilling.
+
+Use language such as “outside currently known mineral occurrence domains” or “geologically dissimilar background,” not “barren.” A geological map improves geological credibility, but absence of a deposit on a map does not prove barrenness.
 Therefore, the repository’s next rigorous step is to replace the current 476-“barren” GeoNB presentation with an occurrence-versus-background or positive-unlabelled study, and preserve the evidence gate so unverified drilling cannot be relabeled as barren.
