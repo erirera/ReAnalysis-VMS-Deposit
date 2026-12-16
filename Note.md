@@ -905,3 +905,49 @@ The CV algorithm assigns folds to sample points; it doesn’t define polygon bou
 I replaced the approximate Voronoi layer with spatial_fold_buffers in spatial_folds.gpkg. Each polygon is the union of a fold’s 5 km test-point buffers. The layer records how many training samples that buffer excludes: folds 0–4 exclude 51, 27, 67, 46, and 34 points, respectively. The original point-assignment layer remains.
 
 The export is now part of dataset building, and all 3 spatial CV tests pass.
+
+## ---------------------------------------------------------------------------------------------
+
+## for consideration
+
+Recommended modeling strategy
+Use occurrence-based presence methods
+
+Positive-unlabelled learning
+One-class or isolation-based models
+Maxent-style presence/background
+Random Forest or XGBoost with uncertain negatives, never described as confirmed negatives
+Use multiple scientifically weak negative samples
+
+Far from deposits and VMS occurrences
+Low feature similarity to deposit signatures
+Geographic stratification and known drilling locations
+Compare random, distant, and dissimilar background selections
+Make negative selection a sensitivity analysis
+
+No single “barren-hole” result should be principal
+Run several negative schemes with identical positives and spatial folds
+Report whether targets remain stable across schemes
+Do not apply SMOTE to pseudo-absences
+Use independent validation
+
+GeoNB VMS commodity occurrences
+Known prospects or undeveloped occurrences withheld from training
+Mineral-occurrence ranking with positive–area curves
+Spatial cross-validation with strong buffering
+Rename outputs accurately
+
+“Prospectivity” or “exploration favourability”
+“Deposit-like” instead of “high-probability deposit”
+“Evidence-limited negative” instead of “barren”
+“No known VMS occurrence” instead of “absence of mineralization”
+Separate model performance from geological confidence
+
+How well the model ranks known mineral occurrences
+Sensitivity to background sampling
+Map robustness across algorithms
+Predictor uncertainty and missing-data coverage
+Scientific limitation
+This study can still identify areas requiring further exploration. It cannot estimate the probability that a deposit exists or prove that a sample location is barren. The absence of confirmed barren holes means the negative class cannot define a supervised deposit/non-deposit boundary.
+
+Therefore, the repository’s next rigorous step is to replace the current 476-“barren” GeoNB presentation with an occurrence-versus-background or positive-unlabelled study, and preserve the evidence gate so unverified drilling cannot be relabeled as barren.
