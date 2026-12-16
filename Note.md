@@ -899,3 +899,9 @@ Inside the BMC master bounding box (`444` occurrences), `commoditie` breaks down
 ### Practical Options if You Want to Refine It
 * **For negative-label hygiene (`build_labels.py`)**: Guard `1,000 m` around **all** `nb_mineral_occurrences.gpkg` points (including `Fe/Mn/Ba`/pathfinders and blanks) instead of only `Cu|Zn|Pb|Ag|Au`, so no known mineral showing sits near a negative drillhole.
 * **For independent validation (`validate_targets.py`)**: Keep `Cu|Zn|Pb|Ag|Au` alongside `all_occ_within_2km` **or** tighten the VMS proxy to base-metal associations (`Cu|Zn|Pb`, optionally plus `Fe/Mn` iron-formation showings) and report sensitivity across both.
+
+The CV algorithm assigns folds to sample points; it doesn’t define polygon boundaries between folds. Its actual spatial boundary rule is the 5 km exclusion distance around each test fold’s points.
+
+I replaced the approximate Voronoi layer with spatial_fold_buffers in spatial_folds.gpkg. Each polygon is the union of a fold’s 5 km test-point buffers. The layer records how many training samples that buffer excludes: folds 0–4 exclude 51, 27, 67, 46, and 34 points, respectively. The original point-assignment layer remains.
+
+The export is now part of dataset building, and all 3 spatial CV tests pass.
