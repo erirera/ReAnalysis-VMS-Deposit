@@ -6,6 +6,7 @@ Preserves NaNs and raw class counts (no pre-CV imputation or SMOTE).
 
 import sys
 import logging
+import tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -15,9 +16,14 @@ sys.path.insert(0, str(PIPELINE_DIR))
 
 from config import (
     VMS_LABELS_GPKG, BARREN_LABELS_GPKG, LABELS_DIR, DATASET_DIR,
-    CRS_TARGET, N_OUTER_FOLDS, SPATIAL_CV_BUFFER_M, RANDOM_STATE
+    CRS_TARGET, N_OUTER_FOLDS, SPATIAL_CV_BUFFER_M, RANDOM_STATE,
+    SPATIAL_FOLDS_GPKG,
 )
-from spatial_cv import assign_balanced_spatial_folds, spatial_fold_diagnostics
+from spatial_cv import (
+    assign_balanced_spatial_folds,
+    spatial_fold_diagnostics,
+    spatial_fold_buffer_zones,
+)
 from mpm_features import (
     OPTION_B_FEATURES,
     OPTION_A_ZEROPADFREE_FEATURES,
@@ -77,6 +83,26 @@ def main():
     folds = assign_balanced_spatial_folds(xy, y, N_OUTER_FOLDS, RANDOM_STATE)
     fold_diagnostics = spatial_fold_diagnostics(xy, y, folds, SPATIAL_CV_BUFFER_M)
     fold_diagnostics.to_csv(DATASET_DIR / "spatial_cv_diagnostics.csv", index=False)
+    fold_gdf = gpd.GeoDataFrame(
+        meta.assign(spatial_fold=folds),
+        geometry=gpd.points_from_xy(meta["x"], meta["y"]),
+        crs=CRS_TARGET,
+    )
+    fold_buffers = spatial_fold_buffer_zones(
+        xy,
+        folds,
+        SPATIAL_CV_BUFFER_M,
+        CRS_TARGET,
+    )
+    with tempfile.TemporaryDirectory(dir=DATASET_DIR) as temp_dir:
+        temp_gpkg = Path(temp_dir) / SPATIAL_FOLDS_GPKG.name
+        fold_gdf.to_file(temp_gpkg, driver="GPKG", layer="spatial_folds")
+        fold_buffers.to_file(
+            temp_gpkg,
+            driver="GPKG",
+            layer="spatial_fold_buffers",
+        )
+        temp_gpkg.replace(SPATIAL_FOLDS_GPKG)
     for row in fold_diagnostics.itertuples(index=False):
         log.info(
             "  Spatial Fold %d: total=%3d (pos=%2d, neg=%3d), "

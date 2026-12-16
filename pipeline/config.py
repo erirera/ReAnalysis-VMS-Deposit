@@ -20,6 +20,7 @@ GRAV_DERIVATIVES_DIR = PROCESSED_DIR / "grav_derivatives"
 RAD_DERIVATIVES_DIR = PROCESSED_DIR / "rad_derivatives"
 LABELS_DIR = PROCESSED_DIR / "labels"
 DATASET_DIR = PROCESSED_DIR / "training_dataset"
+SPATIAL_FOLDS_GPKG = DATASET_DIR / "spatial_folds.gpkg"
 
 MODELS_DIR = REPO_ROOT / "models"
 OUTPUTS_DIR = REPO_ROOT / "outputs"

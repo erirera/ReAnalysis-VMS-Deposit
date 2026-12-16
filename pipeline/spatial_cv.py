@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import geopandas as gpd
 from scipy.optimize import Bounds, LinearConstraint, milp
 from scipy.spatial import cKDTree
 from scipy.sparse import lil_matrix
+from shapely.geometry import Point
+from shapely.ops import unary_union
 from sklearn.cluster import KMeans
 
 
@@ -161,3 +164,41 @@ def spatial_fold_diagnostics(
             "min_training_validation_distance_m": min_distance,
         })
     return pd.DataFrame(rows)
+
+
+def spatial_fold_buffer_zones(
+    coords: np.ndarray,
+    folds: np.ndarray,
+    buffer_m: float,
+    crs: str,
+) -> gpd.GeoDataFrame:
+    """Build each fold's union of test-point buffers used to exclude training samples."""
+    coords = np.asarray(coords, dtype=np.float64)
+    folds = np.asarray(folds, dtype=int)
+    if coords.ndim != 2 or coords.shape[1] != 2:
+        raise ValueError("coords must have shape (n_samples, 2)")
+    if len(coords) != len(folds):
+        raise ValueError("coords and folds must have the same length")
+    if not len(coords):
+        raise ValueError("At least one sample is required")
+    if not np.isfinite(coords).all():
+        raise ValueError("coords contains non-finite values")
+    if buffer_m <= 0:
+        raise ValueError("buffer_m must be positive")
+
+    records = []
+    for fold in np.unique(folds):
+        test_mask = folds == fold
+        buffers = [
+            Point(x, y).buffer(buffer_m, quad_segs=32)
+            for x, y in coords[test_mask]
+        ]
+        training_mask = buffered_training_mask(coords, folds, int(fold), buffer_m)
+        records.append({
+            "spatial_fold": int(fold),
+            "n_test_points": int(test_mask.sum()),
+            "buffer_m": float(buffer_m),
+            "n_training_removed_by_buffer": int((~test_mask & ~training_mask).sum()),
+            "geometry": unary_union(buffers),
+        })
+    return gpd.GeoDataFrame(records, geometry="geometry", crs=crs)
