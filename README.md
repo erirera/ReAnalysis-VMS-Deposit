@@ -60,13 +60,13 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
    | **`>= 500 m`** | **`778`** | **`1 : 17.3`** | Strong camp-wide background coverage; low clustering bias |
    | **`>= 750 m`** | `593` | `1 : 13.2` | Good balance of spatial spread and sample size |
    | **`>= 1,000 m`** | **`476`** | **`1 : 10.6`** | Matches 1 km guard scale; very clean spatial independence |
-   | *Subsampled `1:5`* | *`225`* | *`1 : 5.0`* | *Discards 70%+ of verified barren holes; inflates predicted base-rate* |
+   | *Subsampled `1:5`* | *`225`* | *`1 : 5.0`* | *Discards 70%+ of candidate holes; inflates predicted base-rate* |
 
 ---
 ### Recommendation for Negatives
 
-* **Use all `778` (`>= 500 m` declustered) — or `476` (`>= 1,000 m` declustered) — instead of throwing data away at `225`.**
-  Using the full declustered GeoNB set gives much better coverage of non-mineralized rocks across the `3,960.9 km²` camp and reduces false-positive target bloat on the prospectivity map.
+* **Do not use undeclared GeoNB holes as barren labels.**
+  Drill-hole metadata proves collar presence and drilling history, not absence of VMS mineralization. Use only holes documented through collar, depth, geology, assays, and an explicit barren conclusion.
 
 ---
 
@@ -80,8 +80,8 @@ Inside the Option B `>= 80%` footprint (with `>= 1,500 m` VMS guard and `>= 1,00
   - **Primary Model (Option B `>= 80%`)**: Covers `3,960.9 km²` on the 100 m BMC grid and preserves all **45 / 45** known VMS deposits.
   - **Target Sensor-Coverage Tagging**: Every extracted target polygon records `mean_valid_feature_frac`, `mean_n_sensors_valid` (`0–4`), and per-sensor availability (`mag`, `grav`, `rad`, `geochem`).
   - **Option A Sensitivity Baselines**: Benchmarks Option B against **Option A-ZeroPadFree** (`34` zero-padding-free features, `45/45` deposits, `0%` missingness) and **Option A-Strict** (`42` features on complete-case points only, `33/45` deposits, `0` imputation) to verify predictions are not driven by missingness or survey boundaries.
-- **Verified & Declustered Negatives (`n = 476`)**  
-  Replaces unconstrained pseudo-absences with **476** verified GeoNB drillholes inside the Option B `>= 80%` footprint (`>= 1,500 m` from known VMS deposits, `>= 1,000 m` from GeoNB `Cu/Zn/Pb/Ag/Au` occurrences, spatially declustered at `>= 1,000 m`, `1 : 10.6` ratio).
+- **Evidence-Validated Drillhole Negatives**
+  GeoNB collars are candidate negatives only until an assessment report or equivalent source independently documents the collar, completed depth, relevant geology, assay coverage, and an explicit conclusion of no VMS-style economic mineralization. The current evidence manifest is intentionally empty, so label construction stops rather than manufacturing or assuming barren labels.
 - **Negative-Label Representativity & Uncertainty**
   Each selected negative receives a cosine-dissimilarity score relative to the positive-deposit feature cloud and a quartile stratum. The primary 476-negative model remains unchanged; equal-sized top-quartile, bottom-quartile, and random sensitivity scenarios are evaluated on the same spatial folds. Each scenario scores candidates against only the positives available in that outer-training fold, preventing test-positive leakage. This quantifies whether model conclusions depend on easy or deposit-like negatives without treating any negative as proof of true non-mineralization.
 - **Leak-Free Nested Spatial Cross-Validation**

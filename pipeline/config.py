@@ -12,6 +12,7 @@ RAW_DIR = DATA_DIR / "raw"
 RASTERS_DIR = RAW_DIR / "rasters"
 RAW_RASTERS_DIR = RASTERS_DIR
 GEONB_DIR = RAW_DIR / "geonb"
+BARREN_EVIDENCE_CSV = DATA_DIR / "reference" / "barren_hole_evidence.csv"
 
 PROCESSED_DIR = DATA_DIR / "processed"
 REPROJECTED_DIR = PROCESSED_DIR / "rasters_reprojected"
