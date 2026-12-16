@@ -905,3 +905,74 @@ The CV algorithm assigns folds to sample points; it doesn’t define polygon bou
 I replaced the approximate Voronoi layer with spatial_fold_buffers in spatial_folds.gpkg. Each polygon is the union of a fold’s 5 km test-point buffers. The layer records how many training samples that buffer excludes: folds 0–4 exclude 51, 27, 67, 46, and 34 points, respectively. The original point-assignment layer remains.
 
 The export is now part of dataset building, and all 3 spatial CV tests pass.
+
+## ---------------------------------------------------------------------------------------------
+
+## for consideration
+
+Recommended modeling strategy
+Use occurrence-based presence methods
+
+Positive-unlabelled learning
+One-class or isolation-based models
+Maxent-style presence/background
+Random Forest or XGBoost with uncertain negatives, never described as confirmed negatives
+Use multiple scientifically weak negative samples
+
+Far from deposits and VMS occurrences
+Low feature similarity to deposit signatures
+Geographic stratification and known drilling locations
+Compare random, distant, and dissimilar background selections
+Make negative selection a sensitivity analysis
+
+No single “barren-hole” result should be principal
+Run several negative schemes with identical positives and spatial folds
+Report whether targets remain stable across schemes
+Do not apply SMOTE to pseudo-absences
+Use independent validation
+
+GeoNB VMS commodity occurrences
+Known prospects or undeveloped occurrences withheld from training
+Mineral-occurrence ranking with positive–area curves
+Spatial cross-validation with strong buffering
+Rename outputs accurately
+
+“Prospectivity” or “exploration favourability”
+“Deposit-like” instead of “high-probability deposit”
+“Evidence-limited negative” instead of “barren”
+“No known VMS occurrence” instead of “absence of mineralization”
+Separate model performance from geological confidence
+
+How well the model ranks known mineral occurrences
+Sensitivity to background sampling
+Map robustness across algorithms
+Predictor uncertainty and missing-data coverage
+Scientific limitation
+This study can still identify areas requiring further exploration. It cannot estimate the probability that a deposit exists or prove that a sample location is barren. The absence of confirmed barren holes means the negative class cannot define a supervised deposit/non-deposit boundary.
+
+
+Yes. A reliable geological map could be the project’s most important improvement, though it does not convert undrilled areas into confirmed barren ground.
+
+It can help by:
+
+- Mapping favorable host units, volcanic sequences, exhalites, iron formations, and the main Bathurst Supergroup stratigraphy.
+- Identifying faults, shear zones, contacts, and structural repetitions that may control VMS lenses.
+- Defining geologically inappropriate areas as **exclusion zones**, such as post-mineral cover or units without VMS affinity.
+- Providing a geological basis for positive occurrence stratification and independent validation.
+- Adding categorical lithology, unit age, fault proximity, and horizon proximity as model predictors.
+- Ranking background points within the same stratigraphic and structural setting as known deposits.
+- Distinguishing **geologically favorable non-deposit terrain** from clearly unfavorable terrain.
+
+For negative sampling, favor selecting background points only when the geology is understood and coverage is adequate. Do not automatically label every cell outside a favorable unit as barren. Unknown cover, poor mapping, and untested favorable sequences must remain uncertain.
+
+A suitable workflow would be:
+
+1. Convert the geological map into validated raster or polygon layers.
+2. Capture deposit-host-unit membership and distance to favorable horizons/contacts.
+3. Exclude mapped cover or unrepresentative domains from training if predictors cannot distinguish them from target geology.
+4. Generate background or pseudo-absence points within mapped, well-characterized permissive domains.
+5. Quantify sensitivity to distance from horizon, fault proximity, and mapped lithology.
+6. Validate results against withheld known occurrences and independent drilling.
+
+Use language such as “outside currently known mineral occurrence domains” or “geologically dissimilar background,” not “barren.” A geological map improves geological credibility, but absence of a deposit on a map does not prove barrenness.
+Therefore, the repository’s next rigorous step is to replace the current 476-“barren” GeoNB presentation with an occurrence-versus-background or positive-unlabelled study, and preserve the evidence gate so unverified drilling cannot be relabeled as barren.
