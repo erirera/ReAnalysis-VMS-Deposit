@@ -805,3 +805,103 @@ The spatial extent and predictor coverage of the Parsa et al. (2023) study were 
 This gap is important because camp-scale prospectivity mapping differs from local-scale mapping in several respects. Predictor coverage may be incomplete, geological environments may vary across the study area, and the distinction between mineralized and non-mineralized areas may be less well represented by available labels. In addition, the spatial proximity of observations can cause strong statistical dependence, making it difficult to assess whether a model can generalize to previously untested parts of the camp.
 
 The present study builds directly on Parsa et al. (2023) by extending VMS prospectivity analysis from the northeastern BMC to the entire Bathurst Mining Camp. It evaluates whether a broader, camp-wide integration of geophysical and till-geochemical predictors can provide useful spatial ranking of known VMS deposits and exploration targets. The study also examines the limitations imposed by incomplete data coverage, uncertain negative labels, and spatial dependence, with the aim of providing a transparent and reproducible framework for assessing camp-scale VMS prospectivity.
+
+
+Based on the finalized pipeline and results in this repository, your contribution to **camp-scale VMS prospectivity mapping in the Bathurst Mining Camp (BMC)** is **methodological, diagnostic, and benchmark-setting** rather than a claim of high out-of-sample predictive accuracy.
+
+Here is what you can defensibly claim you have added to the body of knowledge, followed by the claims you should explicitly avoid.
+
+---
+
+### Core Contribution Statement
+
+> You establish a **transparent, leak-free, camp-scale VMS prospectivity benchmark for the Bathurst Mining Camp** showing that, once spatial dependence (`5 km` train–validation buffering), preprocessing leakage, survey-border artifacts, and negative-label selection bias are controlled, public airborne geophysics and till geochemistry provide **modest regional ranking/screening signal** rather than strong out-of-sample deposit prediction—and you quantify *why* earlier or less constrained workflows appear far more optimistic.
+
+---
+
+### Four Specific Contributions to BMC VMS MPM
+
+#### 1. Quantifying How Negative-Label Choice Dominates Apparent BMC Prospectivity Performance
+* **What you showed**: Using `476` spatially declustered (`>= 1,000 m`), guarded GeoNB drillholes as *uncertain negative evidence* inside the `4,612.3 km²` Option B footprint (`1:10.6` ratio against `45` VMS deposits), you directly tested how negative sampling drives apparent model skill ([negative_label_sensitivity.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/models/negative_label_sensitivity.csv)):
+  * **Dissimilarity top quartile (`45 / 173`)**: Fold ROC-AUC = `0.8503` (RF), `0.8175` (XGB), `0.8631` (Consensus)
+  * **Dissimilarity bottom quartile (`45 / 162`)**: Fold ROC-AUC = `0.7046` (RF), `0.6828` (XGB), `0.6993` (Consensus)
+  * **Equal-size random sample (`45 / 168`)**: Fold ROC-AUC = `0.4610` (RF), `0.4236` (XGB), `0.4245` (Consensus)
+* **Why it matters for BMC MPM**: That **~0.35–0.40 AUC swing** demonstrates that high apparent scores in mineral prospectivity studies can be driven largely by selecting "easy," feature-space-dissimilar negatives rather than resolving genuine mineralization controls among drilled exploration targets.
+
+#### 2. A Strict Spatial-Dependence Benchmark (`5 km`-Buffered, Quota-Balanced Nested Spatial CV)
+* **What you added**: You implemented MILP-balanced geographic folds (`9` positives and `95–96` negatives per outer fold) with a **`5 km` spatial exclusion buffer** (`5,050–5,357 m` minimum train–validation separation, removing `27–67` nearby training points per fold) and strictly fold-internal median imputation and moderate `SMOTE` (`0.35`) ([spatial_cv.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/spatial_cv.py), [spatial_cv_diagnostics.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/data/processed/training_dataset/spatial_cv_diagnostics.csv)).
+* **What you established**: Under this conservative generalization test ([model_performance_report.md](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/model_performance_report.md)), Option B achieves:
+  * **XGBoost**: Fold ROC-AUC `0.5050 ± 0.0487` (OOF `0.4954`), Fold PR-AUC `0.1252 ± 0.0415`
+  * **Random Forest**: Fold ROC-AUC `0.4592 ± 0.0942` (OOF `0.4548`), Fold PR-AUC `0.1496 ± 0.1051` (above the `~0.086` base prevalence)
+  * **RF+XGB Consensus**: Fold ROC-AUC `0.4685 ± 0.0724` (OOF `0.4607`), Fold PR-AUC `0.1128 ± 0.0333`
+* **Why it matters for BMC MPM**: It provides a realistic **camp-wide** baseline (extending beyond geographically restricted sub-camp studies such as the northeastern BMC) showing how sharply performance drops when models cannot rely on spatial autocorrelation near known deposits.
+
+#### 3. Multi-Sensor Coverage Hygiene & Missingness Attribution in Camp-Wide BMC Data Integration
+* **What you solved**: Public BMC airborne surveys have mismatched footprints (gravity `69 × 65 km`, radiometrics `85 × 82 km`, magnetics `95 × 84 km`), `uint8` `0`-padded margins, radiometric division-by-zero spikes (`~2.2e8`), and a mis-georeferenced legacy grid (`mag_rmi_bmc_combined_epsg2953.tif`). You enforced **100% train/inference feature parity** across `42` sanitized continuous raster layers (dropping point-only assays and `uint8`-clipped `mag_rmi_bmc_combined1`), tagged all extracted target polygons with sensor-coverage metadata (`mean_n_sensors_valid`, `mean_valid_feature_frac`, per-sensor flags) and RF uncertainty, and tested **Option A sensitivity baselines** ([sensitivity_optionA_vs_optionB.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/models/sensitivity_optionA_vs_optionB.csv)):
+  * **Option A-Strict (complete cases, `33/267`, `0` imputation)**: Fold ROC-AUC `0.5650` (RF), `0.5862` (XGB), `0.5810` (Consensus)—confirming Option B is **not inflated by imputation or missingness**.
+  * **Option A-ZeroPadFree (`34` layers without radiometrics & `gra_ggr_hgm_bmc`)**: Fold ROC-AUC drops to `0.4605` (RF), `0.4776` (XGB)—consistent with SHAP rankings (`rad_th_k_bmc`, `rad_th_bmc`, `geochem_bi_ppm_idw`, `geochem_mo_ppm_idw`, `mag_rmi_thg_bmc`, `gra_ggr_as_bmc`) showing radiometric and gravity derivatives carry complementary signal when properly masked.
+
+#### 4. Independent Camp-Wide Occurrence Ranking & Drilling-Context Target Triage
+* **What you demonstrated**: Even with near-chance buffered CV discrimination on the `45`-deposit vs. `476`-drillhole split, the full-camp prospectivity maps show modest enrichment on **`629` independent GeoNB VMS-commodity (`Cu/Zn/Pb/Ag/Au`) occurrences** (`>= 500 m` from training deposits) with **P-A `SR-AUC = 0.6281` (RF), `0.6290` (XGB), and `0.6354` (Consensus)** ([camp_pa_summary.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/validation/camp_pa_summary.csv)).
+* **Practical exploration value**: Integrating extracted top-5% targets (`143` RF, `444` XGB, `324` Consensus) with GeoNB occurrences and `15,403` drillholes ([target_validation_summary.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/validation/target_validation_summary.csv)) separates confirmed/brownfield zones from occurrence-backed extensions and under-explored greenfield anomalies, while diagnosing the **key data gap** limiting camp-scale generalization: the absence of **bedrock lithostratigraphic (e.g., Tetagouche / California Lake felsic volcanic contacts) and structural fault layers**.
+
+---
+
+### Claims to Avoid (So Reviewers Don’t Push Back)
+* Do **not** claim high predictive accuracy or that the models reliably predict undiscovered VMS deposits (`0.46–0.51` buffered ROC-AUC is exploration-screening signal, not standalone drill targeting).
+* Do **not** claim *"first unified camp-scale evaluation"* unless backed by a formal systematic literature review.
+* Do **not** treat the `476` GeoNB drillholes as *confirmed barren ground*—frame them accurately as **uncertain negative evidence**.
+* Do **not** equate SHAP / Gini importance with **geological causation**; they reflect statistical association within the `42`-layer dataset.
+
+
+Ran list all commodity tokens in nb_mineral_occurrences.gpkg
+
+All **17 till geochemistry elements are included in the model**—the `(Cu|Zn|Pb|Ag|Au)` filter was **not** applied to the till geochemistry.
+
+### 1. Till Geochemistry Predictors (All 17 Elements Used)
+In [mpm_features.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/mpm_features.py), all 17 elements (`Ag, As, Ba, Bi, Cd, Co, Cu, Fe, In, Mn, Mo, Ni, Pb, Sb, Sn, Tl, Zn`) enter the **42-feature** pipeline as:
+* **17 individual IDW surfaces** (`geochem_*_ppm_idw`)
+* **8 multivariate CLR-PCA & CLR-FA layers** (`geochem_pca_pc1..4_idw`, `geochem_fa_factor1..4_idw`) computed from all 17 elements
+
+In fact, non-ore pathfinders outside `Cu/Zn/Pb/Ag/Au`—especially **`geochem_bi_ppm_idw`** and **`geochem_mo_ppm_idw`**—rank **#2 and #3** in your latest probability-space SHAP results ([shap_report_rf.txt](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/shap/shap_report_rf.txt), [shap_report_xgb.txt](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/shap/shap_report_xgb.txt)).
+
+---
+
+### 2. Where `Cu|Zn|Pb|Ag|Au` Is Used (and Why)
+`Cu|Zn|Pb|Ag|Au` is only a filter on the **`commoditie` column of [nb_mineral_occurrences.gpkg](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/data/raw/geonb/nb_mineral_occurrences.gpkg)** (`1,208` provincial mineral showings) in two places:
+1. **[build_labels.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/02_labels/build_labels.py)**: Excludes drillholes within `1,000 m` of known base/precious-metal showings so mineralized prospects aren't sampled as negative labels.
+2. **[validate_targets.py](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/pipeline/06_validation/validate_targets.py)**: Defines the `629` independent "VMS-commodity" occurrences for camp-wide P-A validation (`SR-AUC = 0.628–0.635`).
+
+**Why filter occurrences to `Cu|Zn|Pb|Ag|Au`?**  
+Because [nb_mineral_occurrences.gpkg](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/data/raw/geonb/nb_mineral_occurrences.gpkg) spans **many non-VMS deposit types** across New Brunswick—including:
+* **Granophile / intrusion-related**: `Mo` (`59`), `W` (`26`), `Sn` (`23`), `F` (`23`), `Sb` (`23`), `Be` (`6`)
+* **Supergene / sedimentary / other**: `Mn` (`86`), `U` (`25`), `Fe` (`33`), `Ba` (`16`), `Ti/V/PGE/REE/P` (`11`), plus `295` blank commodity entries
+
+If you didn't filter out `W–Sn–Mo–F–U–Mn` showings, granite/greisen/sedimentary occurrences would be treated as "VMS occurrences" during target validation and would over-exclude non-VMS drillholes during negative sampling. *(Note: `validate_targets.py` also keeps `all_occ_within_2km` across all `1,208` occurrences in [target_validation_summary.csv](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/outputs/validation/target_validation_summary.csv), while `Cu|Zn|Pb|Ag|Au` acts as the primary VMS ore-commodity proxy—though in the BMC, `Au`-only veins or `Cu–Ni` showings are an acknowledged minor overlap.)*
+
+Ran inspect mineral occurrence commodities inside BMC bbox · Exited with code 1
+Ran inspect BMC mineral occurrence commodity breakdown
+
+No—in VMS mineral systems, elements beyond `Cu, Zn, Pb, Ag, Au` (such as `Fe, Mn, Ba, As, Bi, Sb, Sn, In, Cd, Co, Mo, Tl`) are important exhalative, alteration, and pathfinder indicators, which is why **all 17 elements** are included in your till-geochemistry predictors.
+
+The `Cu|Zn|Pb|Ag|Au` filter was used **only** as a quick commodity heuristic on [nb_mineral_occurrences.gpkg](file:///c:/Users/delef/.gemini/antigravity/bathurst%20VMS/ReAnalysis-VMS-Deposit/data/raw/geonb/nb_mineral_occurrences.gpkg) (`444` occurrences inside the BMC master bounding box; `1,208` province-wide), because that layer has **no `deposit_type` column** (only `commoditie`, `name`, `urn`, `lat`, `lon`).
+
+Inside the BMC master bounding box (`444` occurrences), `commoditie` breaks down as:
+* **`305` with `Cu|Zn|Pb|Ag|Au`**: mostly polymetallic `Pb, Zn` (`69`), `Cu, Pb, Zn` (`36`), `Zn` (`27`), `Cu` (`25`), `Ag, Cu, Pb, Zn` (`18`), `Ag, Pb, Zn` (`16`), `Cu, Zn` (`16`), plus `26` `Au`-only and `6` `Cu, Ni`.
+* **`25` with `Fe/Mn/Ba` or pathfinders only (no `Cu/Zn/Pb/Ag/Au`)**: includes `12` `Mo`, `5` `Sb`, `4` `Mn`, etc.
+* **`112` blank** (`commoditie` is empty).
+* **`2` other**.
+
+### Why that heuristic is imperfect (and how it cuts both ways)
+1. **It can miss VMS-related showings**: An exhalative iron-formation (`Fe`), manganiferous horizon (`Mn`), barite cap (`Ba`), or one of the `112` unlabeled BMC occurrences would not pass `Cu|Zn|Pb|Ag|Au` (meaning `build_labels.py` would not guard `1,000 m` around it, and `validate_targets.py` would count it only under `all_occ_within_2km`, not `indep_vms_occ_within_2km`).
+2. **It can include non-VMS showings**: `Au`-only veins (`26` in the BMC box), `Cu, Ni` mafic showings (`6`), or intrusion-related `Cu, Mo` (`3`) still pass `Cu|Zn|Pb|Ag|Au`.
+
+### Practical Options if You Want to Refine It
+* **For negative-label hygiene (`build_labels.py`)**: Guard `1,000 m` around **all** `nb_mineral_occurrences.gpkg` points (including `Fe/Mn/Ba`/pathfinders and blanks) instead of only `Cu|Zn|Pb|Ag|Au`, so no known mineral showing sits near a negative drillhole.
+* **For independent validation (`validate_targets.py`)**: Keep `Cu|Zn|Pb|Ag|Au` alongside `all_occ_within_2km` **or** tighten the VMS proxy to base-metal associations (`Cu|Zn|Pb`, optionally plus `Fe/Mn` iron-formation showings) and report sensitivity across both.
+
+The CV algorithm assigns folds to sample points; it doesn’t define polygon boundaries between folds. Its actual spatial boundary rule is the 5 km exclusion distance around each test fold’s points.
+
+I replaced the approximate Voronoi layer with spatial_fold_buffers in spatial_folds.gpkg. Each polygon is the union of a fold’s 5 km test-point buffers. The layer records how many training samples that buffer excludes: folds 0–4 exclude 51, 27, 67, 46, and 34 points, respectively. The original point-assignment layer remains.
+
+The export is now part of dataset building, and all 3 spatial CV tests pass.
