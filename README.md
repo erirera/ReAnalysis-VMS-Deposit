@@ -1,29 +1,20 @@
 # ReAnalysis-VMS-Deposit
-## Retained-data positive-only MPM (current version)
+Yes—if “Bathurst Mining Camp” is the intended study domain, the master boundary should preferably come from an authoritative BMC/study-area polygon, not from the current arbitrary intersection of sensor footprints.
 
-The retained evidence subset contains 25 processed till-geochemistry rasters (17
-elements plus 4 PCA and 4 factor-analysis surfaces) and 11 raw geophysical rasters.
-The current pipeline:
+I would separate these concepts:
 
-1. Extracts these 36 evidence layers at the 45 positive VMS deposits.
-2. Assigns positive deposits to five spatial folds for held-out diagnostics.
-3. Fits a standardized positive-evidence similarity model.
-4. Produces chunked 100 m prospectivity-map candidates without using drillholes or
-   other pseudo-negative labels.
+- **Study/master boundary:** Bathurst Mining Camp polygon or project-defined camp boundary.
+- **Evidence availability:** per-raster footprints and nodata/zero-padded masks.
+- **Model/mapping domain:** study boundary, with or without a sensor-coverage mask, depending on the scientific rule.
+- **Output grid:** a 100 m grid snapped/aligned to the study boundary.
 
-Run it with:
+Using the sensor intersection as the master boundary can unnecessarily exclude parts of the camp or incorrectly redefine the study area. Conversely, using the processed geochemistry extent would probably be much broader than the camp and introduce non-study areas.
 
-```bash
-python pipeline/run_mpm.py
-```
+The appropriate workflow is:
 
-Outputs include `outputs/mpm_positive_similarity.tif`,
-`outputs/mpm_positive_spatial_cv.csv`, and
-`data/processed/training_dataset/mpm_positive_training_data.csv`.
-The saved model is `models/mpm_positive_similarity.joblib`.
+1. Use the authoritative BMC/study-area polygon to define the grid extent.
+2. Snap its bounds to a 100 m grid origin and resample/clip all rasters to that grid.
+3. Preserve nodata and sensor coverage; do not silently treat missing rasters or padded borders as valid zero evidence.
+4. Apply a separate footprint/coverage mask if a restricted mapping domain is desired.
 
-This is intentionally a positive-evidence similarity model, not a calibrated
-supervised mineral prospectivity model. It does not imply that areas are barren,
-and it must not be interpreted as such without supplied, documented negative
-labels. Genuine negative-label handling should be added only when the required
-negative evidence is available.
+The `studyArea` shapefile was deleted in the earlier cleanup, and no retained BMC boundary polygon is present. Please restore/provide the project’s authoritative camp boundary (for example `studyArea.shp`/`studyArea.gpkg`) or give a reference boundary/coordinates. After it is available, I should replace the alignment script’s hard-coded intersection bounds with that boundary, rather than proceeding with the current common-footprint assumption.
