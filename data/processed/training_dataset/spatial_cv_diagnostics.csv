@@ -1,6 +1,0 @@
-spatial_fold,n_samples,n_positives,n_negatives,n_training_samples,n_training_removed_by_buffer,min_training_validation_distance_m
-0,105,9,96,365,51,5050.114989680229
-1,104,9,95,390,27,5191.861708477983
-2,104,9,95,350,67,5357.426091083511
-3,104,9,95,371,46,5223.515853958382
-4,104,9,95,383,34,5159.945736151502
