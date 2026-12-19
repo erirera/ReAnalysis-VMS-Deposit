@@ -72,7 +72,7 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 # ── Fixed constants -----------------------------------------------------------
-DEFAULT_SOURCE = "mag_rmi_bmc_compiled.tif"
+DEFAULT_SOURCE = "mag_rmi_bmc.tiff"
 EPSILON        = 1e-10          # Guard against divide-by-zero
 
 DERIVATIVES = {

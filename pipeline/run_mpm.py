@@ -51,8 +51,6 @@ def main():
             "01_preprocessing/pca_fa_geochem.py",
             "01_preprocessing/reproject_grids.py",
             "01_preprocessing/compute_mag_derivatives.py",
-            "01_preprocessing/compute_grav_derivatives.py",
-            "01_preprocessing/compute_rad_derivatives.py",
         ]:
             run_step(s)
 

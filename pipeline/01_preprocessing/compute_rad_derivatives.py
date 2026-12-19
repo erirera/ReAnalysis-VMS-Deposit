@@ -50,11 +50,12 @@ RAD_DERIVATIVES_DIR = PROCESSED_DIR / "rad_derivatives"
 
 # Default source filenames (in data/raw/rasters/)
 DEFAULTS = {
-    "k":   "rad_k_bmc_combined.tif",
-    "th":  "rad_th_bmc_combined.tif",
-    "u":   "rad_u_bmc_combined.tif",
-    "thk": "rad_thk_bmc_combined.tif",
-    "uk":  "rad_uk_bmc_combined.tif",
+    "k":   "rad_k_bmc.tiff",
+    "th":  "rad_th_bmc.tiff",
+    "u":   "rad_u_bmc.tiff",
+    "thk": "rad_thk_bmc.tiff",
+    "uk":  "rad_uk_bmc.tiff",
+    "uth": "rad_uth_bmc.tiff",
 }
 
 
@@ -192,17 +193,22 @@ def parse_args():
 
 
 def main():
+    raise SystemExit(
+        "Radiometric derivative/ratio processing is retired for the replacement "
+        "NB server products. Reproject the supplied rasters with "
+        "reproject_grids.py instead."
+    )
     args = parse_args()
 
     # Resolve paths
     sources = {}
-    for key in ("k", "th", "u", "thk", "uk"):
+    for key in ("k", "th", "u", "thk", "uk", "uth"):
         try:
             sources[key] = resolve(getattr(args, key))
             log.info(f"Found {key.upper()}: {sources[key].name}")
         except FileNotFoundError as e:
-            if key in ("thk", "uk"):
-                log.info(f"Optional {key.upper()} not found -- will compute from K/Th/U")
+            if key in ("thk", "uk", "uth"):
+                log.info(f"Optional {key.upper()} not found")
                 sources[key] = None
             else:
                 raise
@@ -218,7 +224,7 @@ def main():
     # -- Step 1: Reproject primary bands --------------------------------------
     log.info("\n[1/3] Reprojecting primary bands ...")
     reproj = {}
-    for key in ("k", "th", "u", "thk", "uk"):
+    for key in ("k", "th", "u", "thk", "uk", "uth"):
         if sources[key] is None:
             reproj[key] = None
             continue
@@ -234,7 +240,7 @@ def main():
     log.info("\n[2/3] Loading reprojected grids ...")
     grids = {}
     ref_profile, ref_dx = None, None
-    for key in ("k", "th", "u", "thk", "uk"):
+    for key in ("k", "th", "u", "thk", "uk", "uth"):
         if reproj[key] is None:
             grids[key] = None
             continue

@@ -85,6 +85,8 @@ def reproject_raster(src_path: Path, dst_path: Path) -> None:
                     src_crs=src.crs,
                     dst_transform=transform,
                     dst_crs=CRS_TARGET,
+                    src_nodata=src.nodata,
+                    dst_nodata=NODATA_VALUE,
                     resampling=Resampling.bilinear
                 )
 

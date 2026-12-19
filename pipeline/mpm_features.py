@@ -18,8 +18,9 @@ from config import (
     MIN_VALID_FEATURE_FRACTION,
 )
 
-# 42 continuous raster features for Option B primary model
-# (Excludes uint8-clipped mag_rmi_bmc_combined1; retains continuous FFT magnetic derivatives)
+# Continuous raster features for the replacement NB server datasets.
+# NB gravity tensor/field products are used directly; only magnetic derivatives
+# are computed from the replacement magnetic grid.
 MAG_FEATURES = [
     "mag_rmi_fvd_bmc",
     "mag_rmi_thg_bmc",
@@ -28,22 +29,19 @@ MAG_FEATURES = [
 ]
 
 GRAV_FEATURES = [
-    "gra_ggr_hgm_bmc",
-    "gra_ggr_tdr_bmc",
-    "gra_ggr_fvd_bmc",
-    "gra_ggr_as_bmc",
-    "gra_ggr_uc500_bmc",
-    "gra_ggr_res_bmc",
+    "gra_rtz_bmc",
+    "gra_tzz_bmc",
+    "gra_txz_bmc",
+    "gra_tyz_bmc",
 ]
 
 RAD_FEATURES = [
     "rad_k_bmc",
     "rad_th_bmc",
     "rad_u_bmc",
-    "rad_k_th_bmc",
-    "rad_u_th_bmc",
-    "rad_th_k_bmc",
-    "rad_u_k_bmc",
+    "rad_thk_bmc",
+    "rad_uk_bmc",
+    "rad_uth_bmc",
 ]
 
 GEOCHEM_IDW_FEATURES = [
@@ -79,32 +77,22 @@ GEOCHEM_MV_FEATURES = [
 
 OPTION_B_FEATURES = (
     MAG_FEATURES + GRAV_FEATURES + RAD_FEATURES + GEOCHEM_IDW_FEATURES + GEOCHEM_MV_FEATURES
-)  # 42 features
+)
 
-# Bands where <= 0 represents uint8 survey-border padding rather than physical zero
-ZERO_BORDER_COLS = {
-    "gra_ggr_hgm_bmc",
-    "rad_k_bmc",
-    "rad_th_bmc",
-    "rad_u_bmc",
-    "rad_k_th_bmc",
-    "rad_u_th_bmc",
-    "rad_th_k_bmc",
-    "rad_u_k_bmc",
-}
+# Replacement float32 server products are not known to use zero as survey padding.
+# Ratio blowup protection remains, but no non-negative or <=0 assumptions are made.
+ZERO_BORDER_COLS = set()
+RAD_RATIO_COLS = {"rad_thk_bmc", "rad_uk_bmc", "rad_uth_bmc"}
 
-RAD_RATIO_COLS = {"rad_k_th_bmc", "rad_u_th_bmc", "rad_th_k_bmc", "rad_u_k_bmc"}
-
-# Option A-ZeroPadFree baseline: 34 continuous features with 0% zero-padding or ratio blowups
-OPTION_A_ZEROPADFREE_FEATURES = [f for f in OPTION_B_FEATURES if f not in ZERO_BORDER_COLS]
+# Legacy zero-padding-free baseline is not applicable to the replacement float32 schema.
+OPTION_A_ZEROPADFREE_FEATURES = list(OPTION_B_FEATURES)
 
 
 def resolve_raster_path(feature_name: str, raster_dir: Path = REPROJECTED_DIR) -> Path:
     """Resolve feature name to its EPSG:2953 GeoTIFF across processed raster folders."""
     search_dirs = [
         raster_dir,
-        PROCESSED_DIR / "mag_derivatives" / "mag_rmi_bmc_combined1",
-        PROCESSED_DIR / "grav_derivatives" / "gra_ggr_bmc_combined",
+        PROCESSED_DIR / "mag_derivatives" / "mag_rmi_bmc",
         PROCESSED_DIR / "rad_derivatives" / "rad_bmc_combined",
     ]
     for d in search_dirs:
