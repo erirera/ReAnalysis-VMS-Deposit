@@ -1,0 +1,20 @@
+{
+  "crs": "EPSG:2953",
+  "resolution_m": [
+    100.0,
+    100.0
+  ],
+  "bounds": [
+    2482075.0,
+    7563912.5,
+    2562375.0,
+    7627912.5
+  ],
+  "width": 803,
+  "height": 640,
+  "nodata": -9999.0,
+  "processed_count": 25,
+  "raw_count": 11,
+  "raw_zero_values_masked": true,
+  "negative_labels_used": false
+}
