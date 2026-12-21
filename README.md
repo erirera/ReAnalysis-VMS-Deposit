@@ -12,10 +12,8 @@ Two spatial boundaries were developed for this study:
 2. a rectangular bounding box representing the outer, project-scale study
    boundary.
 
-The two boundaries serve different purposes and should not be used interchangeably.
-The irregular boundary is a derived data-coverage mask. The rectangular bounding box
-is the preferred outer study boundary for clipping datasets, producing regional
-maps and maintaining a consistent project extent.
+The two boundaries serve different purposes. The irregular boundary is a derived data-coverage mask. The rectangular bounding box
+is the preferred outer study boundary for clipping datasets, producing regional maps and maintaining a consistent project extent.
 
 ### Source data and common raster grid
 
@@ -58,11 +56,7 @@ The resulting mask contains 389,333 pixels, equivalent to approximately
 because it follows the raster-derived coverage footprint.
 
 The 80% mask retains all 45 catalogue deposits in the current positive-label
-dataset. For comparison, the strict complete-case mask, requiring all 36 rasters
-to be valid, contains about 2,768 km² and retains 43 of the 45 deposits;
-Pabineau and Chester are outside that strict mask. The strict mask is therefore
-retained as a sensitivity/completeness view rather than as the primary study
-boundary.
+dataset. 
 
 ### Rectangular outer study boundary
 
