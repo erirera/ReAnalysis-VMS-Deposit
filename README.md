@@ -1,24 +1,4 @@
 # ReAnalysis-VMS-Deposit
-Yes—if “Bathurst Mining Camp” is the intended study domain, the master boundary should preferably come from an authoritative BMC/study-area polygon, not from the current arbitrary intersection of sensor footprints.
-
-I would separate these concepts:
-
-- **Study/master boundary:** Bathurst Mining Camp polygon or project-defined camp boundary.
-- **Evidence availability:** per-raster footprints and nodata/zero-padded masks.
-- **Model/mapping domain:** study boundary, with or without a sensor-coverage mask, depending on the scientific rule.
-- **Output grid:** a 100 m grid snapped/aligned to the study boundary.
-
-Using the sensor intersection as the master boundary can unnecessarily exclude parts of the camp or incorrectly redefine the study area. Conversely, using the processed geochemistry extent would probably be much broader than the camp and introduce non-study areas.
-
-The appropriate workflow is:
-
-1. Use the authoritative BMC/study-area polygon to define the grid extent.
-2. Snap its bounds to a 100 m grid origin and resample/clip all rasters to that grid.
-3. Preserve nodata and sensor coverage; do not silently treat missing rasters or padded borders as valid zero evidence.
-4. Apply a separate footprint/coverage mask if a restricted mapping domain is desired.
-
-The `studyArea` shapefile was deleted in the earlier cleanup, and no retained BMC boundary polygon is present. Please restore/provide the project’s authoritative camp boundary (for example `studyArea.shp`/`studyArea.gpkg`) or give a reference boundary/coordinates. After it is available, I should replace the alignment script’s hard-coded intersection bounds with that boundary, rather than proceeding with the current common-footprint assumption.
-
 # Bathurst Camp VMS Study
 
 ## Methodology
@@ -32,10 +12,8 @@ Two spatial boundaries were developed for this study:
 2. a rectangular bounding box representing the outer, project-scale study
    boundary.
 
-The two boundaries serve different purposes and should not be used interchangeably.
-The irregular boundary is a derived data-coverage mask. The rectangular bounding box
-is the preferred outer study boundary for clipping datasets, producing regional
-maps and maintaining a consistent project extent.
+The two boundaries serve different purposes. The irregular boundary is a derived data-coverage mask. The rectangular bounding box
+is the preferred outer study boundary for clipping datasets, producing regional maps and maintaining a consistent project extent.
 
 ### Source data and common raster grid
 
@@ -78,11 +56,7 @@ The resulting mask contains 389,333 pixels, equivalent to approximately
 because it follows the raster-derived coverage footprint.
 
 The 80% mask retains all 45 catalogue deposits in the current positive-label
-dataset. For comparison, the strict complete-case mask, requiring all 36 rasters
-to be valid, contains about 2,768 km² and retains 43 of the 45 deposits;
-Pabineau and Chester are outside that strict mask. The strict mask is therefore
-retained as a sensitivity/completeness view rather than as the primary study
-boundary.
+dataset. 
 
 ### Rectangular outer study boundary
 
