@@ -36,7 +36,11 @@ from config import (
     DATASET_DIR,
     TARGET_CRS, N_OUTER_FOLDS, SPATIAL_CV_BUFFER_M, RANDOM_STATE,
 )
-from spatial_cv import assign_balanced_spatial_folds, spatial_fold_diagnostics
+from spatial_cv import (
+    assign_cluster_grouped_spatial_folds,
+    compute_morans_i_lags,
+    spatial_fold_diagnostics,
+)
 from build_geology_features import assign_geologic_unit
 
 # 51 canonical predictor rasters (excludes duplicate gra_rtz_bmc_fvd,
@@ -169,9 +173,20 @@ def main() -> None:
     y = pts_gdf["label"].values.astype(int)
     xy = pts_gdf[["x", "y"]].values.astype(np.float64)
 
-    folds = assign_balanced_spatial_folds(xy, y, n_folds=N_OUTER_FOLDS, random_state=RANDOM_STATE)
+    folds, spatial_comp_id = assign_cluster_grouped_spatial_folds(
+        xy, link_distance_m=SPATIAL_CV_BUFFER_M, n_folds=N_OUTER_FOLDS, random_state=RANDOM_STATE
+    )
     diag = spatial_fold_diagnostics(xy, y, folds, SPATIAL_CV_BUFFER_M)
     diag.to_csv(DATASET_DIR / "spatial_cv_diagnostics.csv", index=False)
+
+    moran_cols = [
+        "gra_rtz_bmc", "mag_rmi_bmc", "rad_k_bmc", "rad_th_bmc",
+        "geol_is_vms_host_group", "dist_faults_m", "dist_vms_host_contact_m",
+        "geochem_cu_ppm_log10_idw", "geochem_zn_ppm_log10_idw", "geochem_pb_ppm_log10_idw",
+        "geochem_pca_pc1", "geochem_pca_pc2",
+    ]
+    moran_df = compute_morans_i_lags(xy, feat_df, moran_cols)
+    moran_df.to_csv(DATASET_DIR / "spatial_autocorrelation_morans_i.csv", index=False)
 
     # Feature missingness & manifest
     manifest_rows = []
@@ -197,6 +212,7 @@ def main() -> None:
 
     full_df = pd.concat([
         pts_gdf.drop(columns="geometry"),
+        pd.Series(spatial_comp_id, name="spatial_cluster_5km"),
         pd.Series(folds, name="spatial_fold"),
         geol_meta,
         qc_df,

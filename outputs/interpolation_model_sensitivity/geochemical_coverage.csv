@@ -1,0 +1,5 @@
+method,label,locations_n,missing_geochemical_values,locations_with_missing_geochemistry
+isotropic,0,83,98,34
+anisotropic_75,0,83,98,34
+isotropic,1,45,34,14
+anisotropic_75,1,45,34,14

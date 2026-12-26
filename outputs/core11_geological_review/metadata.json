@@ -1,0 +1,10 @@
+{
+  "shortlist_rule": "Top-10% agreement zones >= 0.1 km2 and >= 1000 m from any known VMS location.",
+  "rule_source": "User-specified screening thresholds, not validated geological cutoffs.",
+  "shortlist_count": 148,
+  "shortlist_area_km2": 72.72,
+  "geology": "Cell-centre unit raster; percentages use mapped cells, with coverage reported separately.",
+  "structure": "Min and mean distances from zone cell centres to rasterized faults and contacts, in metres.",
+  "nested_screens": "Top-10% zones necessarily fall inside top-20% and top-30% zones; not independent persistence.",
+  "caveats": "Existing geology and structural layers informed the models; this is descriptive, not independent validation."
+}

@@ -34,4 +34,254 @@ python pipeline/02_geophysics/calculate_gravity_derivatives.py
 python pipeline/02_geophysics/calculate_magnetic_derivatives.py
 ```
 
+## Bounded till interpolation comparison
+
+`python pipeline/03_geochemistry/benchmark_bounded_interpolation.py` compares
+isotropic IDW parameterizations with 75- and 90-degree anisotropic IDW for
+five core elements using station and spatial-block cross-validation. It uses
+the production 5 km Euclidean neighbourhood limit, estimates zero replacement
+from each training split, and reports coverage and errors at held-out station
+locations. The anisotropic alternatives select up to 12 neighbours using
+anisotropic distance among stations within 5 km in Euclidean distance. These
+are point-location interpolation diagnostics, not validation of the raster
+sampling or downstream prospectivity models; the station spatial blocks are
+not the labelled-location model folds. Results use full-survey station
+coordinates to construct the spatial blocks. Missing predictions are excluded
+from error metrics and retained in the station-level output.
+
+## Label coverage diagnostics
+
+Negative labels are based on review of drill logs and reported mineralization
+interpreted as non-VMS. They are proxy negative evidence, not proof that the
+surrounding area or untested intervals lack VMS mineralization.
+
+After building the training dataset, run:
+
+```bash
+python pipeline/04_training/characterize_labels.py
+```
+
+The outputs in `outputs/label_diagnostics/` compare label locations with
+study-area geological raster classes and individual predictor distributions,
+and report fold counts and distances from negative locations to known VMS
+locations. Geological classes at points are sampled from the 100 m raster;
+these may differ from polygon-based label metadata at contacts. Distributions
+describe only mapped or observed values and do not establish class-label
+representativeness, prove a drillhole is barren, or measure label confidence.
+The analysis uses full-study geochemical rasters and is descriptive, not a
+leakage-free validation or feature-selection procedure.
+
+`python pipeline/04_training/describe_geochemistry_folds.py` adds
+geochemical feature distributions and missingness by fold, class, and
+training/validation split. The 5th-95th percentile reference is calculated
+from each fold's training locations, without imputing missing values. Nearest
+till distance describes the nearest station for any element at the sampled
+raster cell, not necessarily a station with a particular element measured.
+The analysis is descriptive and uses full-survey geochemical surfaces.
+
+## Exploratory negative-label sensitivity
+
+Candidate spatial arrangements can be inspected with
+`python pipeline/04_training/compare_spatial_arrangements.py`. The existing
+class-independent five-fold assignment is compared with class-constrained
+four- and five-fold candidates. Candidates preserve 5 km connected components
+and minimize weighted distances to fixed coordinate-only K-means anchors,
+subject to minimum class counts. Multiple anchor initializations are compared
+by their within-fold squared spatial distances, not model performance. This
+encourages compactness but does not guarantee contiguous geographic blocks.
+Diagnostics and a point map are saved
+to `outputs/spatial_fold_comparison/`; they do not replace the training folds.
+The candidates use labels to enforce class counts and must not be chosen based
+on model scores. Pre-existing model and geochemistry results use the original
+folds and must be regenerated if a different arrangement is adopted.
+
+The coordinate-based existing five-fold arrangement is the primary study
+split. The class-constrained five-fold candidate is a sensitivity scenario.
+After generating the assignments above, run
+`python pipeline/04_training/spatial_fold_sensitivity.py` for an exploratory
+comparison using the same fixed Random Forest and XGBoost models, all 51
+predictors and full-survey geochemistry. Fold-specific median imputation is
+fitted only on training locations. Results are saved to
+`outputs/spatial_fold_sensitivity/`; these are untuned preliminary results,
+not independent final validation. The alternative uses class labels when
+constructing folds. Its validation locations and class proportions differ from
+the primary folds, so comparisons are not paired fold-to-fold and changes
+cannot be attributed solely to class balance.
+
+## Exploratory nested spatial tuning
+
+`python pipeline/04_training/nested_spatial_tuning.py` tunes four fixed
+parameter combinations per model using mean inner-fold ROC-AUC. For both
+primary and class-constrained outer arrangements, four coordinate-only inner
+folds are formed from the outer training locations, keeping 5 km clusters
+intact. Median imputation and class weights are fitted separately for each
+inner training split; selected models are refitted on each outer training set.
+All 51 predictors and full-survey geochemical surfaces are used. Geochemical
+interpolation and PCA/FA were fitted to the full survey, not separately inside
+inner folds; this evaluates a full-survey-available scenario, not the strict
+withheld-region scenario. The outer folds have already been explored, some
+inner validation folds have only one or three positives, and the 45:83 sample
+ratio is not regional prevalence. Report fold-wise variability and avoid
+presenting these estimates as an untouched independent test. Results and
+inner-fold membership are saved to `outputs/nested_spatial_tuning/`.
+
+`python pipeline/04_training/nested_predictor_groups.py` applies the same
+limited inner-fold ROC-AUC search to the five predictor groups using the
+primary spatial folds. It saves inner tuning, outer-fold metrics, predictions,
+and feature membership to `outputs/nested_predictor_groups/`. The same
+full-survey, small-fold, and previously inspected-fold limitations apply.
+Outer-fold comparisons are exploratory and must not be used as an untouched
+test after selecting predictors or model variants.
+
+`python pipeline/04_training/compare_interpolation_models.py` compares the
+existing isotropic IDW with an experimental 75-degree, 2:1 anisotropic IDW
+at labelled raster-cell centres. It keeps the 5 km core and 3.5 km sparse
+Euclidean radius, selects up to 12 neighbours using anisotropic distance, and
+reuses the same full-survey CLR/PCA/FA fitting procedure. Geochemistry-only
+and integrated models are separately tuned using the same spatial folds and
+limited inner search. Outputs in `outputs/interpolation_model_sensitivity/`
+are point-level sensitivity results, not alternative camp-wide rasters.
+The 75-degree direction is a test assumption, not validated ice-flow evidence.
+Both methods use the full survey and globally fitted geochemical transforms,
+not strict withheld-region geochemistry. Fold results have already been
+inspected and are not an independent final test.
+
+Run `python pipeline/04_training/negative_label_sensitivity.py` to compare
+fixed Random Forest and XGBoost baselines with repeated random removal of 10%
+and 20% of training negatives. Each spatial fold retains its original
+validation labels; median imputation is fitted on the remaining training data.
+Paired fold metrics and mean-over-fold repeat summaries are written to
+`outputs/negative_label_sensitivity/`. Removal rates are hypothetical and do
+not estimate misclassification rates or individual drillhole confidence.
+These are exploratory, untuned models using full-survey geochemical surfaces
+and globally fitted geochemical PCA/FA, not the withheld-region validation or
+final model comparison. Small validation folds make metrics unstable; repeat
+ranges describe random removals, not confidence intervals.
+
+## Exploratory predictor-group comparison
+
+Run `python pipeline/04_training/compare_predictor_groups.py` to compare
+geophysics, geochemistry, geology/structure, geophysics plus geochemistry,
+and all three groups, using the same fixed models and spatial folds as the
+negative-label sensitivity baseline. The output includes feature membership,
+fold metrics, mean-over-fold summaries and validation scores. These comparisons
+use full-survey geochemical surfaces and globally fitted geochemical PCA/FA;
+they are exploratory and do not replace nested, fold-specific validation.
+Because the folds have already been inspected, their scores should not be
+treated as an independent final test after choosing models or predictor groups.
+
+## Withheld-region geochemistry sensitivity
+
+`python pipeline/04_training/withheld_region_geochemistry.py` compares the
+full-survey baseline with a stricter scenario. Each till station is assigned
+to the fold of its nearest labelled location, defining nearest-label regions.
+For each fold, all stations assigned to its validation region are withheld
+from zero replacement, interpolation, scaling, PCA and factor analysis.
+Geochemical predictors for both training and validation points are rebuilt at
+their raster-cell centres using the remaining stations and the existing 5 km
+core and 3.5 km sparse distance limits. Fold-specific median imputation is
+then fitted on the model-training locations. Coverage, station assignment,
+rebuilt values and paired model results are saved in
+`outputs/withheld_region_geochemistry/`.
+
+This sensitivity scenario assumes station availability outside the held-out
+region and uses the labelled locations to define regions. It is not a
+geological boundary or an independent external test. Many validation
+geochemical values can be missing and imputed; report coverage when comparing
+scores. The full-survey and withheld scenarios represent different data
+availability assumptions, not a pure comparison of interpolation accuracy.
+
+## Preliminary prospectivity maps
+
+Run `python pipeline/04_training/build_preliminary_maps.py` to fit separate
+integrated Random Forest and XGBoost models on all labelled locations and
+produce preliminary 100 m score rasters and a map overview in
+`outputs/preliminary_prospectivity_maps/`. The same 51 predictors, isotropic
+full-survey geochemistry, class weighting and median imputation used in the
+exploratory models are retained. The final hyperparameters are selected by
+mean ROC-AUC over four coordinate-based, 5 km cluster-preserving folds on the
+full labelled dataset; fold assignments and tuning results are saved. These
+are tuning folds, not a new independent test. The two models are not averaged.
+
+Run `python pipeline/04_training/build_preliminary_maps.py --geochemistry core11`
+for a separate set of maps using 45 predictors: 11 core-element rasters,
+eight CLR-PCA/FA predictors derived from those core elements, and 26
+geophysical, geological and structural predictors. The six sparse-element
+rasters are excluded. Results are saved separately in
+`outputs/preliminary_prospectivity_maps_core11/`, preserving the 17-element
+maps. This option also reports nested results using the existing primary five
+spatial folds, with the same limited tuning and class weighting as the
+17-element integrated comparison. Those folds have already been inspected;
+the comparison does not provide an independent test.
+
+The core-only choice aligns the individual elements with the composition
+used to derive PCA/FA and avoids reliance on sparse-element imputation.
+In the current full-survey rasters, 57.4% of study cells lack at least one
+of the six sparse-element predictors, whereas all 19 selected core-derived
+predictors are present at every study cell. This is coverage after
+interpolation, not a claim that every cell was sampled or that sparse
+elements are uninformative. The sparse elements use a shorter 3.5 km support
+radius than the 5 km core elements, which contributes to the difference.
+
+Scores are relative model outputs, **not calibrated probabilities of a VMS
+deposit**. Known deposits shown on the map were used to train the models;
+the negative drillholes are proxy negatives. The study's spatial folds have
+already been inspected, full-survey geochemistry and global CLR/PCA/FA are
+used, and there is no independent external validation. The accompanying
+`missing_geochemistry_count.tif` records how many selected geochemical
+predictors were imputed at each cell (25 for all elements, 19 for core-only);
+high missingness reduces information
+available to the models and does not itself quantify prediction uncertainty.
+
+## Shared preliminary target screen
+
+After generating the core-only maps, run
+`python pipeline/04_training/identify_shared_targets.py` to screen the top
+10%, 20%, and 30% of cells separately within each model. Score quantiles are
+computed across the study area and ties at the cutoff are included, so the
+actual selected fraction may be slightly larger than requested. Agreement
+rasters, a map, and four-neighbour connected shared-zone polygons are written
+to `outputs/core11_shared_target_screen/`. No zones are excluded by size or
+distance to a known deposit. Each zone reports the number of known training
+deposits in its cells and its minimum distance to a known deposit; these are
+descriptive, not independent validation. Model agreement is not a calibrated
+probability, a confirmed deposit, or a substitute for geological review.
+
+Run `python pipeline/04_training/review_shared_targets.py` to characterize
+every shared zone using the existing geology and structural rasters. It
+saves full reviewed zone tables and polygons for all three thresholds, a
+geological-unit composition table, and a separate top-10% shortlist using
+the user-selected minimum area of 0.1 km² and minimum distance of 1 km from
+known VMS locations. The shortlist is ordered by area for presentation,
+not by proven prospectivity. Distances to faults and contacts summarize
+raster-cell distances; geological coverage and unit proportions are based
+on the mapped cell-centre raster. Outputs are saved under
+`outputs/core11_geological_review/`.
+
+The top-10% screen is mathematically nested inside the 20% and 30% screens;
+parent-zone links describe expansion and merging, not independent
+persistence. Geology and structure were model inputs, so their agreement
+with targets is contextual rather than independent validation.
+
+Run `python pipeline/04_training/compare_shortlist_thresholds.py` to compare
+the user-selected minimum zone areas of 0.5, 1.0 and 2.0 km² against minimum
+distances to known VMS locations of 0.5, 2.0 and 5.0 km. All nine scenarios
+use the same top-10% shared zones and inclusive thresholds. The saved summary
+includes empty scenarios, while the GIS layer keeps every zone with one
+selection flag per scenario. These results in
+`outputs/core11_shortlist_threshold_sensitivity/` describe sensitivity to
+screening rules, not model validation or a ranking of deposit probabilities.
+
+Run `python pipeline/04_training/review_selected_zones.py` to compile the
+30 unique zones in the seven user-selected nonempty threshold scenarios.
+For each zone, the outputs include geological context, scenario membership,
+and all occurrence and till points intersecting the zone; where none
+intersect, equally nearest records are included instead. Occurrence records
+are cross-checked against training-label names, 100 m raster cells and
+nearest-label distances. An unmatched record is not proof of independence
+or of VMS mineralization. Till counts describe direct station locations,
+not zone-wide interpolation support; complete-core counts include reported
+zeros, which are censored observations. Results are saved in
+`outputs/core11_selected_zone_review/`.
+
 See [LICENSE](LICENSE) for licensing details.

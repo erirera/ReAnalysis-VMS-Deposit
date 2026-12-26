@@ -1,0 +1,19 @@
+{
+  "selected_scenarios": [
+    "area0p5_dist0p5",
+    "area0p5_dist2",
+    "area0p5_dist5",
+    "area1_dist0p5",
+    "area1_dist2",
+    "area2_dist0p5",
+    "area2_dist2"
+  ],
+  "unique_zone_count": 30,
+  "zones_with_occurrences_intersecting": 3,
+  "zones_with_till_stations_intersecting": 11,
+  "record_selection": "All point records intersecting each zone; if none intersect, all equally nearest records.",
+  "occurrence_crosscheck": "Nearest training label distance and class, same 100 m training cell, and exact normalized name; unmatched does not establish independence.",
+  "till_complete_core": "All 11 core values finite; zeros are retained as censored observations and are not proof of detection.",
+  "till_distance": "Minimum polygon-to-station distance, not cell-by-cell interpolation support.",
+  "limitations": "Known deposits and geology informed the models; occurrence commodity names do not establish VMS type or independent validation."
+}

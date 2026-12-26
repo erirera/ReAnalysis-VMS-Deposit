@@ -1,0 +1,17 @@
+{
+  "status": "exploratory screening, not confirmed deposits or independent validation",
+  "source_models": "outputs\\preliminary_prospectivity_maps_core11",
+  "selection": "Per-model score quantiles over all study cells; threshold ties included.",
+  "class_codes": {
+    "0": "neither",
+    "1": "random forest only",
+    "2": "xgboost only",
+    "3": "both",
+    "255": "outside"
+  },
+  "zone_definition": "Four-neighbour connected components of shared cells; no area filtering or exclusions.",
+  "known_vms_count": "Number of known deposit training points in cells of the zone.",
+  "nearest_known_vms_m": "Minimum Euclidean distance from the zone polygon boundary or interior to a known deposit.",
+  "mean_percentile": "Mean study-cell percentile rank per model, using average ranks for score ties.",
+  "caveats": "Scores use full-survey geochemistry and training deposits; no independent external validation."
+}

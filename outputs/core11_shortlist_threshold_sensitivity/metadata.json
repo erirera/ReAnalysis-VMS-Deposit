@@ -1,0 +1,55 @@
+{
+  "description": "Sensitivity of the existing top-10% shared zones to area and distance cutoffs.",
+  "area_thresholds_km2": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "distance_thresholds_km": [
+    0.5,
+    2.0,
+    5.0
+  ],
+  "distance_definition": "Minimum Euclidean distance from the zone polygon to any known training VMS location.",
+  "filter_rule": "A zone is selected if its whole-zone area and minimum distance both meet or exceed the thresholds.",
+  "flags": {
+    "area0p5_dist0p5": {
+      "min_area_km2": 0.5,
+      "min_distance_km": 0.5
+    },
+    "area0p5_dist2": {
+      "min_area_km2": 0.5,
+      "min_distance_km": 2.0
+    },
+    "area0p5_dist5": {
+      "min_area_km2": 0.5,
+      "min_distance_km": 5.0
+    },
+    "area1_dist0p5": {
+      "min_area_km2": 1.0,
+      "min_distance_km": 0.5
+    },
+    "area1_dist2": {
+      "min_area_km2": 1.0,
+      "min_distance_km": 2.0
+    },
+    "area1_dist5": {
+      "min_area_km2": 1.0,
+      "min_distance_km": 5.0
+    },
+    "area2_dist0p5": {
+      "min_area_km2": 2.0,
+      "min_distance_km": 0.5
+    },
+    "area2_dist2": {
+      "min_area_km2": 2.0,
+      "min_distance_km": 2.0
+    },
+    "area2_dist5": {
+      "min_area_km2": 2.0,
+      "min_distance_km": 5.0
+    }
+  },
+  "limitations": "Cutoffs are user-selected, not validated; geology and known deposits were inputs to the models.",
+  "zero_scenarios": "Scenarios with zero selected zones remain in the summary and have no membership rows."
+}

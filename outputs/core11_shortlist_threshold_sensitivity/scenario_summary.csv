@@ -1,0 +1,10 @@
+scenario,min_area_km2,min_distance_km,zone_count,area_km2,host_dominated_zone_count
+area0p5_dist0p5,0.5,0.5,30,49.18,21
+area0p5_dist2,0.5,2.0,21,39.5,12
+area0p5_dist5,0.5,5.0,6,4.529999999999999,2
+area1_dist0p5,1.0,0.5,15,38.53,11
+area1_dist2,1.0,2.0,11,32.58,7
+area1_dist5,1.0,5.0,0,0.0,0
+area2_dist0p5,2.0,0.5,10,31.75,7
+area2_dist2,2.0,2.0,9,29.53,6
+area2_dist5,2.0,5.0,0,0.0,0
