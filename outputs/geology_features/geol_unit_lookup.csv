@@ -1,0 +1,12 @@
+unit_id,geologic_unit,is_vms_host_group,is_cover_or_intrusive
+1,Blueschist nappe,0,0
+2,California Lake Group,1,0
+3,Carboniferous,0,1
+4,Fournier Group,0,0
+5,Granite,0,1
+6,Miramichi Group,0,0
+7,Sheephouse Brook Group,1,0
+8,Silurian,0,1
+9,Tetagouche Group,1,0
+10,Upper Silurian-Devonian,0,1
+11,Upsalquitch Gabbro,0,1

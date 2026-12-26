@@ -19,7 +19,6 @@ def read_raster(path: Path) -> tuple[np.ndarray, dict, np.ndarray]:
         valid = np.isfinite(data)
         if src.nodata is not None:
             valid &= data != src.nodata
-        valid &= data != 0
     return data, profile, valid
 
 

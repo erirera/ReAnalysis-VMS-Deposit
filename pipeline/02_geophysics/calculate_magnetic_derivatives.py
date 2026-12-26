@@ -35,7 +35,6 @@ def calculate(input_path: Path, output_dir: Path) -> None:
         valid = np.isfinite(data)
         if src.nodata is not None:
             valid &= data != src.nodata
-        valid &= data != 0
 
     if not valid.any():
         raise ValueError("Raster contains no usable pixels")
