@@ -1,8 +1,0 @@
-geopandas
-joblib
-numpy
-pandas
-rasterio
-scikit-learn
-scipy
-xgboost
