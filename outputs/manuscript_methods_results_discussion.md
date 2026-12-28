@@ -7,9 +7,8 @@ supporting files are linked in the source note at the end.*
 
 ## Abstract
 
-Exploration for concealed volcanogenic massive sulphide (VMS) deposits in
-mature mining districts requires methods that integrate diverse geoscientific
-information while addressing uncertainty in labels and validation. This
+Exploration for concealed volcanogenic massive sulphide (VMS) deposits
+requires integrated geoscience data and careful spatial validation. This
 study evaluates camp-scale VMS prospectivity in the Bathurst Mining Camp,
 New Brunswick, using regional geophysical, till-geochemical, geological and
 structural data. The labelled dataset comprises 45 known deposits and 83
@@ -29,8 +28,9 @@ improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
 Random removal of training negatives produced model-dependent changes in
-performance. The intersection of the final models' top-10%
-areas covered 257.14 km², or 6.60% of the study area. Applying alternative
+performance. Intersections of the final models' top 10%, 20% and 30% areas
+covered 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the
+study area, respectively. Applying alternative
 minimum-area and distance filters yielded between zero and 30 zones per
 scenario.
 
