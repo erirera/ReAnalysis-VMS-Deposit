@@ -177,7 +177,96 @@ establishment of causal relationships. The resulting framework is intended
 to support geological review and further testing; independent validation
 and transferability to other districts remain future work.
 
-## 2. Methods
+## 2. Regional Geological Setting
+
+### 2.1. Tectonic and Stratigraphic Framework
+
+The Bathurst Mining Camp (BMC) lies in the northern Appalachian Orogen of
+New Brunswick, Canada, and includes rocks assigned to the Gander and
+Dunnage tectonostratigraphic zones. Its geological evolution is associated with the
+Tetagouche–Exploits back-arc basin, which developed during rifting of the
+Popelogan arc along the Ganderian margin (Rogers and van Staal, 2003; van
+Staal et al., 2003). Subsequent Appalachian deformation and basin closure,
+including effects of the Taconic, Salinic and Acadian orogenic events,
+folded, faulted and juxtaposed volcanic and sedimentary successions
+(Goodfellow and McCutcheon, 2003; van Staal et al., 2003).
+
+Middle Ordovician volcanic and sedimentary assemblages are prominent in
+the camp. The Tetagouche Group occupies much of its central area and hosts
+major VMS deposits, including Brunswick No. 12 and Brunswick No. 6. It
+includes the felsic volcaniclastic rocks and tuffs of the Nepisiguit Falls
+Formation and the predominantly rhyolitic flows and associated
+hyaloclastites of the Flat Landing Brook Formation. The California
+Lake Group extends across the northern part of the camp and hosts
+additional deposits, including Caribou and Restigouche. Its Boucher Brook
+Formation includes volcanic and sedimentary rocks, including basalt,
+shale and chert (Goodfellow, 2007; van Staal et al., 2003).
+
+The older Miramichi Group comprises sandstone, shale and related
+sedimentary rocks deposited along the Ganderian continental margin before
+back-arc development. Other regional units include the Fournier and
+Sheephouse Brook groups, the Upsalquitch
+Gabbro, granitic intrusions and younger Silurian–Carboniferous volcanic
+and sedimentary rocks. Faulting and tectonic juxtaposition have modified
+the original basin architecture, affecting the present distribution and
+exposure of VMS-hosting lithologies (van Staal et al., 2003).
+
+### 2.2. VMS Deposit Characteristics and Hydrothermal Alteration
+
+BMC deposits are commonly associated with bimodal volcanic and
+siliciclastic successions and are broadly classified within the
+bimodal-siliciclastic VMS subtype (Franklin et al., 2005; Galley et al.,
+2007). Mineralization occurs principally within the Tetagouche and
+California Lake groups, commonly near contacts between felsic volcanic
+and sedimentary units. Deposits typically contain stratiform massive
+sulphide lenses and underlying discordant feeder or stockwork zones.
+Massive sulphides commonly include pyrite, sphalerite and galena, with
+variable chalcopyrite and associated silver and gold. Stockworks may
+contain quartz, chlorite and pyrite; associated jasperous or magnetite-rich
+iron formations can
+provide additional evidence of submarine hydrothermal activity
+(Goodfellow, 2007).
+
+Hydrothermal alteration can extend beyond the mineralized lenses. Proximal
+quartz–chlorite–pyrite assemblages may grade outward into sericite-,
+carbonate- and pyrite-bearing alteration, with variations reflecting
+fluid properties, fluid–rock interaction and host-rock characteristics.
+These mineralogical and geochemical changes can provide exploration
+vectors, although deformation and metamorphism may modify their expression
+(Goodfellow, 2007). Potassium enrichment or depletion and variations in
+radiometric element concentrations, including potassium and thorium, may
+also provide indirect evidence of alteration where geological and survey
+conditions are suitable (Shives et al., 1997; Shives et al., 2003).
+
+### 2.3. Structural Framework and Exploration Implications
+
+Thrust faults, folds and subsidiary brittle structures dissect and
+juxtapose the Ordovician successions of the BMC. Multiple phases of
+Appalachian deformation and regional metamorphism, predominantly under
+greenschist-facies conditions, have modified the geometry and spatial
+relationships of VMS systems. Thrusting and nappe
+emplacement repeated and juxtaposed favourable stratigraphic units, while
+later folding and faulting further complicated their continuity (Rogers
+and van Staal, 2003; van Staal et al., 2003).
+
+These processes influenced the present preservation, exposure and
+distribution of deposits and their host sequences. Spatial associations
+between mineral occurrences and major structural corridors do not
+necessarily indicate that mapped structures controlled deposit formation;
+they may also reflect basin architecture, later deformation, preservation
+and differential exposure.
+
+Structural repetition and displacement can obscure primary stratigraphic
+relationships and complicate exploration beneath geological or glacial
+cover. Regional geophysical data can help delineate lithological contrasts,
+structural discontinuities and physical-property variations, while
+geochemistry provides complementary evidence of possible
+mineralization-related dispersion (Parkhill and Doiron, 2003; Thomas et
+al., 2000). Integrating these datasets within the regional geological
+framework supports the assessment of prospectivity and the identification
+of areas for further investigation.
+
+## 3. Methods
 
 **Data inventory and use.** The analysis began with the geoscience and
 label datasets available within the defined Bathurst study boundary. Counts
@@ -217,7 +306,7 @@ substantial mapped missingness. The retained set therefore contained 45
 predictors: the same 26 geophysical and geological/structural variables,
 11 core-element surfaces and eight core-derived PCA/FA predictors.
 The six elements were not included in those PCA/FA fits; setting them aside
-does not establish that they are geologically uninformative. Section 2.2
+does not establish that they are geologically uninformative. Section 3.2
 details this selection and preprocessing.
 
 All 128 labelled locations remained in the study dataset. They were divided
@@ -225,7 +314,7 @@ into training and held-out locations within each spatial fold for internal
 assessment, and all 128 were subsequently used to train the final maps.
 For the separate sensitivity experiments, some training negatives or
 validation-region till stations were temporarily withheld as described in
-Section 2.4; these were experimental scenarios, not permanent exclusions
+Section 3.4; these were experimental scenarios, not permanent exclusions
 from the final full-data models. The 274 occurrence records were kept for
 target context rather than automatically assigned as VMS labels because
 their deposit types and independence require verification. The inspected
@@ -294,7 +383,7 @@ describe the fitted full-data models. Their joint interpretation informs
 the discussion of limitations and priorities for further studies, but does
 not create an independent validation dataset.
 
-### 2.1. Study area and spatial data
+### 3.1. Study area and spatial data
 
 The study assessed volcanogenic massive sulphide (VMS) prospectivity across
 the Bathurst Mining Camp, New Brunswick, Canada. The study boundary covered
@@ -312,7 +401,7 @@ lacked VMS mineralization. The 45:83 sample ratio reflects the available
 labelled locations rather than the prevalence of VMS deposits across the
 study area.
 
-### 2.2. Predictor preparation
+### 3.2. Predictor preparation
 
 The integrated model used 45 predictors: 18 geophysical variables, eight
 geological or structural variables, and 19 geochemical variables. The
@@ -362,7 +451,7 @@ the resulting full-survey core rasters, all 19 geochemical predictors were
 present at every study cell; this reflects interpolated coverage, not direct
 sampling at every cell.
 
-### 2.3. Models, spatial validation and predictor-group comparison
+### 3.3. Models, spatial validation and predictor-group comparison
 
 Random Forest (RF) and extreme gradient boosting (XGBoost) classifiers were
 assessed using the same spatial folds. Five primary outer folds were
@@ -402,7 +491,7 @@ were retained to describe variability. Average precision depends on the
 class proportions in each validation fold and was not interpreted as
 regional positive predictive value.
 
-### 2.4. Feature importance and sensitivity analyses
+### 3.4. Feature importance and sensitivity analyses
 
 For each integrated outer-fold model, permutation importance was calculated
 on its held-out labelled locations as the decrease in ROC-AUC after
@@ -441,7 +530,7 @@ imputation. This experiment compared a full-survey scenario with a
 reduced-station-availability scenario; it did not isolate interpolation
 error alone.
 
-### 2.5. Full-data mapping, capture assessment and target screening
+### 3.5. Full-data mapping, capture assessment and target screening
 
 For the final exploratory maps, RF and XGBoost were each tuned over the same
 limited grids using four coordinate-based, cluster-preserving folds formed
@@ -471,7 +560,7 @@ characterized using mapped geology and intersecting occurrence and till
 station records. The screens were intended to organize geological review,
 not to establish new deposits.
 
-## 3. Results
+## 4. Results
 
 Results are presented for the core-element multivariate geochemical
 analysis, spatial model performance, sensitivity experiments, prospectivity
@@ -479,7 +568,7 @@ patterns and key model predictors. The spatial assessment is distinguished
 from the final maps fitted to all labelled locations; neither constitutes
 independent validation.
 
-### 3.1. Multivariate geochemical associations
+### 4.1. Multivariate geochemical associations
 
 The four principal components and four factors derived from the 11 core
 elements are summarized in Table 1. PC1 has positive coefficients for As,
@@ -518,7 +607,7 @@ correlations; FA columns contain factor loadings. Values are rounded to
 three decimal places. Signs are relative to the chosen component or factor
 orientation and do not alone establish geological or causal relationships.
 
-### 3.2. Model performance under spatial cross-validation
+### 4.2. Model performance under spatial cross-validation
 
 The predictor-group comparison did not show a consistent improvement from
 combining geophysics and till geochemistry (Table 2). Mean fold ROC-AUC for
@@ -546,7 +635,7 @@ negatives, where ROC-AUC was 0.110 for RF and 0.143 for XGBoost. The two
 folds with only three deposits also contributed to uncertainty in
 fold-specific estimates.
 
-#### 3.2.1. Held-out and apparent deposit capture
+#### 4.2.1. Held-out and apparent deposit capture
 
 At the nominal top-20% area cutoff, the spatially held-out RF models
 captured 18 of 45 deposits and excluded 58 of 83 proxy negatives; the
@@ -572,12 +661,12 @@ By contrast, both final all-label models placed all 45 training deposits
 within their top 10% of mapped cells. This is apparent training-set capture
 and is not comparable to an independent discovery rate.
 
-### 3.3. Model robustness and sensitivity
+### 4.3. Model robustness and sensitivity
 
 The following experiments use fixed, untuned models and address different
 sources of sensitivity from the nested-tuned model comparison above.
 
-#### 3.3.1. Proxy-negative distribution and removal sensitivity
+#### 4.3.1. Proxy-negative distribution and removal sensitivity
 
 At the proxy-negative locations, the rasterized geology was most commonly
 Tetagouche Group (42/83; 50.6%), California Lake Group (14/83; 16.9%)
@@ -602,7 +691,7 @@ ten repeat-level five-fold means, not across individual folds.
 | 10% | 0.596 (0.574–0.628) | 0.556 (0.478–0.632) |
 | 20% | 0.590 (0.541–0.615) | 0.540 (0.459–0.582) |
 
-#### 3.3.2. Geochemical coverage and station-availability sensitivity
+#### 4.3.2. Geochemical coverage and station-availability sensitivity
 
 In the full-survey study grid, 223,663 of 389,333 cells (57.4%) lacked at
 least one of the six sparse-element predictors in the 17-element raster
@@ -621,7 +710,7 @@ locations had no geochemical predictors and required imputation. These
 results therefore reflect a substantial change in data availability rather
 than a controlled estimate of interpolation error.
 
-### 3.4. VMS prospectivity patterns across the Bathurst Mining Camp
+### 4.4. VMS prospectivity patterns across the Bathurst Mining Camp
 
 The intersection of the two full-data models' top-10% areas covered
 257.14 km², or 6.60% of the study area, and comprised 1,282 four-neighbour
@@ -663,7 +752,7 @@ area and minimum distance from a known deposit.
 | 2 | 2 | 9 | 29.53 |
 | 2 | 5 | 0 | 0.00 |
 
-### 3.5. Key predictors of VMS prospectivity
+### 4.5. Key predictors of VMS prospectivity
 
 For RF, the largest mean decrease in held-out fold ROC-AUC was associated
 with the first vertical derivative of magnetics (`mag_fvd`; 0.055), followed
@@ -683,9 +772,9 @@ contributions at the training locations were `mag_fvd` (0.0392), nickel
 These rankings describe the final models on the labelled sample and should
 not be interpreted as held-out predictive importance or causal effects.
 
-## 4. Discussion
+## 5. Discussion
 
-### 4.1. Controls on VMS prospectivity in the Bathurst Mining Camp
+### 5.1. Controls on VMS prospectivity in the Bathurst Mining Camp
 
 The controls considered here are variables and geological patterns
 associated with the fitted model predictions; they should not be
@@ -740,7 +829,7 @@ geochemical predictors. The differing RF and XGBoost responses do not
 isolate interpolation uncertainty or establish that withholding stations
 improves transferability.
 
-#### 4.1.1. Interpretation of predictor importance
+#### 5.1.1. Interpretation of predictor importance
 
 The permutation analysis indicates that magnetic and gravity predictors,
 the first core-geochemical principal component, and structural variables
@@ -765,7 +854,7 @@ transport, sampling or mineralization. Likewise, the importance of magnetic,
 gravity and structural predictors does not identify a unique source for
 their geophysical responses.
 
-### 4.2. Implications for camp-scale exploration targeting
+### 5.2. Implications for camp-scale exploration targeting
 
 The final maps and shared-zone tables are useful for narrowing areas for
 expert review, but agreement between models is not equivalent to
@@ -804,9 +893,9 @@ requiring a 5 km distance leaves six zones; combining a 5 km distance with a
 minimum area of 1 km² leaves none. These differences reflect the screening
 rules, not a measured change in model skill or discovery probability.
 
-### 4.3. Limitations and future directions
+### 5.3. Limitations and future directions
 
-#### 4.3.1. Study limitations and proxy-negative sensitivity
+#### 5.3.1. Study limitations and proxy-negative sensitivity
 
 Proxy negatives provide practical contrast where verified absence labels
 are unavailable, but drillhole evidence is incomplete in space and depth.
@@ -872,7 +961,7 @@ are not a representative sample of the study grid. Correlated predictors
 and background choice affect SHAP values, which are neither causal effects
 nor independent validation.
 
-#### 4.3.2. Further studies
+#### 5.3.2. Further studies
 
 ##### Independent validation
 
@@ -952,6 +1041,11 @@ concealed mineralization or calibrated deposit probabilities.
   et al. (2005), Galley et al. (2007), Carranza and Laborte (2015) and
   Aitchison (1986), should be checked against the existing bibliography
   and formatted for the journal.
+- Check the regional-setting references, including Rogers and van Staal
+  (2003), van Staal et al. (2003), Goodfellow and McCutcheon (2003),
+  Goodfellow (2007), Shives et al. (1997, 2003), Parkhill and Doiron
+  (2003), and Thomas et al. (2000), against the bibliography and cited
+  claims.
 - Introduction references to incorporate into the manuscript bibliography:
   - McCutcheon, S.R. and Walker, J.A. (2019). Great Mining Camps of Canada
     7. The Bathurst Mining Camp, New Brunswick, Part 1: Geology and
