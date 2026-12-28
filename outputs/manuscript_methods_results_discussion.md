@@ -158,6 +158,58 @@ and transferability to other districts remain future work.
 
 ## 2. Methods
 
+**Data inventory and use.** The analysis began with the geoscience and
+label datasets available within the defined Bathurst study boundary. Counts
+below refer to the study-specific input layers used in this workflow; they
+are not estimates of all geoscience data or drillholes available for the
+region.
+
+| Study input | Available data | Use in this assessment |
+|---|---|---|
+| Study boundary | One polygon; 3,893.33 km² | Defined the common 100 m analysis grid and study area. |
+| Geophysics | 11 supplied gravity, magnetic and radiometric raster layers | Aligned to the common grid; seven additional derivatives were retained with the 11 supplied layers as 18 model predictors. |
+| Mapped geology | 137 geological-map features | Used to construct geological indicators and describe labelled locations and target zones. |
+| Geological contacts and faults | 400 contact features and 535 fault features | Used to construct distance and fault-density predictors and provide structural context. |
+| Till geochemistry | 1,981 station records with 17 available elements | Used to construct individual-element surfaces and core-element PCA and factor-analysis predictors. |
+| Known VMS deposits | 45 labelled locations | Used as positive labels in spatial assessment and final-model training. |
+| Reviewed drillholes | 83 drillholes interpreted as non-VMS | Used as proxy-negative labels in spatial assessment and final-model training. |
+| Mineral occurrences | 274 mapped occurrence records | Used for contextual review of selected target zones, not added as training labels or treated as an independent test. |
+
+The geophysical inventory comprised four supplied gravity layers, one
+magnetic layer and six radiometric layers. Eight derivative rasters were
+generated, but one gravity vertical-derivative raster duplicated a supplied
+gravity component and was not retained as a separate model predictor.
+Integer-coded geology and the nearest-till-station distance raster were
+also excluded from the predictor manifest: geology was represented by
+derived indicators, while nearest-station distance served as a
+quality-control layer. These omissions concern predictor representation,
+not the removal of the underlying geological or station data.
+
+The initial predictor dataset contained 51 variables: 18 geophysical,
+eight geological/structural, 17 individual-element geochemical surfaces
+and eight PCA/FA predictors derived from the 11 core elements. The earlier
+17-element models retained all individual-element surfaces. After coverage
+review, the six sparser elements (Bi, Cd, In, Mn, Sn and Tl) were set aside
+as individual predictors for the principal core-feature analyses. Their
+lower station availability and shorter interpolation support resulted in
+substantial mapped missingness. The retained set therefore contained 45
+predictors: the same 26 geophysical and geological/structural variables,
+11 core-element surfaces and eight core-derived PCA/FA predictors.
+The six elements were not included in those PCA/FA fits; setting them aside
+does not establish that they are geologically uninformative. Section 2.2
+details this selection and preprocessing.
+
+All 128 labelled locations remained in the study dataset. They were divided
+into training and held-out locations within each spatial fold for internal
+assessment, and all 128 were subsequently used to train the final maps.
+For the separate sensitivity experiments, some training negatives or
+validation-region till stations were temporarily withheld as described in
+Section 2.4; these were experimental scenarios, not permanent exclusions
+from the final full-data models. The 274 occurrence records were kept for
+target context rather than automatically assigned as VMS labels because
+their deposit types and independence require verification. The inspected
+occurrence records do not constitute an independent validation set.
+
 ```mermaid
 flowchart TD
     G["Geophysics<br/>Gravity, magnetic, radiometric and derivatives"]
