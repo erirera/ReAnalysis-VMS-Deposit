@@ -285,10 +285,15 @@ region.
 | Reviewed drillholes | 83 drillholes interpreted as non-VMS | Used as proxy-negative labels in spatial assessment and final-model training. |
 | Mineral occurrences | 274 mapped occurrence records | Used for contextual review of selected target zones, not added as training labels or treated as an independent test. |
 
-The geophysical inventory comprised four supplied gravity layers, one
-magnetic layer and six radiometric layers. Eight derivative rasters were
-generated, but one gravity vertical-derivative raster duplicated a supplied
-gravity component and was not retained as a separate model predictor.
+The supplied geophysical data comprised four gravity grids (`gra_rtz_bmc`,
+`gra_txz_bmc`, `gra_tyz_bmc` and `gra_tzz_bmc`), one magnetic grid
+(`mag_rmi_bmc`), and six radiometric grids representing K, Th, U and the
+Th/K, U/K and U/Th ratios. The supplied `gra_tzz_bmc` grid represented the
+gravity first vertical derivative, so it was not generated separately.
+Seven derivative rasters were generated:
+horizontal gradient, tilt angle and analytical signal for gravity; and
+first vertical derivative, horizontal gradient, tilt angle and analytical
+signal for magnetics.
 Integer-coded geology and the nearest-till-station distance raster were
 also excluded from the predictor manifest: geology was represented by
 derived indicators, while nearest-station distance served as a

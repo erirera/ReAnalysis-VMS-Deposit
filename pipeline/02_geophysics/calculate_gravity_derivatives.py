@@ -53,7 +53,6 @@ def calculate(input_dir: Path, output_dir: Path) -> None:
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, values in (
-        ("gra_rtz_bmc_fvd.tif", tzz),
         ("gra_rtz_bmc_thg.tif", thg),
         ("gra_rtz_bmc_tdr_radians.tif", tdr),
         ("gra_rtz_bmc_analytical_signal.tif", analytical_signal),

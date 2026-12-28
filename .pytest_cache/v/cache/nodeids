@@ -1,4 +1,5 @@
 [
+  "pipeline/02_geophysics/test_calculate_gravity_derivatives.py::test_gravity_outputs_exclude_duplicate_and_preserve_derivatives",
   "pipeline/03_geochemistry/test_benchmark_bounded_interpolation.py::test_anisotropic_limits_euclidean_distance_and_handles_exact_point",
   "pipeline/03_geochemistry/test_benchmark_bounded_interpolation.py::test_equal_coverage_with_production_isotropic_interpolator",
   "pipeline/03_geochemistry/test_benchmark_bounded_interpolation.py::test_metrics_report_uncovered_points",

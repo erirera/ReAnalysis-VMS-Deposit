@@ -43,8 +43,8 @@ from spatial_cv import (
 )
 from build_geology_features import assign_geologic_unit
 
-# 51 canonical predictor rasters (excludes duplicate gra_rtz_bmc_fvd,
-# integer-coded geol_unit_id, and QC raster geochem_nearest_sample_m)
+# 51 canonical predictor rasters (excludes integer-coded geol_unit_id
+# and QC raster geochem_nearest_sample_m)
 FEATURE_RASTERS: list[tuple[str, Path]] = [
     # Gravity (7)
     ("gra_rtz_bmc", ALIGNED_100M_DIR / "gra_rtz_bmc.tif"),
