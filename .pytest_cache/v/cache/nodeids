@@ -13,6 +13,8 @@
   "pipeline/04_training/test_compare_interpolation_models.py::test_anisotropic_adapter_respects_radius_and_reweights_neighbours",
   "pipeline/04_training/test_compare_shortlist_thresholds.py::test_scenarios_reject_invalid_values",
   "pipeline/04_training/test_compare_shortlist_thresholds.py::test_scenarios_use_inclusive_thresholds_and_keep_empty_combinations",
+  "pipeline/04_training/test_explain_final_models_shap.py::test_additivity_rejects_misaligned_or_incorrect_contributions",
+  "pipeline/04_training/test_explain_final_models_shap.py::test_positive_class_extraction_accepts_rf_and_xgboost_shapes",
   "pipeline/04_training/test_identify_shared_targets.py::test_agreement_uses_each_models_scores_and_includes_cutoff_ties",
   "pipeline/04_training/test_identify_shared_targets.py::test_zones_use_four_neighbours_count_deposits_and_measure_polygon_distance",
   "pipeline/04_training/test_negative_label_sensitivity.py::test_core_experiment_uses_selected_features_and_separate_outputs",

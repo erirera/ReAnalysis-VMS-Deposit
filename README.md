@@ -339,4 +339,20 @@ not zone-wide interpolation support; complete-core counts include reported
 zeros, which are censored observations. Results are saved in
 `outputs/core11_selected_zone_review/`.
 
+## Final-model SHAP explanations
+
+With the `shap` package available, run
+`python pipeline/04_training/explain_final_models_shap.py` after building the
+core-only final maps. For each saved model it uses interventional TreeSHAP
+on the positive-class model score, with all 128 imputed training locations
+as both background and explained locations. Outputs in
+`outputs/core11_final_model_shap/` include feature summaries, point-level
+contributions, beeswarm plots, baselines and additivity checks.
+
+These are explanations of fitted full-data models at their training
+locations, not spatially held-out or independent validation. The labelled
+sample and background are not representative samples of the study grid.
+Scores are uncalibrated; correlated predictors and the choice of background
+affect SHAP values, which are not causal effects.
+
 See [LICENSE](LICENSE) for licensing details.

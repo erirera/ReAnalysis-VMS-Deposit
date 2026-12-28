@@ -1,9 +1,160 @@
-# Methods, results and discussion: exploratory draft
+# Camp-Scale Machine Learning Prospectivity Mapping of VMS Deposits in the Bathurst Mining Camp, New Brunswick: Integrating Geophysical Derivatives, Multi-Element Till Geochemistry, and Geologically Constrained Class Labels
 
 *Draft based on the completed core-feature analyses. Data-source citations,
 geological references, software citations and journal-specific formatting
 remain to be added and checked before submission. Numerical summaries and
 supporting files are linked in the source note at the end.*
+
+## Abstract
+
+Exploration for concealed volcanogenic massive sulphide (VMS) deposits in
+mature mining districts requires methods that integrate diverse geoscientific
+information while addressing uncertainty in labels and validation. This
+study evaluates camp-scale VMS prospectivity in the Bathurst Mining Camp,
+New Brunswick, using regional geophysical, till-geochemical, geological and
+structural data. The labelled dataset comprises 45 known deposits and 83
+drillholes interpreted as proxy negatives. Random Forest (RF) and XGBoost
+models were assessed using five spatial folds and a limited nested
+hyperparameter search. The integrated models used 45 predictors, including
+11 core till elements and eight derived multivariate geochemical variables.
+Predictor-group comparisons, held-out permutation importance, proxy-negative
+removal experiments and geochemical-availability sensitivity analyses
+were undertaken. Final models fitted to all labels were interpreted using
+SHAP and used to identify shared target zones.
+
+Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
+0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
+respectively. Combining geophysics and geochemistry did not consistently
+improve mean ROC-AUC over geophysics alone. At fold-specific top-20%
+mapped-area thresholds, RF captured 18 of 45 held-out deposits and XGBoost
+captured 14. Random removal of training negatives produced model-dependent
+changes in performance. The intersection of the final models' top-10%
+areas covered 257.14 km², or 6.60% of the study area. Applying alternative
+minimum-area and distance filters yielded between zero and 30 zones per
+scenario.
+
+The selected areas are intended for geological review and prioritization,
+not as evidence that mineralization is present at specific locations.
+The results demonstrate an exploratory framework for integrating regional
+data and organizing exploration follow-up, rather than independently
+verified discoveries. Small, previously inspected spatial folds,
+proxy-negative uncertainty and full-survey geochemical preprocessing limit
+generalization. Final-map scores are uncalibrated, and feature importance
+does not establish causation. Independent deposit or drilling outcomes are
+needed to assess predictive performance and the value of prioritized
+targets.
+
+## 1. Introduction
+
+Volcanogenic massive sulphide (VMS) deposits are important sources of base
+metals, including copper, zinc and lead, and may contain associated
+precious metals such as gold and silver (Franklin et al., 2005; Galley
+et al., 2007). Several commodities relevant to VMS exploration, including
+copper and zinc, appear on Canada's critical minerals list (Natural
+Resources Canada, 2024). In mature mining districts, exploration must
+consider mineralization that is not readily expressed at surface,
+including systems concealed by geological or glacial cover. Regional
+geophysical and geochemical datasets can provide complementary evidence
+for prioritizing such areas, although neither is uniquely diagnostic of
+VMS mineralization.
+
+The Bathurst Mining Camp (BMC) of northern New Brunswick, Canada, is a
+major VMS district with a long history of base-metal exploration and
+production. Its volcanic and sedimentary successions host numerous known
+massive sulphide deposits, including Brunswick No. 12, and have been
+affected by substantial deformation. The presence of glacial deposits,
+together with geological and structural complexity, can obscure or
+complicate the surface expression of mineralization (McCutcheon and Walker,
+2019). The camp also benefits from extensive geological, geophysical and
+geochemical datasets assembled through decades of exploration and regional
+study. Ugalde et al. (2019), for example, integrated regional geophysical
+data and modelling to investigate camp-scale geological structure and its
+exploration implications. These earlier efforts provide an important
+foundation for further assessment rather than an absence of previous
+regional integration.
+
+Machine learning (ML) offers a framework for mineral prospectivity mapping
+(MPM) in which diverse spatial predictors can be combined to identify
+patterns associated with known mineralization (Carranza and Laborte,
+2015). In the northeastern BMC, Parsa et al. (2023) used an ensemble
+regularized-regression approach to map prospectivity for volcanic-hosted
+massive sulphide deposits along the Brunswick Belt. Building on that work
+and other regional studies, this study uses publicly available geoscience
+data, alongside reviewed deposit and drillhole labels, to assess a broader
+camp-scale area. It examines predictor-group performance and label
+sensitivity and develops target screens for geological review. This is a
+complementary assessment, not a direct performance comparison with Parsa
+et al. (2023): the datasets, modelling and evaluation designs differ. The
+availability of additional predictors does not by itself establish improved
+prediction, and model performance must be evaluated rather than assumed.
+
+Geophysical and geochemical data capture different aspects of the
+exploration environment. Magnetic, gravity and radiometric measurements
+and their derivatives can help delineate physical-property contrasts,
+lithological boundaries and regional structures. Their responses may also
+reflect geological features unrelated to mineralization, and derivatives
+can be sensitive to data quality and processing. Till geochemistry can
+record multielement dispersion associated with VMS systems, but observed
+patterns may be influenced by source lithology, glacial transport,
+sampling density and analytical limitations (McClenaghan and Peter, 2013).
+Combining these datasets offers a means of examining complementary
+evidence, while requiring care in the interpretation of interpolated
+surfaces and correlated predictors.
+
+Geochemical interpretation also involves the relationships among
+elements. Compositional data analysis uses log-ratios to describe relative
+variation among components and can help address challenges associated with
+interpreting constrained multivariate data (Aitchison, 1986). Individual
+elements and multivariate summaries may nevertheless represent different
+features of a geochemical dataset. In this study, the available till
+database includes 17 elements, whereas the principal analyses retain 11
+core elements and eight multivariate predictors derived from those elements.
+The six sparser elements are excluded from these core-feature models.
+This distinction allows the analysis to consider individual-element and
+multielement information without implying that all 17 elements contribute
+to the final maps.
+
+A further challenge is the definition of negative labels. Known VMS
+deposits provide positive training examples, but the absence of a known
+deposit does not demonstrate that mineralization is absent. Drillholes
+interpreted as non-VMS provide useful geological evidence, yet their
+tested intervals and locations cannot establish absence throughout the
+surrounding ground. The distribution and selection of these proxy negatives
+may therefore influence model results. Rather than claiming a comparison
+of alternative negative-label generation methods, this study characterizes
+the proxy-negative sample and examines sensitivity to hypothetical removal
+of training negatives.
+
+Spatial dependence is an additional concern in evaluating predictive
+models. Nearby locations can share geological and geophysical
+characteristics, so randomly separated training and validation samples may
+give overly optimistic estimates for some spatial prediction tasks (Roberts
+et al., 2017). Spatially separated validation can help examine geographic
+variation in model performance, but its interpretation remains conditional
+on the folds, the available data and preprocessing. In particular,
+full-survey interpolation and geochemical transformations differ from a
+setting in which validation-region survey data are unavailable. For
+exploration, predictive metrics should also be considered alongside the
+proportion of mapped area selected for follow-up. Neither a high training
+capture rate nor agreement between models constitutes independent
+validation.
+
+Against this background, this study presents a camp-scale ML assessment of
+VMS prospectivity across the BMC by integrating regional geophysical
+derivatives, multi-element till geochemistry, mapped geology, structural
+information and reviewed class labels. Specifically, the study seeks to:
+(1) evaluate the contribution of combining geophysical and till-geochemical
+indicators to VMS prospectivity prediction; (2) identify variables on which
+model predictions rely; (3) characterize the geological distribution of
+proxy-negative labels and assess model sensitivity to their removal; and
+(4) develop a practical framework for prioritizing exploration targets at
+the camp scale. Random Forest and XGBoost are evaluated using spatial folds,
+and final models fitted to all labelled locations are used to produce
+exploratory prospectivity maps and shared target screens. Feature-importance
+and SHAP analyses aid interpretation of model behaviour, not the
+establishment of causal relationships. The resulting framework is intended
+to support geological review and further testing; independent validation
+and transferability to other districts remain future work.
 
 ## 2. Methods
 
@@ -67,8 +218,9 @@ locations in the five validation folds were 3/14, 3/13, 7/13, 18/18 and
 not retained as an untouched independent test.
 
 Within each outer training set, four coordinate-based inner folds were used
-to select among four hyperparameter combinations per model by mean inner-fold
-area under the receiver operating characteristic curve (ROC-AUC). RF
+to select among four pre-specified hyperparameter combinations per model by
+mean inner-fold area under the receiver operating characteristic curve
+(ROC-AUC). This was a limited grid search; Optuna was not used. RF
 combinations varied minimum leaf size (2 or 4) and maximum features per split
 (square root or 0.5 of the predictors). XGBoost combinations varied maximum
 tree depth (2 or 3) and learning rate (0.05 or 0.1). Both models used 200
@@ -96,6 +248,14 @@ indicates that permutation increased the fold ROC-AUC. The resulting values
 describe model reliance on individual predictors under this procedure;
 they do not establish causal geological relationships.
 
+For the final full-data models, interventional TreeSHAP explanations were
+also calculated for the positive-class model score at all 128 labelled
+training locations. The same imputed training locations provided the
+background distribution. Features were summarized by mean absolute SHAP
+value; these explanations describe the fitted models on the labelled
+sample and are not held-out validation or a study-grid-wide importance
+assessment.
+
 The geological distribution of proxy negatives was summarized using the
 100 m geology raster and distances to known VMS locations. Sensitivity to
 proxy-negative selection was assessed by randomly removing 10% or 20% of
@@ -119,9 +279,10 @@ error alone.
 
 ### 2.5. Full-data mapping, capture assessment and target screening
 
-For the final exploratory maps, RF and XGBoost were each tuned using four
-coordinate-based, cluster-preserving folds formed from all 128 labelled
-locations, refitted to all labels and applied separately to the study grid.
+For the final exploratory maps, RF and XGBoost were each tuned over the same
+limited grids using four coordinate-based, cluster-preserving folds formed
+from all 128 labelled locations, refitted to all labels and applied
+separately to the study grid.
 The outputs were treated as relative model scores rather than calibrated
 deposit probabilities.
 
@@ -215,6 +376,13 @@ all five folds for both models. Nevertheless, importance varied by fold:
 for example, the RF `mag_fvd` decrease ranged from −0.010 to 0.140, and
 the XGBoost `gra_txz_bmc` decrease ranged from 0.001 to 0.146.
 
+In the separate final-model SHAP analysis, the largest mean absolute
+contributions at the training locations were `mag_fvd` (0.0392), nickel
+(0.0369) and `gra_txz_bmc` (0.0358) for RF, and `geochem_pca_pc1`
+(0.0532), nickel (0.0513) and `geochem_fa_factor3` (0.0486) for XGBoost.
+These rankings describe the final models on the labelled sample and should
+not be interpreted as held-out predictive importance or causal effects.
+
 ### 3.4. Proxy-negative distribution and removal sensitivity
 
 At the proxy-negative locations, the rasterized geology was most commonly
@@ -286,6 +454,15 @@ area and minimum distance from a known deposit.
 ## 4. Discussion
 
 ### 4.1. Value and limitations of data integration
+
+The contribution of this study lies in its camp-scale assessment of
+available geoscience data, its examination of proxy-negative sensitivity
+and its transparent target-screening workflow. It extends the exploration
+questions addressed by earlier work, including Parsa et al. (2023), without
+claiming a new ML algorithm, the first regional integration, or superior
+performance under directly comparable conditions. Clear documentation of
+data sources, processing and model settings is needed to support
+reproducibility and subsequent evaluation.
 
 The results support the use of regional data integration as a framework for
 organizing camp-scale exploration, but they do not demonstrate that adding
@@ -378,33 +555,142 @@ and scale of polygons available for follow-up. Zones should therefore be
 reviewed with independent geological evidence, data quality, access,
 exploration history and practical constraints before being ranked for work.
 
-### 4.5. Future validation and application
+### 4.5. Study limitations
 
-The most informative next step is a pre-specified evaluation using genuinely
-independent deposit or drilling outcomes that were not used for model
-development, preferably separated in space and/or time. A prospective
-follow-up should document selection rules and outcomes for investigated
-targets, including unsuccessful tests, and account for variable drilling
-effort. Additional fold-isolated geochemical processing, label-quality
-review and assessments of alternative spatial partitions would help
-characterize uncertainty, but they would remain internal sensitivity
-analyses unless evaluated on new independent outcomes.
+The labelled sample is small and may reflect historical exploration
+priorities rather than the distribution of mineralization or unmineralized
+ground across the camp. Two spatial folds contain only three deposits each,
+making fold-specific metrics particularly sensitive to individual
+locations. The proxy-negative drillholes provide incomplete evidence in
+space and depth, and the sampled class proportions do not represent
+regional deposit prevalence. Consequently, label-sample precision and
+specificity should not be interpreted as regional discovery rates or as
+definitive measures of barren ground.
 
-The present results thus provide a reproducible exploratory workflow for
-camp-scale prioritization and a basis for geological investigation. They do
-not establish calibrated deposit probabilities, independently verify
-concealed mineralization or demonstrate transferability to other mining
-districts.
+The five primary folds were inspected during development and do not provide
+an untouched test. Full-survey interpolation and globally fitted
+geochemical transformations were shared across those folds, and the
+alternative withheld-region experiment changed station availability enough
+that 98 of 128 validation locations lacked all geochemical predictors.
+Interpolation, detection-limit treatment, raster resolution and mapped
+geology also introduce uncertainty not fully quantified by the present
+models. The 100 m grid does not itself resolve mineralization geometry or
+depth.
+
+Hyperparameter tuning was restricted to four combinations per algorithm;
+the models should therefore be considered preliminary limited-search
+models, not fully optimized models. The search does not establish optimal
+model settings or demonstrate that further tuning is unnecessary. The
+negative-removal and withheld-region analyses used fixed, untuned models
+rather than models retuned for each scenario. The final model scores are not
+calibrated probabilities, and the study does not provide a comprehensive assessment of
+prediction uncertainty or transferability to other districts.
+
+Feature-importance measures are also conditional on the fitted models,
+input representations and evaluated locations. The subsequent SHAP
+explanations of the final RF and XGBoost maps used the 128 training
+locations as both the explanation sample and background; these locations
+are not a representative sample of the study grid. Correlated predictors
+and background choice affect SHAP values, which are neither causal effects
+nor independent validation.
+
+### 4.6. Further studies
+
+#### Independent validation
+
+The current fitted models, predictor-processing protocol, target-selection
+rules and evaluation metrics should be documented and frozen before
+independent outcomes are examined. An initial step is to inventory deposit
+or drillhole records that were not used in model development or earlier
+evaluation, checking for duplicates, overlapping deposit records and
+nearby training clusters. Where feasible, evaluation locations should be
+separated geographically and/or temporally from the development data. Any
+new predictor coverage and its availability at the intended prediction
+time should be documented; changing the fitted models or evaluation rules
+after inspecting outcomes would require a further independent test.
+
+Alternatively, a prospective program could assess selected target zones
+using pre-specified selection and testing procedures. Successful and
+unsuccessful investigations, drilling effort and reasons for target
+selection should all be recorded. Where practical, a comparison sample
+outside the highest-ranked zones would help assess ranking performance and
+selection effects. Independent evaluation should report deposit capture at
+pre-specified area thresholds, discrimination metrics and appropriate
+uncertainty, while recognizing that a selectively drilled or enriched
+sample cannot by itself establish camp-wide prevalence or discovery rates.
+An independent district-scale evaluation would be needed to assess
+transferability beyond the Bathurst Mining Camp. A broader, pre-specified
+search, for example using Optuna, could be evaluated within each spatial
+training fold. Such a search would not replace independent validation and
+could increase selection bias if its results were repeatedly assessed on
+the same folds.
+
+#### Geological and causal hypotheses
+
+Further work should develop explicit geological hypotheses for the
+relationships suggested by the models rather than treating SHAP or
+permutation importance as proof of causation. For example, the loadings of
+the important geochemical components and factors could be examined alongside
+element correlations, lithology, alteration, glacial transport, sampling
+coverage and exploration history. These factors may influence observed
+geochemical or geophysical patterns and should be considered when
+interpreting associations.
+
+Hypotheses could then be assessed using independent geological mapping,
+additional geochemical sampling, drill observations and other evidence
+appropriate to the proposed mechanism. Where causal claims are intended,
+the hypothesized causal direction, potential confounders and design
+assumptions should be specified before testing; independent prediction
+accuracy alone would not demonstrate causation. Fold-isolated geochemical
+processing, label-quality review and alternative spatial partitions would
+also help characterize internal sensitivity, but would not substitute for
+independent outcomes.
+
+The present results therefore provide an exploratory framework for
+camp-scale prioritization and geological investigation, not proof of
+concealed mineralization or calibrated deposit probabilities.
 
 ---
 
 ### Source note for authors
 
+- Verify public availability, access conditions and citations for each
+  input dataset, and document the versions and processing needed to
+  reproduce the analysis.
+- Citations retained from the submitted introduction, including Franklin
+  et al. (2005), Galley et al. (2007), Carranza and Laborte (2015) and
+  Aitchison (1986), should be checked against the existing bibliography
+  and formatted for the journal.
+- Introduction references to incorporate into the manuscript bibliography:
+  - McCutcheon, S.R. and Walker, J.A. (2019). Great Mining Camps of Canada
+    7. The Bathurst Mining Camp, New Brunswick, Part 1: Geology and
+    Exploration History. *Geoscience Canada*, 46, 137–154.
+    https://doi.org/10.12789/geocanj.2019.46.150
+  - McClenaghan, M.B. and Peter, J.M. (2013). *Till geochemical signatures
+    of volcanogenic massive sulphide deposits in glaciated terrain: a
+    summary of Canadian examples*. Geological Survey of Canada, Open File
+    7354. https://doi.org/10.4095/292803
+  - Natural Resources Canada (2024). Government of Canada releases updated
+    critical minerals list.
+    https://www.canada.ca/en/natural-resources-canada/news/2024/06/government-of-canada-releases-updated-critical-minerals-list.html
+  - Parsa, M., Lentz, D.R. and Walker, J.A. (2023). Predictive modelling of
+    prospectivity for VHMS mineral deposits, northeastern Bathurst Mining
+    Camp, NB, Canada, using an ensemble regularization technique. *Natural
+    Resources Research*, 32, 19–36.
+    https://doi.org/10.1007/s11053-022-10133-9
+  - Roberts, D.R. et al. (2017). Cross-validation strategies for data with
+    temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*,
+    40, 913–929. https://doi.org/10.1111/ecog.02881
+  - Ugalde, H., Morris, W.A. and van Staal, C. (2019). The Bathurst Mining
+    Camp, New Brunswick: data integration, geophysical modelling, and
+    implications for exploration. *Canadian Journal of Earth Sciences*, 56,
+    433–451. https://doi.org/10.1139/cjes-2018-0048
 - [Objective-by-objective consolidated results and full 30-zone table](objective_results_core11.md)
 - [Predictor-group fold summaries](nested_predictor_groups_core11/summary.csv)
 - [Fold-wise integrated ROC-AUC and average precision](core11_success_assessment/auc_by_fold.csv)
 - [Held-out and apparent classification metrics](core11_success_assessment/classification_at_area_cutoffs.csv)
 - [Held-out permutation importance](nested_predictor_groups_core11/permutation_importance_summary.csv)
+- [Final-model SHAP feature summary](core11_final_model_shap/feature_importance.csv)
 - [Negative-removal sensitivity](negative_label_sensitivity_core11/summary.csv)
 - [Withheld-region results](withheld_region_geochemistry_core11/summary.csv) and
   [coverage](withheld_region_geochemistry_core11/fold_coverage.csv)
