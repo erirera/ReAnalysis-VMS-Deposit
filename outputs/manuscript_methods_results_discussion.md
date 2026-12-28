@@ -747,6 +747,17 @@ rather than models retuned for each scenario. The final model scores are not
 calibrated probabilities, and the study does not provide a comprehensive
 assessment of prediction uncertainty or transferability to other districts.
 
+No probability-calibration analysis was performed. Internal calibration
+could be explored using spatially separated training and validation
+predictions, but estimates would be uncertain given the small number of
+deposits and the very few positives in some folds. Moreover, calibration to
+the 45:83 labelled sample would concern that selected sample and its proxy
+labels, not necessarily the probability of a VMS deposit in a study-area
+cell. Reliable regional probabilities would require a clearly defined
+prediction unit and depth, suitable independently evaluated outcomes, and
+an assessment of sampling and proxy-negative uncertainty. Until then, the
+map outputs are interpreted as relative prospectivity scores.
+
 Feature-importance measures are also conditional on the fitted models,
 input representations and evaluated locations. The subsequent SHAP
 explanations of the final RF and XGBoost maps used the 128 training
