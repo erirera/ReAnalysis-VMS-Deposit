@@ -158,6 +158,69 @@ and transferability to other districts remain future work.
 
 ## 2. Methods
 
+```mermaid
+flowchart TD
+    G["Geophysics<br/>Gravity, magnetic, radiometric and derivatives"]
+    T["Till geochemistry<br/>17 available elements; 11 core elements selected"]
+    H["Geology and structure<br/>Mapped units, contacts and faults"]
+    L["Reviewed labels<br/>45 deposits and 83 proxy-negative drillholes"]
+
+    G --> P["Prepare 45 predictors on the 100 m grid<br/>18 geophysical + 8 geological/structural + 19 geochemical"]
+    T --> P
+    H --> P
+    P --> D["Sample predictors at 128 labelled locations"]
+    L --> D
+
+    D --> CV["Spatial assessment<br/>5 outer folds; 4 inner tuning folds<br/>RF and XGBoost; limited grid search"]
+    CV --> E["Held-out results<br/>ROC-AUC, average precision and area capture<br/>Predictor-group comparison and permutation importance"]
+
+    D --> S["Sensitivity experiments<br/>10% and 20% training-negative removal<br/>Fixed, untuned models"]
+    T -. "Withhold validation-region stations<br/>and rebuild geochemical features" .-> S
+    S --> SR["Removal and station-availability results<br/>Fold metrics, repeat ranges and coverage"]
+
+    D --> FT["Final-model tuning<br/>4 spatial folds using all 128 labels"]
+    E -. "Inspected results informed<br/>development choices" .-> FT
+    FT --> FM["Train new RF and XGBoost models<br/>on all 128 labelled locations"]
+    FM --> SH["SHAP on training locations<br/>Explains final models; not validation"]
+    FM --> M["Separate full-study RF and XGBoost maps<br/>Relative, uncalibrated model scores"]
+    M --> Z["Top 10%, 20% and 30% per model<br/>Shared zones and shortlist scenarios"]
+
+    E --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
+    SR --> I
+    SH --> I
+    Z --> I
+    I --> FUT["Further studies<br/>Independent validation and geological follow-up"]
+```
+
+**Figure 1.** Overview of the camp-scale prospectivity workflow. Primary
+spatial analyses use full-survey geochemical features; the station-withheld
+sensitivity experiment rebuilds them using permitted stations. Dashed
+feedback indicates that inspected spatial results informed development
+choices. The final models were tuned separately and newly trained on all
+128 labels, not copied or averaged from the outer-fold models. Previously
+inspected folds and training-map targets do not constitute independent
+validation. Sensitivity results inform interpretation and limitations; they
+were not used to retune the final models.
+
+The three analytical branches in Figure 1 address related but distinct
+questions using the same study datasets. The spatial-assessment branch
+examines predictions for labelled locations omitted from each fold's model
+training. The sensitivity branch examines how fixed-model results respond
+to hypothetical changes in training negatives or geochemical station
+availability. The final-mapping branch separately tunes models using four
+folds from the full labelled dataset and then trains new RF and XGBoost
+models on all 128 labels. The final maps are not produced by combining the
+outer-fold models.
+
+The branches are brought together during interpretation, rather than by
+feeding sensitivity outputs into final-model fitting. Spatial results
+provide an internal assessment of ranking and feature reliance;
+sensitivity results indicate how conclusions may depend on label selection
+and data availability; and final-map explanations and target screens
+describe the fitted full-data models. Their joint interpretation informs
+the discussion of limitations and priorities for further studies, but does
+not create an independent validation dataset.
+
 ### 2.1. Study area and spatial data
 
 The study assessed volcanogenic massive sulphide (VMS) prospectivity across
@@ -463,6 +526,17 @@ claiming a new ML algorithm, the first regional integration, or superior
 performance under directly comparable conditions. Clear documentation of
 data sources, processing and model settings is needed to support
 reproducibility and subsequent evaluation.
+
+Considered together, the spatial assessment, sensitivity experiments and
+target screens provide complementary evidence rather than successive
+confirmations of the same prediction. Spatial fold results describe
+performance on held-out labels under the primary full-survey scenario;
+negative-removal and station-withholding experiments assess sensitivity
+under fixed-model settings; and the final maps describe models fitted to
+all labels. The sensitivity results were used to qualify the interpretation
+of those maps, not to retune their models. Consequently, agreement among
+these analyses should not be interpreted as an independently verified
+exploration outcome.
 
 The results support the use of regional data integration as a framework for
 organizing camp-scale exploration, but they do not demonstrate that adding

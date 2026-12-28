@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1100" viewBox="0 0 1200 1100" role="img" aria-labelledby="title description">
+  <title id="title">Camp-scale VMS prospectivity workflow</title>
+  <desc id="description">Public geoscience data and reviewed labels are prepared on a common grid, then used in spatial validation, sensitivity experiments and full-data mapping. The final maps support model explanations and exploratory target screens.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,4.5 L0,9 Z" fill="#43566b"/>
+    </marker>
+    <style>
+      .box { stroke-width: 2; rx: 12; }
+      .input { fill: #edf4fa; stroke: #6684a0; }
+      .prep { fill: #f0f5f2; stroke: #638672; }
+      .branch { fill: #faf4e9; stroke: #a98445; }
+      .output { fill: #f5f2fa; stroke: #8973a1; }
+      .label { font-family: Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #17283a; text-anchor: middle; }
+      .detail { font-family: Arial, sans-serif; font-size: 16px; fill: #263d50; text-anchor: middle; }
+      .note { font-family: Arial, sans-serif; font-size: 16px; fill: #475569; text-anchor: middle; }
+      .link { fill: none; stroke: #43566b; stroke-width: 2; marker-end: url(#arrow); }
+      .bus { fill: none; stroke: #43566b; stroke-width: 2; }
+      .feedback { fill: none; stroke: #43566b; stroke-width: 2; stroke-dasharray: 7 5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="1100" fill="#ffffff"/>
+
+  <rect class="box input" x="30" y="55" width="265" height="100"/>
+  <text class="label" x="162.5" y="84">Geophysics</text>
+  <text class="detail" x="162.5" y="112">Gravity, magnetic, radiometric</text>
+  <text class="detail" x="162.5" y="136">data and derivatives</text>
+
+  <rect class="box input" x="320" y="55" width="265" height="100"/>
+  <text class="label" x="452.5" y="84">Till geochemistry</text>
+  <text class="detail" x="452.5" y="112">17 available elements</text>
+  <text class="detail" x="452.5" y="136">11 retained as core inputs</text>
+
+  <rect class="box input" x="610" y="55" width="265" height="100"/>
+  <text class="label" x="742.5" y="84">Geology and structure</text>
+  <text class="detail" x="742.5" y="112">Mapped units, contacts</text>
+  <text class="detail" x="742.5" y="136">and faults</text>
+
+  <rect class="box input" x="900" y="55" width="270" height="100"/>
+  <text class="label" x="1035" y="84">Reviewed labels</text>
+  <text class="detail" x="1035" y="112">Known VMS deposits</text>
+  <text class="detail" x="1035" y="136">and reviewed drillholes</text>
+
+  <path class="link" d="M162.5 155 V200"/>
+  <path class="link" d="M452.5 155 V200"/>
+  <path class="link" d="M742.5 155 V200"/>
+  <path class="link" d="M1035 155 V200"/>
+
+  <rect class="box prep" x="30" y="200" width="845" height="100"/>
+  <text class="label" x="452.5" y="229">Aligned 100 m predictor layers</text>
+  <text class="detail" x="452.5" y="256">18 geophysical + 8 geological/structural + 19 geochemical predictors</text>
+  <text class="detail" x="452.5" y="280">Core geochemistry: bounded log-IDW and globally fitted CLR-PCA/FA</text>
+
+  <rect class="box prep" x="900" y="200" width="270" height="100"/>
+  <text class="label" x="1035" y="229">128 labelled locations</text>
+  <text class="detail" x="1035" y="256">45 known deposits</text>
+  <text class="detail" x="1035" y="280">83 proxy-negative drillholes</text>
+
+  <path class="bus" d="M452.5 300 V325 H600"/>
+  <path class="bus" d="M1035 300 V325 H600"/>
+  <path class="link" d="M600 325 V345"/>
+  <rect class="box prep" x="250" y="345" width="700" height="80"/>
+  <text class="label" x="600" y="376">Sample predictors at labelled locations</text>
+  <text class="detail" x="600" y="403">Full-survey features for primary analyses; training-only imputation</text>
+
+  <path class="bus" d="M600 425 V450 M205 450 H995"/>
+  <path class="link" d="M205 450 V480"/>
+  <path class="link" d="M600 450 V480"/>
+  <path class="link" d="M995 450 V480"/>
+
+  <rect class="box branch" x="25" y="480" width="360" height="100"/>
+  <text class="label" x="205" y="509">Spatial assessment</text>
+  <text class="detail" x="205" y="535">5 outer folds; 4 inner folds</text>
+  <text class="detail" x="205" y="559">RF / XGBoost; limited grid search</text>
+
+  <rect class="box branch" x="420" y="480" width="360" height="100"/>
+  <text class="label" x="600" y="509">Sensitivity experiments</text>
+  <text class="detail" x="600" y="535">Training-negative removal</text>
+  <text class="detail" x="600" y="559">Station-withheld feature rebuilding</text>
+
+  <rect class="box branch" x="815" y="480" width="360" height="100"/>
+  <text class="label" x="995" y="509">Final full-data models</text>
+  <text class="detail" x="995" y="535">4 spatial tuning folds on all labels</text>
+  <text class="detail" x="995" y="559">Train new models on all 128 labels</text>
+
+  <path class="link" d="M205 580 V625"/>
+  <path class="link" d="M600 580 V625"/>
+  <path class="link" d="M995 580 V625"/>
+
+  <rect class="box output" x="25" y="625" width="360" height="120"/>
+  <text class="label" x="205" y="654">Held-out summaries</text>
+  <text class="detail" x="205" y="680">Predictor groups, ROC-AUC, AP</text>
+  <text class="detail" x="205" y="704">Fold-specific area capture</text>
+  <text class="detail" x="205" y="728">Held-out permutation importance</text>
+
+  <rect class="box output" x="420" y="625" width="360" height="120"/>
+  <text class="label" x="600" y="654">Sensitivity summaries</text>
+  <text class="detail" x="600" y="680">Fixed, untuned models</text>
+  <text class="detail" x="600" y="704">Removal repeats and fold metrics</text>
+  <text class="detail" x="600" y="728">Withheld-station coverage</text>
+
+  <rect class="box output" x="815" y="625" width="360" height="120"/>
+  <text class="label" x="995" y="654">Exploratory maps and targets</text>
+  <text class="detail" x="995" y="680">Training-location SHAP</text>
+  <text class="detail" x="995" y="704">Top 10%, 20%, 30% per model</text>
+  <text class="detail" x="995" y="728">Shared zones and shortlist scenarios</text>
+
+  <path class="feedback" d="M25 685 H8 V465 H995 V480"/>
+  <path class="bus" d="M205 745 V785 M600 745 V785 M995 745 V785 M205 785 H995"/>
+  <path class="link" d="M600 785 V805"/>
+
+  <rect class="box output" x="220" y="805" width="760" height="75"/>
+  <text class="label" x="600" y="835">Integrate results and limitations</text>
+  <text class="detail" x="600" y="861">Interpret held-out performance, sensitivity, model explanations and exploratory targets</text>
+
+  <path class="link" d="M600 880 V915"/>
+  <rect class="box prep" x="320" y="915" width="560" height="65"/>
+  <text class="label" x="600" y="944">Further studies</text>
+  <text class="detail" x="600" y="967">Independent validation and geological follow-up</text>
+
+  <text class="note" x="600" y="1020">Dashed: inspected spatial results informed study choices; final models were trained separately.</text>
+  <text class="note" x="600" y="1045">Sensitivity results inform interpretation; they did not retune the final models.</text>
+  <text class="note" x="600" y="1070">Training-map explanations and targets are not independent validation or confirmed discoveries.</text>
+</svg>

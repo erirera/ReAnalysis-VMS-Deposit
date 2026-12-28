@@ -355,4 +355,17 @@ sample and background are not representative samples of the study grid.
 Scores are uncalibrated; correlated predictors and the choice of background
 affect SHAP values, which are not causal effects.
 
+## Individual model target layers
+
+Run `python pipeline/04_training/export_model_targets.py` after producing the
+core-only final maps to create `RF_targets.gpkg` and `XGBoost_targets.gpkg`
+in `outputs/core11_model_targets/`. Each contains `top_10`, `top_20`, and
+`top_30` polygon layers for QGIS. These are separate per-model screens using
+whole-study score quantiles, including ties and both model-only and shared
+cells. Four-neighbour zones are not filtered by area or distance. Layer
+attributes include area, both model scores and distances to known deposits;
+`zone_id` is unique within each layer only. The layers are nested and use
+all-label training models; they are exploratory, not confirmed discoveries or
+independent validation. The exporter refuses to overwrite existing files.
+
 See [LICENSE](LICENSE) for licensing details.
