@@ -552,9 +552,11 @@ Applying the minimum-area and distance filters to the shared top-10% zones
 yielded between zero and 30 zones per scenario (Table 5). The seven
 nonempty scenarios contained 30 unique zones in total. Three of these
 intersected mapped occurrence records, and 11 intersected one or more till
-stations. The number of intersecting stations describes direct station
-locations, not the complete spatial support of interpolated geochemical
-features.
+stations. The occurrence records provide context for geological follow-up,
+but their deposit types and independence from the training data require
+further verification. The number of intersecting stations describes direct
+station locations, not the complete spatial support of interpolated
+geochemical features.
 
 For example, shared top-10% zone 92 covers 5.43 km² and is dominated by the
 California Lake Group, whereas zone 484 covers 3.89 km² and is dominated
@@ -689,9 +691,12 @@ independent corroboration. Both algorithms used the same labels and largely
 the same predictors, and the geology used to describe zones was also
 available to the models. The top-10%, top-20% and top-30% screens are nested,
 so apparent persistence across these cutoffs is not independent
-replication. Likewise, an occurrence record intersecting a zone does not by
-itself establish an independent VMS occurrence or confirm a concealed
-deposit.
+replication. Occurrence records intersecting the three reviewed zones may
+help guide follow-up, but they have already been inspected and their
+occurrence types and independence remain to be verified. Their spatial
+association with targets is therefore not treated as independent validation
+or confirmation of concealed VMS mineralization. The absence of a recorded
+occurrence does not establish that a zone is barren.
 
 The contrast between apparent and held-out capture is important. Both
 full-data maps placed all training deposits in their top 10%, while the
