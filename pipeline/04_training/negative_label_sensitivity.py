@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 import sys
 
@@ -59,8 +60,18 @@ def make_model(name: str, seed: int, n_negative: int, n_positive: int):
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core11", action="store_true", help="Exclude the six sparse-element predictors.")
+    args = parser.parse_args()
     frame = pd.read_parquet(DATASET_DIR / "labelled_feature_matrix.parquet")
     names = pd.read_csv(DATASET_DIR / "feature_names.csv", header=None)[0].tolist()
+    if args.core11:
+        from build_dataset import FEATURE_RASTERS
+        from build_preliminary_maps import select_features
+
+        if names != [name for name, _ in FEATURE_RASTERS]:
+            raise ValueError("Feature manifest does not match canonical raster order.")
+        names = [name for name, _ in select_features(FEATURE_RASTERS, "core11")]
     X = frame[names].to_numpy(dtype=float)
     labels = frame["label"].to_numpy()
     coords = frame[["x", "y"]].to_numpy(dtype=float)
@@ -127,13 +138,15 @@ def main() -> None:
     ].agg(["mean", "min", "max"])
     summary.columns = [f"{metric}_{stat}" for metric, stat in summary.columns]
 
-    out = ROOT / "outputs" / "negative_label_sensitivity"
+    out = ROOT / "outputs" / ("negative_label_sensitivity_core11" if args.core11 else "negative_label_sensitivity")
     out.mkdir(parents=True, exist_ok=True)
     paired.to_csv(out / "fold_metrics.csv", index=False)
     per_repeat.to_csv(out / "repeat_metrics.csv", index=False)
     summary.reset_index().to_csv(out / "summary.csv", index=False)
     pd.DataFrame(predictions).to_csv(out / "validation_predictions.csv", index=False)
     pd.DataFrame(removals).to_csv(out / "removed_training_negatives.csv", index=False)
+    if args.core11:
+        pd.DataFrame({"feature": names}).to_csv(out / "feature_names.csv", index=False)
     print(summary.round(4).to_string())
     print(f"\nSaved exploratory sensitivity results to {out}")
 

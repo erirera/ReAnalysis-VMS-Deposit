@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 from collections.abc import Callable
 from pathlib import Path
 import sys
@@ -40,6 +41,7 @@ def build_fold_geochemistry(
     points: np.ndarray,
     *,
     interpolator: Callable[[np.ndarray, np.ndarray, np.ndarray, int, float, float], np.ndarray] | None = None,
+    core_only: bool = False,
 ) -> pd.DataFrame:
     """Rebuild point predictors using only the supplied stations."""
     station_xy = np.column_stack([stations.geometry.x, stations.geometry.y])
@@ -48,7 +50,8 @@ def build_fold_geochemistry(
     cleaned = stations.copy()
     result: dict[str, np.ndarray] = {}
     core_values: dict[str, np.ndarray] = {}
-    for element in CORE_11_ELEMENTS + SPARSE_6_ELEMENTS:
+    elements = CORE_11_ELEMENTS if core_only else CORE_11_ELEMENTS + SPARSE_6_ELEMENTS
+    for element in elements:
         raw = stations[element].to_numpy(dtype=float)
         if np.isinf(raw).any():
             raise ValueError(f"Infinite till values in {element}.")
@@ -98,8 +101,18 @@ def build_fold_geochemistry(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core11", action="store_true", help="Use only the 11 core geochemical elements.")
+    args = parser.parse_args()
     frame = pd.read_parquet(DATASET_DIR / "labelled_feature_matrix.parquet")
     names = pd.read_csv(DATASET_DIR / "feature_names.csv", header=None)[0].tolist()
+    if args.core11:
+        from build_dataset import FEATURE_RASTERS
+        from build_preliminary_maps import select_features
+
+        if names != [name for name, _ in FEATURE_RASTERS]:
+            raise ValueError("Feature manifest does not match canonical raster order.")
+        names = [name for name, _ in select_features(FEATURE_RASTERS, "core11")]
     groups = predictor_groups(names)
     geo_names = groups["geochemistry"]
     labels = frame["label"].to_numpy()
@@ -133,7 +146,7 @@ def main() -> None:
         if set(labels[training]) != {0, 1} or set(labels[validation]) != {0, 1}:
             raise ValueError(f"Fold {fold} requires both classes in training and validation.")
         permitted = station_fold != fold
-        geochem = build_fold_geochemistry(stations.loc[permitted], sample_xy)
+        geochem = build_fold_geochemistry(stations.loc[permitted], sample_xy, core_only=args.core11)
         if set(geochem.columns) != set(geo_names):
             raise ValueError("Fold-specific geochemical columns do not match the dataset.")
         fold_frame = frame.copy()
@@ -187,7 +200,7 @@ def main() -> None:
     )
     if len(compared) != len(withheld) or len(full) != len(withheld):
         raise ValueError("Full-survey baseline does not match the withheld-region scenarios.")
-    out = ROOT / "outputs" / "withheld_region_geochemistry"
+    out = ROOT / "outputs" / ("withheld_region_geochemistry_core11" if args.core11 else "withheld_region_geochemistry")
     out.mkdir(parents=True, exist_ok=True)
     compared.to_csv(out / "fold_comparison.csv", index=False)
     pd.DataFrame(predictions).to_csv(out / "validation_predictions.csv", index=False)
@@ -196,6 +209,19 @@ def main() -> None:
     pd.DataFrame({"station_index": np.arange(len(stations)), "nearest_label_fold": station_fold}).to_csv(
         out / "station_fold_assignment.csv", index=False
     )
+    if args.core11:
+        pd.DataFrame([{"predictor_group": group, "feature": feature}
+                      for group, members in groups.items() for feature in members]).to_csv(
+                          out / "feature_groups.csv", index=False
+                      )
+        summary = result.groupby(["scenario", "model", "predictor_group"], as_index=False).agg(
+            mean_fold_roc_auc=("roc_auc", "mean"),
+            min_fold_roc_auc=("roc_auc", "min"),
+            max_fold_roc_auc=("roc_auc", "max"),
+            mean_fold_average_precision=("average_precision", "mean"),
+        )
+        summary.to_csv(out / "summary.csv", index=False)
+        print(summary.round(4).to_string(index=False))
     print(pd.DataFrame(coverage).query("split == 'validation'").to_string(index=False))
     print(f"\nSaved withheld-region geochemistry results to {out}")
 

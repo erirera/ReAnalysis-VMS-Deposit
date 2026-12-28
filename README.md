@@ -2,6 +2,10 @@
 
 Workspace for Mineral Prospectivity Mapping (MPM) in the **Bathurst Mining Camp (BMC), New Brunswick, Canada** (`EPSG:2953`).
 
+The negative-label objective is to characterize the geological distribution
+of proxy-negative labels and assess model sensitivity to their removal. It
+does not claim a comparison of alternative negative-label generation methods.
+
 ## Canonical 100 m Grid & Raster Sanitization
 
 All `11` aligned raw geophysical layers (`data/processed/aligned_100m/`) and `8` derived layers (`outputs/geophysics_derivatives/`) share the exact grid of `data/raw/geonb/study_boundary.gpkg` (`389,333` pixels = `3,893.33 km²`):
@@ -133,6 +137,21 @@ full-survey, small-fold, and previously inspected-fold limitations apply.
 Outer-fold comparisons are exploratory and must not be used as an untouched
 test after selecting predictors or model variants.
 
+Run `python pipeline/04_training/nested_predictor_groups.py --core11 --permutation-importance`
+to repeat all five predictor-group comparisons with the 11 core elements and
+their eight CLR-PCA/FA predictors (excluding the six sparse elements).
+Results are saved separately in `outputs/nested_predictor_groups_core11/`.
+For each integrated model, each feature is permuted ten times within each
+held-out outer fold; the ROC-AUC decrease is reported per repeat and averaged
+by fold and across folds. A negative decrease means permutation improved
+that fold's score. This measures marginal model reliance, not a causal effect
+or independent evidence of geological importance. Correlated raw and
+PCA/FA predictors can share or mask importance, and permutation can create
+unrealistic feature combinations. Folds have already been inspected, some
+contain only three positives, and full-survey geochemical transformations
+remain shared across folds; the results are exploratory, not independent
+validation.
+
 `python pipeline/04_training/compare_interpolation_models.py` compares the
 existing isotropic IDW with an experimental 75-degree, 2:1 anisotropic IDW
 at labelled raster-cell centres. It keeps the 5 km core and 3.5 km sparse
@@ -157,6 +176,15 @@ These are exploratory, untuned models using full-survey geochemical surfaces
 and globally fitted geochemical PCA/FA, not the withheld-region validation or
 final model comparison. Small validation folds make metrics unstable; repeat
 ranges describe random removals, not confidence intervals.
+
+Run `python pipeline/04_training/negative_label_sensitivity.py --core11`
+to repeat the same fixed-model experiment with 45 predictors (11 core
+elements and eight derived PCA/FA variables plus 26 other predictors). It
+uses the original folds, 10% and 20% removal rates, ten repeats, seeds and
+training-only imputation and writes separately to
+`outputs/negative_label_sensitivity_core11/`, including the feature list.
+Models are fixed, not retuned after each removal, and differ from the
+nested-tuned models used in the predictor-group comparison and final maps.
 
 ## Exploratory predictor-group comparison
 
@@ -190,6 +218,18 @@ geological boundary or an independent external test. Many validation
 geochemical values can be missing and imputed; report coverage when comparing
 scores. The full-survey and withheld scenarios represent different data
 availability assumptions, not a pure comparison of interpolation accuracy.
+
+Run `python pipeline/04_training/withheld_region_geochemistry.py --core11`
+to repeat this experiment with 45 predictors, excluding the six sparse
+elements. Results, fold-specific core features and coverage are written
+separately to `outputs/withheld_region_geochemistry_core11/`. As in the
+original experiment, both scenarios use fixed, untuned models and original
+folds; they are not the nested-tuned models used for the final maps.
+The withheld experiment removes validation-region stations from interpolation
+and geochemical transformations but uses all label coordinates to define
+nearest-label regions. Report missingness and fold variability; the regions
+are not independent external validation, and this experiment does not
+isolate interpolation error from changes in station availability.
 
 ## Preliminary prospectivity maps
 
@@ -232,6 +272,21 @@ used, and there is no independent external validation. The accompanying
 predictors were imputed at each cell (25 for all elements, 19 for core-only);
 high missingness reduces information
 available to the models and does not itself quantify prediction uncertainty.
+
+Run `python pipeline/04_training/assess_success_rates.py` after producing the
+core-only maps to compare apparent deposit capture with spatially held-out
+capture, ROC-AUC, average precision and classification metrics at the top
+10%, 20% and 30% of model-ranked study cells. The apparent curves reuse all
+training labels and are not validation. For each held-out fold, the existing
+nested-tuned model is refitted on the other folds, scores the whole study
+grid, and defines its own full-grid area thresholds; known deposits and
+proxy negatives in the held-out fold are evaluated against those thresholds.
+Counts are summed across disjoint held-out folds and area percentages are
+averaged across five different maps, not measured on a single combined map.
+Threshold ties are included. Precision describes only the labelled sample,
+not regional positive predictive value. Full-survey geochemical transforms,
+small and previously inspected folds, and absence of external validation
+remain limitations. Results are saved in `outputs/core11_success_assessment/`.
 
 ## Shared preliminary target screen
 

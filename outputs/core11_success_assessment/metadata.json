@@ -1,0 +1,9 @@
+{
+  "study": "45 known VMS deposits and 83 proxy-negative drillholes; 45 core-based predictors",
+  "apparent": "All labels trained the final model; performance is resubstitution, not validation.",
+  "held_out": "Five existing outer folds; each fold model was tuned on the other folds and ranks the entire study grid.",
+  "threshold": "Each model's whole-study grid quantile; ties included. Spatial folds use five distinct model-specific cutoffs.",
+  "aggregation": "Held-out counts summed across disjoint labelled folds; actual area is the mean of five full-grid area fractions, not area of one combined map.",
+  "precision": "Proportion of selected labelled locations that are known deposits; not regional predictive value.",
+  "caveats": "Previously inspected folds, proxy negatives, full-survey geochemical interpolation and globally fitted PCA/FA; no external validation."
+}

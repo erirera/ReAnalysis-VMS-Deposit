@@ -40,6 +40,16 @@ def test_missing_positive_training_values_fail_explicitly():
         build_fold_geochemistry(stations, np.array([[0.0, 0.0]]))
 
 
+def test_core_only_rebuild_matches_core_columns_and_ignores_sparse_elements():
+    stations = stations_fixture()
+    points = np.array([[0.0, 0.0], [30000.0, 0.0]])
+    full = build_fold_geochemistry(stations, points)
+    core = build_fold_geochemistry(stations.drop(columns=SPARSE_6_ELEMENTS), points, core_only=True)
+    assert core.shape == (2, 19)
+    pd.testing.assert_frame_equal(core, full[core.columns])
+    assert core.iloc[0].notna().all() and core.iloc[1].isna().all()
+
+
 def test_custom_interpolator_receives_core_and_sparse_distance_limits():
     calls = []
 
