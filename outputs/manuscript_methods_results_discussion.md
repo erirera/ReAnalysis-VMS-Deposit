@@ -372,6 +372,15 @@ locations in the five validation folds were 3/14, 3/13, 7/13, 18/18 and
 14/25, respectively. These folds were examined during development and were
 not retained as an untouched independent test.
 
+**Suggested caption for the spatial-fold overlay (figure number to be
+assigned):** Spatial distribution of the five outer validation folds
+overlaid on the final prospectivity map. Labelled locations retain their
+actual validation-fold assignments. The polygon boundaries are
+illustrative: each 100 m study-grid cell was assigned to the fold of its
+nearest labelled location after validation. The polygons were not used to
+define the folds or train and validate the models. The final prospectivity
+map was produced by a model fitted to all labelled locations.
+
 Within each outer training set, four coordinate-based inner folds were used
 to select among four pre-specified hyperparameter combinations per model by
 mean inner-fold area under the receiver operating characteristic curve
