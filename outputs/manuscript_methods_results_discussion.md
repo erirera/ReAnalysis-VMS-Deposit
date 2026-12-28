@@ -247,21 +247,40 @@ geophysical group included gravity, magnetic and radiometric data and
 derivatives. Geological and structural predictors included mapped-unit
 indicators, fault density, and distances to faults and geological contacts.
 
-The till dataset contained 1,981 station records. Eleven core elements
-(Ag, As, Ba, Co, Cu, Fe, Mo, Ni, Pb, Sb and Zn) were retained as individual
-geochemical predictors. Six more sparsely represented elements (Bi, Cd, In,
-Mn, Sn and Tl) were excluded from the core-feature analyses. Nonpositive
-element values were replaced by half the smallest positive value for the
-corresponding element. The resulting concentrations were transformed to
-log10 space and interpolated to the study grid using isotropic
-inverse-distance weighting with power 2, up to 12 nearest valid stations and
-a maximum Euclidean search distance of 5 km.
+The available till dataset contained 1,981 station records and 17 elements.
+Element coverage was assessed before selecting the geochemical predictors
+for the principal analyses. Eleven core elements (Ag, As, Ba, Co, Cu, Fe,
+Mo, Ni, Pb, Sb and Zn) each had reported values at at least 87.1% of
+stations. The remaining six elements (Bi, Cd, In, Mn, Sn and Tl) had
+reported values at 39.6–79.3% of stations.
+
+Preliminary individual-element surfaces were constructed for all 17
+elements. To limit long-distance extrapolation, interpolation of the six
+sparser elements was restricted to a maximum Euclidean search distance of
+3.5 km, compared with 5 km for the core elements. In the resulting
+full-survey rasters, 57.4% of study cells lacked at least one of the six
+sparse-element predictors. This difference in coverage reflects both
+station availability and the different search distances. The six elements
+were excluded from the principal core-feature models to reduce reliance on
+sparse-element imputation and align the individual-element predictors with
+the composition used for PCA and factor analysis. Their exclusion was a
+coverage and preprocessing decision, not a conclusion that they lack
+geological relevance.
+
+Nonpositive element values were replaced by half the smallest positive value
+for the corresponding element. The resulting concentrations were
+transformed to log10 space and interpolated using isotropic
+inverse-distance weighting with power 2 and up to 12 nearest valid stations.
+The principal analyses used the 11 core-element surfaces with the 5 km
+search distance.
 
 To represent multivariate geochemical patterns, complete core-element
 compositions were subjected to a centred log-ratio transformation and
 standardization. Principal component analysis (PCA) and factor analysis
 were fitted to the 1,724 complete core-element station compositions after
-the replacement described above. Four principal components and four factors
+the replacement described above, without imputing the six sparse elements.
+Reported zeros replaced for this analysis should not be interpreted as
+confirmed detections. Four principal components and four factors
 were then projected onto the interpolated core-element grid. These eight
 derived layers, together with the 11 individual-element layers, formed the
 19 geochemical predictors. Interpolation and geochemical transformations
@@ -796,6 +815,19 @@ search, for example using Optuna, could be evaluated within each spatial
 training fold. Such a search would not replace independent validation and
 could increase selection bias if its results were repeatedly assessed on
 the same folds.
+
+##### Expanded geochemical coverage
+
+Additional, spatially representative measurements of Bi, Cd, In, Mn, Sn
+and Tl could improve coverage of the six elements excluded from the
+core-feature models. Future sampling should document analytical methods,
+detection limits, censored values and spatial coverage so that new and
+existing measurements can be assessed for comparability. With adequate
+coverage, the contribution of these elements, individually and in
+multivariate summaries, could be reassessed using spatial evaluation and,
+where available, independent validation. Improved coverage would permit a
+more informative test; it would not by itself establish that these
+elements improve predictions.
 
 ##### Geological and causal hypotheses
 
