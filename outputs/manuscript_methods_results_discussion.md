@@ -25,16 +25,16 @@ SHAP and used to identify shared target zones.
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
 respectively. Combining geophysics and geochemistry did not consistently
-improve mean ROC-AUC over geophysics alone. At fold-specific top-20%
-mapped-area thresholds, RF captured 18 of 45 held-out deposits and XGBoost
-captured 14. Random removal of training negatives produced model-dependent
-changes in performance. The intersection of the final models' top-10%
+improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
+of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
+53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
+Random removal of training negatives produced model-dependent changes in
+performance. The intersection of the final models' top-10%
 areas covered 257.14 km², or 6.60% of the study area. Applying alternative
 minimum-area and distance filters yielded between zero and 30 zones per
 scenario.
 
-The selected areas are intended for geological review and prioritization,
-not as evidence that mineralization is present at specific locations.
+Target zones require geological review and verification.
 The results demonstrate an exploratory framework for integrating regional
 data and organizing exploration follow-up, rather than independently
 verified discoveries. Small, previously inspected spatial folds,
