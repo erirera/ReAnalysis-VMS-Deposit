@@ -778,12 +778,50 @@ all five folds for both models. Nevertheless, importance varied by fold:
 for example, the RF `mag_fvd` decrease ranged from −0.010 to 0.140, and
 the XGBoost `gra_txz_bmc` decrease ranged from 0.001 to 0.146.
 
+**Table 6.** Top 10 predictors for each model ranked by mean held-out
+permutation importance, expressed as the decrease in ROC-AUC averaged over
+the five spatial folds.
+
+| Rank | RF predictor | Mean ROC-AUC decrease | XGBoost predictor | Mean ROC-AUC decrease |
+|---:|---|---:|---|---:|
+| 1 | `mag_fvd` | 0.0547 | `gra_txz_bmc` | 0.0646 |
+| 2 | `gra_txz_bmc` | 0.0402 | `geochem_pca_pc1` | 0.0565 |
+| 3 | `geochem_pca_pc1` | 0.0199 | `fault_density_2km` | 0.0545 |
+| 4 | `fault_density_2km` | 0.0176 | `gra_rtz_bmc` | 0.0496 |
+| 5 | `dist_faults_m` | 0.0169 | `mag_rmi_bmc` | 0.0352 |
+| 6 | `gra_rtz_bmc` | 0.0159 | `geochem_mo_ppm_log10_idw` | 0.0309 |
+| 7 | `geochem_pb_ppm_log10_idw` | 0.0158 | `mag_fvd` | 0.0288 |
+| 8 | `rad_u_bmc` | 0.0141 | `geochem_fa_factor3` | 0.0281 |
+| 9 | `mag_thg` | 0.0133 | `rad_u_bmc` | 0.0246 |
+| 10 | `geochem_ag_ppm_log10_idw` | 0.0115 | `geochem_ag_ppm_log10_idw` | 0.0225 |
+
 In the separate final-model SHAP analysis, the largest mean absolute
 contributions at the training locations were `mag_fvd` (0.0392), nickel
 (0.0369) and `gra_txz_bmc` (0.0358) for RF, and `geochem_pca_pc1`
 (0.0532), nickel (0.0513) and `geochem_fa_factor3` (0.0486) for XGBoost.
 These rankings describe the final models on the labelled sample and should
 not be interpreted as held-out predictive importance or causal effects.
+
+**Table 7.** Top 10 predictors for each final full-data model ranked by
+mean absolute SHAP value across the 128 labelled training locations.
+
+| Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `mag_fvd` | 0.0392 | `geochem_pca_pc1` | 0.0532 |
+| 2 | `geochem_ni_ppm_log10_idw` | 0.0369 | `geochem_ni_ppm_log10_idw` | 0.0513 |
+| 3 | `gra_txz_bmc` | 0.0358 | `geochem_fa_factor3` | 0.0486 |
+| 4 | `geochem_pca_pc1` | 0.0255 | `fault_density_2km` | 0.0452 |
+| 5 | `geochem_mo_ppm_log10_idw` | 0.0242 | `gra_rtz_bmc` | 0.0409 |
+| 6 | `geochem_fa_factor2` | 0.0228 | `mag_rmi_bmc` | 0.0380 |
+| 7 | `mag_tdr_radians` | 0.0211 | `geochem_zn_ppm_log10_idw` | 0.0362 |
+| 8 | `mag_rmi_bmc` | 0.0178 | `mag_tdr_radians` | 0.0353 |
+| 9 | `geochem_pca_pc4` | 0.0158 | `gra_txz_bmc` | 0.0353 |
+| 10 | `mag_thg` | 0.0139 | `geochem_mo_ppm_log10_idw` | 0.0306 |
+
+Permutation importance and SHAP values measure different quantities on
+different samples; their numerical values are not directly comparable.
+Rankings are based on unrounded values, so values displayed at the same
+precision may appear tied.
 
 ## 5. Discussion
 
