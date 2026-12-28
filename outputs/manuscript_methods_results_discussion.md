@@ -795,6 +795,19 @@ the five spatial folds.
 | 9 | `mag_thg` | 0.0133 | `rad_u_bmc` | 0.0246 |
 | 10 | `geochem_ag_ppm_log10_idw` | 0.0115 | `geochem_ag_ppm_log10_idw` | 0.0225 |
 
+Table 6 shows that both algorithms relied on magnetic and gravity
+predictors, the first geochemical principal component and fault density
+in at least some held-out folds. For example, permuting `mag_fvd`
+decreased RF ROC-AUC by 0.0547 on average, while permuting `gra_txz_bmc`
+decreased XGBoost ROC-AUC by 0.0646. These decreases indicate reliance on
+the variables for ranking the held-out labels, not that the variables
+directly represent mineralization. The presence of individual geochemical
+and radiometric predictors among the top 10 likewise identifies patterns
+for geological review rather than diagnostic signatures. Because fold
+importance varied and correlated predictors can share importance, the
+rankings should not be treated as a definitive ordering of geological
+controls.
+
 In the separate final-model SHAP analysis, the largest mean absolute
 contributions at the training locations were `mag_fvd` (0.0392), nickel
 (0.0369) and `gra_txz_bmc` (0.0358) for RF, and `geochem_pca_pc1`
@@ -822,6 +835,24 @@ Permutation importance and SHAP values measure different quantities on
 different samples; their numerical values are not directly comparable.
 Rankings are based on unrounded values, so values displayed at the same
 precision may appear tied.
+
+Table 7 describes how strongly predictors contributed to the final
+models' scores at the labelled locations, on average, relative to the
+training-sample background. Magnetic predictors occur prominently in the
+RF ranking, whereas XGBoost assigns substantial contributions to
+multivariate geochemical predictors, nickel and fault density. A high
+mean absolute SHAP value does not indicate whether higher predictor values
+increase or decrease scores; it summarizes contribution magnitude.
+
+The two rankings need not agree. For example, nickel ranked second by
+SHAP for both final models, but did not appear in either model's top 10
+held-out permutation ranking; its mean RF permutation importance was
+negative (−0.0283). This indicates that the final RF model used nickel
+at the training locations even though permuting it improved held-out
+ROC-AUC on average across the folds. Differences in models, samples,
+feature correlations and the quantities measured may contribute to this
+contrast; it does not by itself establish why nickel was influential or
+whether it is a reliable exploration indicator.
 
 ## 5. Discussion
 
