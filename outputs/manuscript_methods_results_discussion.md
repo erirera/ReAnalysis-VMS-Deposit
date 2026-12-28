@@ -372,17 +372,62 @@ not to establish new deposits.
 
 ## 3. Results
 
-### 3.1. Predictor-group performance
+Results are presented for the core-element multivariate geochemical
+analysis, spatial model performance, sensitivity experiments, prospectivity
+patterns and key model predictors. The spatial assessment is distinguished
+from the final maps fitted to all labelled locations; neither constitutes
+independent validation.
+
+### 3.1. Multivariate geochemical associations
+
+The four principal components and four factors derived from the 11 core
+elements are summarized in Table 1. PC1 has positive coefficients for As,
+Cu, Sb and Zn and negative coefficients for Ni, Ba, Fe and Ag. PC2 has
+positive coefficients for Fe and Ba and negative coefficients for Mo, Ni
+and Ag. PC3 is most strongly associated with a positive Co coefficient,
+whereas PC4 has a relatively large positive Pb coefficient and a negative
+Cu coefficient.
+
+Among the factor loadings, FA1 is characterized by a strong positive Ag
+loading and a negative Mo loading; FA2 has a strong positive Mo loading and
+negative Ba and Fe loadings. FA3 has a strong positive As loading and a
+negative Ni loading, while FA4 has a negative Fe loading and a positive Co
+loading. These patterns describe the fitted transformations and require
+geological investigation before being attributed to particular processes.
+
+**Table 1.** PCA component coefficients and factor-analysis loadings for
+the 11 standardized centred log-ratio-transformed core elements.
+
+| Element | PC1 | PC2 | PC3 | PC4 | FA1 | FA2 | FA3 | FA4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ag | -0.278 | -0.339 | -0.446 | -0.185 | 0.957 | 0.285 | 0.027 | 0.000 |
+| As | 0.429 | 0.120 | -0.353 | -0.055 | -0.305 | 0.024 | 0.938 | -0.018 |
+| Ba | -0.286 | 0.476 | -0.057 | -0.237 | 0.107 | -0.476 | -0.202 | -0.407 |
+| Co | 0.066 | -0.019 | 0.676 | -0.293 | -0.213 | -0.237 | -0.289 | 0.502 |
+| Cu | 0.396 | 0.020 | 0.094 | -0.427 | -0.330 | -0.058 | 0.394 | 0.368 |
+| Fe | -0.282 | 0.477 | -0.051 | -0.059 | 0.022 | -0.423 | -0.273 | -0.573 |
+| Mo | 0.267 | -0.373 | -0.018 | 0.298 | -0.549 | 0.832 | -0.024 | -0.004 |
+| Ni | -0.286 | -0.361 | 0.380 | 0.003 | 0.095 | -0.118 | -0.478 | 0.170 |
+| Pb | -0.036 | 0.292 | 0.214 | 0.687 | -0.167 | -0.304 | -0.180 | -0.010 |
+| Sb | 0.388 | 0.157 | -0.011 | 0.207 | -0.382 | -0.093 | 0.404 | 0.200 |
+| Zn | 0.334 | 0.190 | 0.120 | -0.174 | -0.318 | -0.138 | 0.236 | 0.264 |
+
+PC columns contain component coefficients, not element–component
+correlations; FA columns contain factor loadings. Values are rounded to
+three decimal places. Signs are relative to the chosen component or factor
+orientation and do not alone establish geological or causal relationships.
+
+### 3.2. Model performance under spatial cross-validation
 
 The predictor-group comparison did not show a consistent improvement from
-combining geophysics and till geochemistry (Table 1). Mean fold ROC-AUC for
+combining geophysics and till geochemistry (Table 2). Mean fold ROC-AUC for
 the combined geophysical–geochemical model was 0.541 for RF and 0.557 for
 XGBoost, compared with 0.580 and 0.574, respectively, for geophysics alone.
 The geology/structure configuration had the highest mean fold ROC-AUC for
 both algorithms, although fold ranges were broad. Integrated models yielded
 mean ROC-AUC values of 0.573 for RF and 0.595 for XGBoost.
 
-**Table 1.** Mean outer-fold ROC-AUC and range across the five primary
+**Table 2.** Mean outer-fold ROC-AUC and range across the five primary
 spatial folds.
 
 | Predictor group | RF | XGBoost |
@@ -400,17 +445,17 @@ negatives, where ROC-AUC was 0.110 for RF and 0.143 for XGBoost. The two
 folds with only three deposits also contributed to uncertainty in
 fold-specific estimates.
 
-### 3.2. Held-out and apparent capture
+#### 3.2.1. Held-out and apparent deposit capture
 
 At the nominal top-20% area cutoff, the spatially held-out RF models
 captured 18 of 45 deposits and excluded 58 of 83 proxy negatives; the
 corresponding XGBoost figures were 14 deposits and 55 proxy negatives
-(Table 2). RF captured more held-out deposits at each of the three
+(Table 3). RF captured more held-out deposits at each of the three
 area cutoffs, whereas XGBoost had a slightly higher mean fold ROC-AUC.
 These summaries describe different aspects of ranking performance and do
 not establish that one model will generalize better to unexplored ground.
 
-**Table 2.** Pooled held-out capture at fold-specific whole-grid cutoffs.
+**Table 3.** Pooled held-out capture at fold-specific whole-grid cutoffs.
 Percentages in the last column describe only selected labelled locations.
 
 | Model | Top area | Deposits captured | Proxy negatives excluded | Label-sample precision |
@@ -426,7 +471,96 @@ By contrast, both final all-label models placed all 45 training deposits
 within their top 10% of mapped cells. This is apparent training-set capture
 and is not comparable to an independent discovery rate.
 
-### 3.3. Feature importance
+### 3.3. Model robustness and sensitivity
+
+The following experiments use fixed, untuned models and address different
+sources of sensitivity from the nested-tuned model comparison above.
+
+#### 3.3.1. Proxy-negative distribution and removal sensitivity
+
+At the proxy-negative locations, the rasterized geology was most commonly
+Tetagouche Group (42/83; 50.6%), California Lake Group (14/83; 16.9%)
+and Miramichi Group (9/83; 10.8%). At the positive locations, 24/45
+(53.3%) were assigned to the Tetagouche Group and 12/45 (26.7%) to the
+California Lake Group. The median distance from a proxy-negative location
+to the nearest known deposit was 3.61 km, with a range of 1.07–17.92 km.
+
+The negative-removal experiment produced model-dependent responses
+(Table 4). RF mean ROC-AUC increased from 0.567 at baseline to 0.596 and
+0.590 following 10% and 20% removal, respectively. The corresponding
+XGBoost mean decreased from 0.563 to 0.556 and 0.540. The ranges across
+random-removal repetitions overlap substantially and do not identify
+incorrect labels.
+
+**Table 4.** Fixed-model negative-removal sensitivity. Ranges are across
+ten repeat-level five-fold means, not across individual folds.
+
+| Removal | RF mean ROC-AUC (repeat range) | XGBoost mean ROC-AUC (repeat range) |
+|---:|---:|---:|
+| 0% | 0.567 (0.567–0.567) | 0.563 (0.563–0.563) |
+| 10% | 0.596 (0.574–0.628) | 0.556 (0.478–0.632) |
+| 20% | 0.590 (0.541–0.615) | 0.540 (0.459–0.582) |
+
+#### 3.3.2. Geochemical coverage and station-availability sensitivity
+
+In the full-survey study grid, 223,663 of 389,333 cells (57.4%) lacked at
+least one of the six sparse-element predictors in the 17-element raster
+set. All 19 retained core-derived geochemical predictors were present in
+every study cell. These figures describe coverage after interpolation, not
+direct sampling at every cell; the sparse elements used a shorter search
+radius than the core elements. This coverage comparison is descriptive and
+is not, by itself, a performance test of sparse-element imputation.
+
+Under the fixed-model full-survey scenario, integrated mean fold ROC-AUC
+was 0.567 for RF and 0.563 for XGBoost. With validation-region stations
+withheld, the means were 0.606 and 0.545, respectively. The corresponding
+fold ranges were 0.110–0.769 and 0.286–0.857 for RF, and 0.143–0.738
+and 0.286–0.714 for XGBoost. In the withheld scenario, 98 of 128 validation
+locations had no geochemical predictors and required imputation. These
+results therefore reflect a substantial change in data availability rather
+than a controlled estimate of interpolation error.
+
+### 3.4. VMS prospectivity patterns across the Bathurst Mining Camp
+
+The intersection of the two full-data models' top-10% areas covered
+257.14 km², or 6.60% of the study area, and comprised 1,282 four-neighbour
+connected zones before filtering. The top-20% and top-30% intersections
+covered 552.53 km² (14.19%) and 880.32 km² (22.61%), respectively.
+All 45 training deposits fell within each shared area; this is an apparent
+result because those deposits were used to fit both maps.
+
+Applying the minimum-area and distance filters to the shared top-10% zones
+yielded between zero and 30 zones per scenario (Table 5). The seven
+nonempty scenarios contained 30 unique zones in total. Three of these
+intersected mapped occurrence records, and 11 intersected one or more till
+stations. The number of intersecting stations describes direct station
+locations, not the complete spatial support of interpolated geochemical
+features.
+
+For example, shared top-10% zone 92 covers 5.43 km² and is dominated by the
+California Lake Group, whereas zone 484 covers 3.89 km² and is dominated
+by Upper Silurian–Devonian mapped units. Zone 338 covers 3.13 km², is
+dominated by the California Lake Group and intersects one occurrence
+record and seven till stations. These are descriptive examples selected from
+the scenario review, not a ranking of discovery probability or evidence that
+the zones contain VMS deposits.
+
+**Table 5.** Sensitivity of the shared top-10% shortlist to minimum zone
+area and minimum distance from a known deposit.
+
+| Minimum area (km²) | Minimum distance (km) | Number of zones | Combined area (km²) |
+|---:|---:|---:|---:|
+| 0.5 | 0.5 | 30 | 49.18 |
+| 0.5 | 2 | 21 | 39.50 |
+| 0.5 | 5 | 6 | 4.53 |
+| 1 | 0.5 | 15 | 38.53 |
+| 1 | 2 | 11 | 32.58 |
+| 1 | 5 | 0 | 0.00 |
+| 2 | 0.5 | 10 | 31.75 |
+| 2 | 2 | 9 | 29.53 |
+| 2 | 5 | 0 | 0.00 |
+
+### 3.5. Key predictors of VMS prospectivity
 
 For RF, the largest mean decrease in held-out fold ROC-AUC was associated
 with the first vertical derivative of magnetics (`mag_fvd`; 0.055), followed
@@ -446,77 +580,13 @@ contributions at the training locations were `mag_fvd` (0.0392), nickel
 These rankings describe the final models on the labelled sample and should
 not be interpreted as held-out predictive importance or causal effects.
 
-### 3.4. Proxy-negative distribution and removal sensitivity
-
-At the proxy-negative locations, the rasterized geology was most commonly
-Tetagouche Group (42/83; 50.6%), California Lake Group (14/83; 16.9%)
-and Miramichi Group (9/83; 10.8%). At the positive locations, 24/45
-(53.3%) were assigned to the Tetagouche Group and 12/45 (26.7%) to the
-California Lake Group. The median distance from a proxy-negative location
-to the nearest known deposit was 3.61 km, with a range of 1.07–17.92 km.
-
-The negative-removal experiment produced model-dependent responses
-(Table 3). RF mean ROC-AUC increased from 0.567 at baseline to 0.596 and
-0.590 following 10% and 20% removal, respectively. The corresponding
-XGBoost mean decreased from 0.563 to 0.556 and 0.540. The ranges across
-random-removal repetitions overlap substantially and do not identify
-incorrect labels.
-
-**Table 3.** Fixed-model negative-removal sensitivity. Ranges are across
-ten repeat-level five-fold means, not across individual folds.
-
-| Removal | RF mean ROC-AUC (repeat range) | XGBoost mean ROC-AUC (repeat range) |
-|---:|---:|---:|
-| 0% | 0.567 (0.567–0.567) | 0.563 (0.563–0.563) |
-| 10% | 0.596 (0.574–0.628) | 0.556 (0.478–0.632) |
-| 20% | 0.590 (0.541–0.615) | 0.540 (0.459–0.582) |
-
-### 3.5. Geochemical-availability sensitivity
-
-Under the fixed-model full-survey scenario, integrated mean fold ROC-AUC
-was 0.567 for RF and 0.563 for XGBoost. With validation-region stations
-withheld, the means were 0.606 and 0.545, respectively. The corresponding
-fold ranges were 0.110–0.769 and 0.286–0.857 for RF, and 0.143–0.738
-and 0.286–0.714 for XGBoost. In the withheld scenario, 98 of 128 validation
-locations had no geochemical predictors and required imputation. These
-results therefore reflect a substantial change in data availability rather
-than a controlled estimate of interpolation error.
-
-### 3.6. Shared target zones
-
-The intersection of the two full-data models' top-10% areas covered
-257.14 km², or 6.60% of the study area, and comprised 1,282 four-neighbour
-connected zones before filtering. The top-20% and top-30% intersections
-covered 552.53 km² (14.19%) and 880.32 km² (22.61%), respectively.
-All 45 training deposits fell within each shared area; this is an apparent
-result because those deposits were used to fit both maps.
-
-Applying the minimum-area and distance filters to the shared top-10% zones
-yielded between zero and 30 zones per scenario (Table 4). The seven
-nonempty scenarios contained 30 unique zones in total. Three of these
-intersected mapped occurrence records, and 11 intersected one or more till
-stations. The number of intersecting stations describes direct station
-locations, not the complete spatial support of interpolated geochemical
-features.
-
-**Table 4.** Sensitivity of the shared top-10% shortlist to minimum zone
-area and minimum distance from a known deposit.
-
-| Minimum area (km²) | Minimum distance (km) | Number of zones | Combined area (km²) |
-|---:|---:|---:|---:|
-| 0.5 | 0.5 | 30 | 49.18 |
-| 0.5 | 2 | 21 | 39.50 |
-| 0.5 | 5 | 6 | 4.53 |
-| 1 | 0.5 | 15 | 38.53 |
-| 1 | 2 | 11 | 32.58 |
-| 1 | 5 | 0 | 0.00 |
-| 2 | 0.5 | 10 | 31.75 |
-| 2 | 2 | 9 | 29.53 |
-| 2 | 5 | 0 | 0.00 |
-
 ## 4. Discussion
 
-### 4.1. Value and limitations of data integration
+### 4.1. Controls on VMS prospectivity in the Bathurst Mining Camp
+
+The controls considered here are variables and geological patterns
+associated with the fitted model predictions; they should not be
+interpreted as independently established causes of VMS mineralization.
 
 The contribution of this study lies in its camp-scale assessment of
 available geoscience data, its examination of proxy-negative sensitivity
@@ -567,7 +637,7 @@ geochemical predictors. The differing RF and XGBoost responses do not
 isolate interpolation uncertainty or establish that withholding stations
 improves transferability.
 
-### 4.2. Interpretation of predictor importance
+#### 4.1.1. Interpretation of predictor importance
 
 The permutation analysis indicates that magnetic and gravity predictors,
 the first core-geochemical principal component, and structural variables
@@ -577,29 +647,22 @@ is a useful starting point for further geological investigation. However,
 permutation importance measures model reliance rather than causation.
 Correlated raw and derived variables can share or mask importance, and
 permuting a single feature can produce unrealistic predictor combinations.
-The first principal component is a multielement compositional summary; its
-importance should not be attributed to an individual element without
-examining its loadings and geological context.
+The first principal component is a multielement compositional summary.
+Its coefficients identify a contrast among core elements, but its model
+importance cannot be attributed to an individual element or geological
+process without additional evidence.
 
-### 4.3. Proxy negatives and the meaning of sensitivity
+The PC1 coefficients contrast positive weights for As, Cu, Sb and Zn with
+negative weights for Ni, Ba, Fe and Ag in the standardized log-ratio data.
+FA3, which was also prominent in final-model XGBoost SHAP results, has a
+strong positive As loading and a negative Ni loading. These multielement
+patterns may be useful for developing geological hypotheses, but the
+present analysis does not separate possible effects of lithology, glacial
+transport, sampling or mineralization. Likewise, the importance of magnetic,
+gravity and structural predictors does not identify a unique source for
+their geophysical responses.
 
-Proxy negatives provide practical contrast where verified absence labels
-are unavailable, but drillhole evidence is incomplete in space and depth.
-Their geological and distance distributions describe the sampled labels
-and should not be read as proof that any district is barren. Differences
-between the proxy-negative and deposit samples may also reflect exploration
-history and sampling rather than mineralization alone.
-
-The removal experiment shows that changing the training-negative subset can
-change the results, with different average responses for RF and XGBoost.
-Because removals were random and hypothetical, the experiment does not
-identify erroneous drillholes, estimate an error rate, or compare
-alternative negative-label generation strategies. The models were fixed
-rather than retuned at each removal, so the results measure sensitivity of
-this particular modelling setup rather than the best achievable performance
-under each label scenario.
-
-### 4.4. Exploratory screening versus independent validation
+### 4.2. Implications for camp-scale exploration targeting
 
 The final maps and shared-zone tables are useful for narrowing areas for
 expert review, but agreement between models is not equivalent to
@@ -629,7 +692,31 @@ and scale of polygons available for follow-up. Zones should therefore be
 reviewed with independent geological evidence, data quality, access,
 exploration history and practical constraints before being ranked for work.
 
-### 4.5. Study limitations
+For example, the shared top-10% screen contains 30 zones with a minimum
+area of 0.5 km² and a minimum distance of 0.5 km. At the same minimum area,
+requiring a 5 km distance leaves six zones; combining a 5 km distance with a
+minimum area of 1 km² leaves none. These differences reflect the screening
+rules, not a measured change in model skill or discovery probability.
+
+### 4.3. Limitations and future directions
+
+#### 4.3.1. Study limitations and proxy-negative sensitivity
+
+Proxy negatives provide practical contrast where verified absence labels
+are unavailable, but drillhole evidence is incomplete in space and depth.
+Their geological and distance distributions describe the sampled labels
+and should not be read as proof that any district is barren. Differences
+between the proxy-negative and deposit samples may also reflect exploration
+history and sampling rather than mineralization alone.
+
+The removal experiment shows that changing the training-negative subset can
+change the results, with different average responses for RF and XGBoost.
+Because removals were random and hypothetical, the experiment does not
+identify erroneous drillholes, estimate an error rate, or compare
+alternative negative-label generation strategies. The models were fixed
+rather than retuned at each removal, so the results measure sensitivity of
+this particular modelling setup rather than the best achievable performance
+under each label scenario.
 
 The labelled sample is small and may reflect historical exploration
 priorities rather than the distribution of mineralization or unmineralized
@@ -657,8 +744,8 @@ models, not fully optimized models. The search does not establish optimal
 model settings or demonstrate that further tuning is unnecessary. The
 negative-removal and withheld-region analyses used fixed, untuned models
 rather than models retuned for each scenario. The final model scores are not
-calibrated probabilities, and the study does not provide a comprehensive assessment of
-prediction uncertainty or transferability to other districts.
+calibrated probabilities, and the study does not provide a comprehensive
+assessment of prediction uncertainty or transferability to other districts.
 
 Feature-importance measures are also conditional on the fitted models,
 input representations and evaluated locations. The subsequent SHAP
@@ -668,9 +755,9 @@ are not a representative sample of the study grid. Correlated predictors
 and background choice affect SHAP values, which are neither causal effects
 nor independent validation.
 
-### 4.6. Further studies
+#### 4.3.2. Further studies
 
-#### Independent validation
+##### Independent validation
 
 The current fitted models, predictor-processing protocol, target-selection
 rules and evaluation metrics should be documented and frozen before
@@ -699,7 +786,7 @@ training fold. Such a search would not replace independent validation and
 could increase selection bias if its results were repeatedly assessed on
 the same folds.
 
-#### Geological and causal hypotheses
+##### Geological and causal hypotheses
 
 Further work should develop explicit geological hypotheses for the
 relationships suggested by the models rather than treating SHAP or
@@ -761,6 +848,7 @@ concealed mineralization or calibrated deposit probabilities.
     433–451. https://doi.org/10.1139/cjes-2018-0048
 - [Objective-by-objective consolidated results and full 30-zone table](objective_results_core11.md)
 - [Predictor-group fold summaries](nested_predictor_groups_core11/summary.csv)
+- [Core-element PCA coefficients and factor loadings](geochem_features/geochem_core11_clr_loadings.csv)
 - [Fold-wise integrated ROC-AUC and average precision](core11_success_assessment/auc_by_fold.csv)
 - [Held-out and apparent classification metrics](core11_success_assessment/classification_at_area_cutoffs.csv)
 - [Held-out permutation importance](nested_predictor_groups_core11/permutation_importance_summary.csv)
