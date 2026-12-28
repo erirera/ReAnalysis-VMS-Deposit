@@ -44,6 +44,18 @@ does not establish causation. Independent deposit or drilling outcomes are
 needed to assess predictive performance and the value of prioritized
 targets.
 
+**Keywords:** Mineral prospectivity mapping; Volcanogenic massive sulphide;
+Bathurst Mining Camp; Machine learning; Till geochemistry; Spatial
+cross-validation.
+
+## Highlights
+
+- Integrates geophysical, till-geochemical, geological and structural predictors across a 3,893 km² study area.
+- Spatial validation produced mean RF and XGBoost ROC-AUC values of 0.573 and 0.595.
+- Combined predictor groups did not consistently outperform geophysics alone.
+- Shared top-ranked areas cover 6.60%, 14.19% and 22.61% of the study area at the 10%, 20% and 30% thresholds.
+- Final targets require geological review and independent validation.
+
 ## 1. Introduction
 
 Volcanogenic massive sulphide (VMS) deposits are important sources of base
@@ -76,10 +88,19 @@ regional integration.
 Machine learning (ML) offers a framework for mineral prospectivity mapping
 (MPM) in which diverse spatial predictors can be combined to identify
 patterns associated with known mineralization (Carranza and Laborte,
-2015). In the northeastern BMC, Parsa et al. (2023) used an ensemble
-regularized-regression approach to map prospectivity for volcanic-hosted
-massive sulphide deposits along the Brunswick Belt. Building on that work
-and other regional studies, this study uses publicly available geoscience
+2015). In the BMC, Parsa et al. (2023) demonstrated the application of
+ML-based prospectivity mapping to volcanic-hosted massive sulphide
+deposits using an ensemble regularized-regression approach and EXTECH II
+airborne magnetic, radiometric and electromagnetic data, till geochemistry
+and bedrock geology. Their study focused on the northeastern Brunswick
+Belt and used three till-geochemistry elements: Pb, Zn and Cu. They
+included apparent conductivity as a predictor but noted that, in the
+eastern part of their study area, conductive Carboniferous sedimentary
+rocks could obscure electromagnetic anomalies associated with deeper
+mineralization. Because of this concern, electromagnetic data were excluded
+from the predictors used in the present study; their contribution was
+therefore not evaluated. Building on that work and other regional studies, this
+study uses publicly available geoscience
 data, alongside reviewed deposit and drillhole labels, to assess a broader
 camp-scale area. It examines predictor-group performance and label
 sensitivity and develops target screens for geological review. This is a
