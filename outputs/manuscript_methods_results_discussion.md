@@ -442,10 +442,18 @@ standardization. Principal component analysis (PCA) and factor analysis
 were fitted to the 1,724 complete core-element station compositions after
 the replacement described above, without imputing the six sparse elements.
 Reported zeros replaced for this analysis should not be interpreted as
-confirmed detections. Four principal components and four factors
-were then projected onto the interpolated core-element grid. These eight
-derived layers, together with the 11 individual-element layers, formed the
-19 geochemical predictors. Interpolation and geochemical transformations
+confirmed detections. To project the fitted models onto the grid, each
+interpolated log10 element value was first back-transformed by raising 10
+to that value. At each cell with all 11 core-element values, the natural
+logarithm of each back-transformed value was centred by subtracting the
+mean of the 11 natural-log values for that cell. The resulting CLR values
+were standardized using the element-specific means and standard
+deviations fitted to the CLR-transformed station compositions. The
+previously fitted PCA and factor-analysis models were then applied to
+these standardized grid values to obtain four component scores and four
+factor scores per cell. These eight derived layers, together with the 11
+individual-element layers, formed the 19 geochemical predictors.
+Interpolation and geochemical transformations
 were fitted using the full available survey for the primary analyses. In
 the resulting full-survey core rasters, all 19 geochemical predictors were
 present at every study cell; this reflects interpolated coverage, not direct
