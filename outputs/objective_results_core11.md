@@ -9,6 +9,32 @@ proxy negatives. The integrated models use 45 predictors: 18 geophysical,
 variables. The core elements are Ag, As, Ba, Co, Cu, Fe, Mo, Ni, Pb, Sb and
 Zn. Six sparse elements are excluded.
 
+The study inventory includes 1,981 till stations with 17 available
+elements and 11 supplied gravity, magnetic and radiometric layers. Seven
+additional gravity and magnetic derivatives bring the geophysical
+predictor count to 18. Electromagnetic data were excluded because of
+concern that conductive Carboniferous sedimentary rocks may obscure
+underlying responses; their contribution was not evaluated. The 274
+occurrence records were reserved for contextual review, not model training
+or independent validation.
+
+The six sparser elements (Bi, Cd, In, Mn, Sn and Tl) were omitted from the
+principal core-feature models because of coverage and interpolation
+support, not because they were shown to be geologically uninformative.
+Core-element grids were interpolated in log10 space. For PCA/FA, 1,724
+complete station compositions were CLR-transformed using natural logs and
+standardized before fitting. At each complete grid cell, the interpolated
+log10 values were back-transformed, CLR-transformed across the 11 elements
+and standardized using the station-fitted means and standard deviations;
+the fitted PCA/FA models then produced four component and four factor
+scores. This primary preprocessing used the full available survey.
+[Preprocessing summary](geochem_features/geochem_preprocessing_summary.csv);
+[PCA coefficients and factor loadings](geochem_features/geochem_core11_clr_loadings.csv).
+PC1 contrasts positive As, Cu, Sb and Zn coefficients with negative Ni,
+Ba, Fe and Ag coefficients. FA3 has a strong positive As loading and a
+negative Ni loading. These describe fitted multielement patterns, not
+element–component correlations or established geological causes.
+
 The primary spatial assessment uses five coordinate-based, 5 km
 cluster-preserving folds. Their positive/negative counts are 3/14, 3/13,
 7/13, 18/18 and 14/25. Inner tuning considers four parameter combinations
@@ -17,6 +43,12 @@ are not an untouched independent test. Full-survey interpolation and
 globally fitted geochemical transformations are shared across folds except
 in the separate withheld-region experiment. Folds with few deposits produce
 unstable metrics.
+
+The editable [fold visualization](spatial_fold_visualization/spatial_validation_folds.gpkg)
+contains the actual labelled-point assignments. Its illustrative polygons
+assign each 100 m study cell to its nearest labelled point's fold; these
+boundaries were not used to construct the validation folds or train the
+models.
 
 Final maps are fitted to all 128 labels. Their scores are relative scores,
 not calibrated probabilities, and proxy negatives do not prove absence of
@@ -101,30 +133,64 @@ external test.
 
 ## Objective 2: Identify variables contributing to predictions
 
+### Held-out permutation importance
+
 Permutation importance is the mean decrease in held-out fold ROC-AUC after
 permuting one feature ten times per fold. Fold ranges are the minimum and
 maximum of the five fold-mean decreases. A negative decrease means that
 permutation improved that fold's score.
 
-| Model | Feature | Mean ROC-AUC decrease | Fold range | Positive folds |
-|---|---|---:|---:|---:|
-| RF | `mag_fvd` | 0.055 | −0.010–0.140 | 4/5 |
-| RF | `gra_txz_bmc` | 0.040 | 0.002–0.072 | 5/5 |
-| RF | `geochem_pca_pc1` | 0.020 | 0.001–0.036 | 5/5 |
-| RF | `fault_density_2km` | 0.018 | −0.015–0.086 | 3/5 |
-| RF | `dist_faults_m` | 0.017 | −0.011–0.090 | 3/5 |
-| XGBoost | `gra_txz_bmc` | 0.065 | 0.001–0.146 | 5/5 |
-| XGBoost | `geochem_pca_pc1` | 0.057 | 0.013–0.141 | 5/5 |
-| XGBoost | `fault_density_2km` | 0.054 | −0.000–0.202 | 4/5 |
-| XGBoost | `gra_rtz_bmc` | 0.050 | −0.078–0.155 | 4/5 |
-| XGBoost | `mag_rmi_bmc` | 0.035 | −0.007–0.143 | 4/5 |
+| Rank | RF feature | Mean ROC-AUC decrease | XGBoost feature | Mean ROC-AUC decrease |
+|---:|---|---:|---|---:|
+| 1 | `mag_fvd` | 0.0547 | `gra_txz_bmc` | 0.0646 |
+| 2 | `gra_txz_bmc` | 0.0402 | `geochem_pca_pc1` | 0.0565 |
+| 3 | `geochem_pca_pc1` | 0.0199 | `fault_density_2km` | 0.0545 |
+| 4 | `fault_density_2km` | 0.0176 | `gra_rtz_bmc` | 0.0496 |
+| 5 | `dist_faults_m` | 0.0169 | `mag_rmi_bmc` | 0.0352 |
+| 6 | `gra_rtz_bmc` | 0.0159 | `geochem_mo_ppm_log10_idw` | 0.0309 |
+| 7 | `geochem_pb_ppm_log10_idw` | 0.0158 | `mag_fvd` | 0.0288 |
+| 8 | `rad_u_bmc` | 0.0141 | `geochem_fa_factor3` | 0.0281 |
+| 9 | `mag_thg` | 0.0133 | `rad_u_bmc` | 0.0246 |
+| 10 | `geochem_ag_ppm_log10_idw` | 0.0115 | `geochem_ag_ppm_log10_idw` | 0.0225 |
 
 `gra_txz_bmc` and `geochem_pca_pc1` show positive mean importance in all
 five folds for both models. `mag_fvd` has the largest RF mean decrease.
+Fold-mean decreases ranged from −0.010 to 0.140 for RF `mag_fvd` and from
+0.001 to 0.146 for XGBoost `gra_txz_bmc`.
 These are measures of marginal model reliance, not causal effects or proof
 of independent geological importance. Correlated features can share or mask
 importance; permutations can also create unrealistic combinations.
 [Full importance table](nested_predictor_groups_core11/permutation_importance_summary.csv).
+
+### Final-model SHAP
+
+Interventional TreeSHAP was calculated for the positive-class model score
+at all 128 training locations, using those same imputed locations as the
+background. Mean absolute SHAP measures the magnitude of contributions
+relative to that background, not their direction.
+
+| Rank | RF feature | Mean absolute SHAP | XGBoost feature | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `mag_fvd` | 0.0392 | `geochem_pca_pc1` | 0.0532 |
+| 2 | `geochem_ni_ppm_log10_idw` | 0.0369 | `geochem_ni_ppm_log10_idw` | 0.0513 |
+| 3 | `gra_txz_bmc` | 0.0358 | `geochem_fa_factor3` | 0.0486 |
+| 4 | `geochem_pca_pc1` | 0.0255 | `fault_density_2km` | 0.0452 |
+| 5 | `geochem_mo_ppm_log10_idw` | 0.0242 | `gra_rtz_bmc` | 0.0409 |
+| 6 | `geochem_fa_factor2` | 0.0228 | `mag_rmi_bmc` | 0.0380 |
+| 7 | `mag_tdr_radians` | 0.0211 | `geochem_zn_ppm_log10_idw` | 0.0362 |
+| 8 | `mag_rmi_bmc` | 0.0178 | `mag_tdr_radians` | 0.0353 |
+| 9 | `geochem_pca_pc4` | 0.0158 | `gra_txz_bmc` | 0.0353 |
+| 10 | `mag_thg` | 0.0139 | `geochem_mo_ppm_log10_idw` | 0.0306 |
+
+These are explanations of the final models on the labelled training
+sample, not held-out importance, study-grid-wide importance or causal
+effects. Rankings use unrounded values, so rounded values may appear tied.
+For example, nickel ranked second by SHAP for both final models, but was not
+in either top 10 held-out permutation ranking; its mean RF permutation
+importance was −0.0283. These methods use different models and samples and
+measure different quantities; the discrepancy alone does not establish
+why nickel was influential or its reliability for exploration.
+[Full SHAP summary](core11_final_model_shap/feature_importance.csv).
 
 ## Objective 3: Characterize proxy-negative distribution and removal sensitivity
 
@@ -244,9 +310,11 @@ membership are available in the linked tables.
 | 210 | 0.52 | 2.83 | California Lake Group | 0 | 0 |
 | 298 | 0.50 | 5.49 | Fournier Group | 0 | 0 |
 
-Three zones intersect occurrence records and 11 intersect till stations.
-Occurrence names or unmatched records do not establish VMS type or
-independence. Till counts describe direct station locations, not the
+Three zones intersect previously inspected occurrence records and 11
+intersect till stations. The occurrence intersections provide geological
+context, not independent validation or confirmation of VMS mineralization;
+their deposit types and independence require further verification. Till
+counts describe direct station locations, not the
 zone-wide support of interpolated predictors; reported zeros can be censored.
 Geology and structure were model inputs, so geological consistency is
 context, not independent confirmation.
@@ -265,3 +333,6 @@ provide an independently validated regional success rate. The strongest next
 evidence would be a genuinely independent, preferably spatially and
 temporally separated validation dataset and targeted geological,
 geochemical or drilling follow-up, with outcomes not used in development.
+Further work could also assess fold-isolated geochemical processing and
+broader spatial tuning, and improve coverage of the six sparse elements;
+these internal improvements do not replace independent validation.
