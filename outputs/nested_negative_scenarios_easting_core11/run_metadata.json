@@ -1,0 +1,7 @@
+{
+  "fold_scheme": "easting-quantile",
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "scenario3_generated_negative_size": "matched to reviewed negatives available in the corresponding fit split",
+  "easting_validation": "Five geographic easting-quantile bands; training labels retained in other bands. Scenario 3 candidate cells exclude the held-out easting band and 5 km around held-out labels."
+}

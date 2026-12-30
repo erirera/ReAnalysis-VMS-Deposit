@@ -131,6 +131,86 @@ ratio is not regional prevalence. Report fold-wise variability and avoid
 presenting these estimates as an untouched independent test. Results and
 inner-fold membership are saved to `outputs/nested_spatial_tuning/`.
 
+The primary nested-tuned workflow above is unchanged. To additionally tune
+the Scenario 1 and Scenario 3 negative strategies, run
+`python pipeline/04_training/nested_negative_scenario_tuning.py`. Each
+scenario uses the same five primary outer spatial folds and four inner
+coordinate-only folds. Scenario 1 trains on the reviewed negatives retained
+in each training split. Scenario 3 creates a fresh matched-size sample of
+complete-case, high-Mahalanobis-distance grid negatives inside each training
+split; its covariance is fit only to training deposits, and candidate cells
+are excluded if labelled or within 5 km of either the inner or outer
+validation locations. Both scenarios are evaluated against the same held-out
+deposit and reviewed-drillhole labels. After outer-fold evaluation, each
+scenario is tuned on all labels and refit to create separate full-data RF and
+XGBoost score rasters and model files.
+
+Outputs are saved under `outputs/nested_negative_scenarios_core11/`, including
+outer-fold metrics and predictions, inner-tuning records, selected Scenario 3
+negative-cell coordinates, inner-fold memberships, final tuning metrics, and
+scenario-specific final models. The Scenario 3 final map uses one reproducible
+sample of 83 generated negatives. These analyses reuse previously explored
+folds and full-survey geochemistry; outer-fold metrics are exploratory, not
+untouched external validation. Scores are relative and uncalibrated, and
+generated negatives do not establish that a cell is truly unmineralized.
+
+To make the corresponding geographic easting-band Scenario 1 and Scenario 3
+fits, run:
+
+```
+python pipeline/04_training/nested_negative_scenario_tuning.py --fold-scheme easting-quantile
+```
+
+This uses the five existing west-to-east quantile bands as outer validation
+folds. Scenario 3 candidate cells exclude the full held-out band, all labelled
+cells, and cells within 5 km of held-out labels. The inner tuning folds remain
+coordinate-derived spatial folds within each outer training set. Outputs are
+separate under `outputs/nested_negative_scenarios_easting_core11/`.
+
+The three-case comparison uses the existing primary core11 final models plus
+these easting-tuned Scenario 1 and Scenario 3 full-data refits. Generate
+top-10-feature TreeSHAP explanations and a common nested-metric summary with:
+
+```
+python pipeline/04_training/explain_nested_model_comparison.py
+```
+
+This writes `nested_tuning_comparison.csv` and per-case SHAP plots, ranked
+feature tables, and point contributions under `outputs/nested_model_comparison/`.
+Top features are ranked by mean absolute SHAP on each model's own training
+locations. These are fitted-model explanations, not causal effects or
+independent validation. The prospectivity maps are the primary maps under
+`outputs/preliminary_prospectivity_maps_core11/` and the two easting-scenario
+maps under `outputs/nested_negative_scenarios_easting_core11/final_models/`.
+
+Export the per-model target GeoPackages for each case with:
+
+```
+python pipeline/04_training/export_model_targets.py --model-dir outputs/preliminary_prospectivity_maps_core11 --output-dir outputs/nested_model_comparison/primary/target_layers
+python pipeline/04_training/export_model_targets.py --model-dir outputs/nested_negative_scenarios_easting_core11/final_models/scenario1 --output-dir outputs/nested_model_comparison/scenario1_easting/target_layers
+python pipeline/04_training/export_model_targets.py --model-dir outputs/nested_negative_scenarios_easting_core11/final_models/scenario3 --output-dir outputs/nested_model_comparison/scenario3_easting/target_layers
+```
+
+Each case gets separate `RF_targets.gpkg` and `XGBoost_targets.gpkg` files
+with top-10%, top-20%, and top-30% layers, using the existing full-study
+quantile and four-neighbour zone rules. These target layers are exploratory
+screens, not confirmed discoveries or independent validation.
+
+To calculate comparable held-out deposit capture for the primary and both
+nested easting cases, run:
+
+```
+python pipeline/04_training/assess_nested_scenario_capture.py
+```
+
+The assessment rebuilds each outer-fold model, verifies its held-out
+predictions against the saved fold results, and checks that primary capture
+reproduces the existing assessment. It reports pooled capture at whole-grid
+top-10%, top-20% and top-30% cutoffs plus fold ranges in
+`outputs/nested_model_comparison/success_rates/`. The easting-fold estimates
+do not enforce a 5 km separation between reviewed training and validation
+labels and are not directly comparable to the primary spatial-fold estimates.
+
 `python pipeline/04_training/nested_predictor_groups.py` applies the same
 limited inner-fold ROC-AUC search to the five predictor groups using the
 primary spatial folds. It saves inner tuning, outer-fold metrics, predictions,

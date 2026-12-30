@@ -1,0 +1,44 @@
+{
+  "case": "scenario3_easting",
+  "status": "Training-location explanations for the full-data fitted map models",
+  "method": "Interventional TreeSHAP with each case's imputed labelled training locations as background",
+  "interpretation": "SHAP values explain model scores; they are not causal or independent validation.",
+  "models": {
+    "random_forest": {
+      "top_features": [
+        "geochem_zn_ppm_log10_idw",
+        "rad_th_bmc",
+        "rad_thk_bmc",
+        "gra_rtz_bmc_analytical_signal",
+        "geol_is_vms_host_group",
+        "gra_tzz_bmc",
+        "mag_tdr_radians",
+        "geochem_pca_pc1",
+        "rad_uk_bmc",
+        "geochem_sb_ppm_log10_idw"
+      ],
+      "baseline_score": 0.37495769851380406,
+      "max_additivity_error": 1.096798474264915e-08,
+      "explained_locations": 128,
+      "score_scale": "positive-class model output; not calibrated"
+    },
+    "xgboost": {
+      "top_features": [
+        "geochem_zn_ppm_log10_idw",
+        "rad_th_bmc",
+        "rad_uk_bmc",
+        "gra_rtz_bmc_analytical_signal",
+        "geochem_pca_pc1",
+        "geol_is_vms_host_group",
+        "mag_tdr_radians",
+        "mag_fvd",
+        "geochem_ni_ppm_log10_idw",
+        "gra_txz_bmc"
+      ],
+      "baseline_score": 0.35715589947133464,
+      "max_additivity_error": 9.204512463334424e-08,
+      "explained_locations": 128,
+      "score_scale": "positive-class model output; not calibrated"
+    }
+  }
+}

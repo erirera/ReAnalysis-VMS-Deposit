@@ -24,6 +24,8 @@
   "pipeline/04_training/test_negative_label_sensitivity.py::test_models_fit_with_training_missingness[random_forest]",
   "pipeline/04_training/test_negative_label_sensitivity.py::test_models_fit_with_training_missingness[xgboost]",
   "pipeline/04_training/test_negative_label_sensitivity.py::test_removal_preserves_positives_and_validation_and_is_nested",
+  "pipeline/04_training/test_nested_negative_scenario_tuning.py::test_scenario1_keeps_the_reviewed_training_rows",
+  "pipeline/04_training/test_nested_negative_scenario_tuning.py::test_scenario3_samples_complete_negatives_outside_validation_buffer",
   "pipeline/04_training/test_nested_predictor_groups.py::test_held_out_importance_identifies_predictive_column",
   "pipeline/04_training/test_nested_predictor_groups.py::test_held_out_importance_keeps_repeats_and_is_reproducible",
   "pipeline/04_training/test_nested_predictor_groups.py::test_held_out_importance_rejects_mismatched_names_or_one_class",
