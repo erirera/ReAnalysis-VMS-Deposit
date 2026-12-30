@@ -39,12 +39,15 @@ yielded between zero and 30 zones per scenario.
 Target zones require geological review and verification.
 The results demonstrate an exploratory framework for integrating regional
 data and organizing exploration follow-up, rather than independently
-verified discoveries. Small, previously inspected spatial folds,
-proxy-negative uncertainty and full-survey geochemical preprocessing limit
+verified discoveries. Full-survey geochemical preprocessing shared
+predictor information across folds, although no direct use of held-out
+class labels in classifier fitting was identified. Interpretation depends
+on survey availability at prediction time. Small, previously inspected
+folds, spatial dependence and proxy-negative uncertainty further limit
 generalization. Final-map scores are uncalibrated, and feature importance
-does not establish causation. Independent deposit or drilling outcomes are
-needed to assess predictive performance and the value of prioritized
-targets.
+does not establish causation. Future work should assess fold-isolated
+processing where appropriate and evaluate prioritized targets using
+independent deposit or drilling outcomes.
 
 **Keywords:** Mineral prospectivity mapping; Volcanogenic massive sulphide;
 Bathurst Mining Camp; Machine learning; Till geochemistry; Spatial

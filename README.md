@@ -315,6 +315,20 @@ fixed models, ten selections and fold-map capture procedure are used.
 
 Results and fold diagnostics are saved separately under
 `outputs/negative_strategy_scenario{2,3,4}_easting_quantile_core11/`.
+Export the shared geographic validation bands as polygons with:
+
+```
+python pipeline/04_training/export_easting_fold_polygons.py
+```
+
+The resulting `outputs/easting_quantile_folds.gpkg` has five features in
+`easting_quantile_folds`, numbered 0–4 from west to east and clipped to the
+study boundary. Attributes include the easting bounds and validation-label
+counts. Adjacent polygons share their boundary lines; for a point exactly on
+an internal boundary, use the saved fold assignments or the easting rule
+(ties belong to the lower band), rather than polygon intersection alone.
+The exporter checks the saved Scenario 3 assignments and boundaries against
+the current labelled dataset and will not overwrite an existing GeoPackage.
 Full-data fits remain independent of fold assignment and do not replace the
 primary tuned final maps. Comparisons are exploratory: the folds have
 different validation samples and class proportions, and training and
