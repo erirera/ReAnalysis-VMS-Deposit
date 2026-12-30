@@ -39,6 +39,18 @@ SCENARIO3_OUT_DIR = ROOT / "outputs" / "negative_strategy_scenario3_core11"
 SCENARIO4_OUT_DIR = ROOT / "outputs" / "negative_strategy_scenario4_core11"
 
 
+def easting_quantile_folds(eastings: np.ndarray, n_folds: int = 5) -> tuple[np.ndarray, np.ndarray]:
+    """Assign easting quantile bands without splitting tied coordinates."""
+    eastings = np.asarray(eastings, dtype=float)
+    if eastings.ndim != 1 or len(eastings) < n_folds or n_folds < 2 or not np.isfinite(eastings).all():
+        raise ValueError("Need finite easting coordinates for at least two nonempty folds.")
+    boundaries = np.quantile(eastings, np.arange(1, n_folds) / n_folds)
+    folds = np.searchsorted(boundaries, eastings, side="left")
+    if len(np.unique(boundaries)) != n_folds - 1 or len(np.unique(folds)) != n_folds:
+        raise ValueError("Easting quantiles cannot produce the requested nonempty folds without splitting ties.")
+    return folds, boundaries
+
+
 def eligible_cells(
     grid_coords: np.ndarray,
     label_indices: np.ndarray,
@@ -205,9 +217,12 @@ def geological_coverage(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", choices=("2", "3", "4"), default="2")
+    parser.add_argument("--fold-scheme", choices=("spatial", "easting-quantile"), default="spatial")
     args = parser.parse_args()
     scenario_name = f"scenario{args.scenario}"
     out_dir = {"2": OUT_DIR, "3": SCENARIO3_OUT_DIR, "4": SCENARIO4_OUT_DIR}[args.scenario]
+    if args.fold_scheme == "easting-quantile":
+        out_dir = ROOT / "outputs" / f"negative_strategy_scenario{args.scenario}_easting_quantile_core11"
     selector = dissimilar_candidates if args.scenario == "2" else mahalanobis_candidates
     score_column = "mean_cosine_similarity" if args.scenario == "2" else "mahalanobis_distance"
     specs = select_features(FEATURE_RASTERS, "core11")
@@ -218,7 +233,11 @@ def main() -> None:
     frame = pd.read_parquet(DATASET_DIR / "labelled_feature_matrix.parquet")
     coords = frame[["x", "y"]].to_numpy(dtype=float)
     labels = frame["label"].to_numpy()
-    folds = frame["spatial_fold"].to_numpy()
+    boundaries = None
+    if args.fold_scheme == "easting-quantile":
+        folds, boundaries = easting_quantile_folds(coords[:, 0])
+    else:
+        folds = frame["spatial_fold"].to_numpy()
     X = frame[names].to_numpy(dtype=np.float32)
     if (frame["point_id"].duplicated().any() or set(labels) != {0, 1}
             or set(folds) != set(range(5)) or not np.isfinite(coords).all() or np.isinf(X).any()):
@@ -244,18 +263,42 @@ def main() -> None:
     rows, cols = np.nonzero(study)
     xs, ys = xy(profile["transform"], rows, cols, offset="center")
     grid_coords = np.column_stack((xs, ys))
+    grid_folds = np.searchsorted(boundaries, grid_coords[:, 0], side="left") if boundaries is not None else None
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    if boundaries is not None:
+        frame[["point_id", "label", "x", "y", "spatial_fold", "spatial_cluster_5km"]].assign(
+            easting_quantile_fold=folds
+        ).to_csv(out_dir / "fold_assignments.csv", index=False)
+        fold_diagnostics = []
+        for fold in range(5):
+            val = folds == fold
+            train = ~val
+            nearest = cKDTree(coords[val]).query(coords[train])[0]
+            fold_diagnostics.append({
+                "fold": fold, "validation_total": int(val.sum()),
+                "validation_positive": int((val & (labels == 1)).sum()),
+                "validation_negative": int((val & (labels == 0)).sum()),
+                "training_total": int(train.sum()),
+                "training_positive": int((train & (labels == 1)).sum()),
+                "training_negative": int((train & (labels == 0)).sum()),
+                "min_train_validation_distance_m": float(nearest.min()),
+                "training_labels_within_5km": int((nearest <= SPATIAL_CV_BUFFER_M).sum()),
+            })
+        pd.DataFrame(fold_diagnostics).to_csv(out_dir / "fold_diagnostics.csv", index=False)
     metrics, captures, point_scores, selections, diagnostics = [], [], [], [], []
     for fold in range(5):
         val = folds == fold
-        train = buffered_training_mask(coords, folds, fold, SPATIAL_CV_BUFFER_M)
+        train = (~val if boundaries is not None else
+                 buffered_training_mask(coords, folds, fold, SPATIAL_CV_BUFFER_M))
         if set(labels[train]) != {0, 1} or set(labels[val]) != {0, 1}:
             raise ValueError(f"Fold {fold} requires both classes in training and validation.")
         positive = train & (labels == 1)
         n_pos = int(positive.sum())
         n_neg = int((train & (labels == 0)).sum())
         eligible, val_distance = eligible_cells(grid_coords, label_indices, coords[val], SPATIAL_CV_BUFFER_M)
+        if grid_folds is not None:
+            eligible &= grid_folds != fold
         candidates, selection_scores, info = selector(grid, eligible, X[positive])
         diagnostics.append({"fold": fold, **info})
         baseline = {}
@@ -403,6 +446,21 @@ def main() -> None:
         "limitations": "Exploratory previously inspected folds; small sample; pseudo-negatives do not establish absence; full-survey geochemistry and globally fitted transformations; full-data maps are not independent validation or calibrated probabilities.",
         "reference": "Parsa and Cumani (2025), https://doi.org/10.1007/s11053-025-10468-z",
     }
+    if boundaries is not None:
+        metadata["fold_scheme"] = "Five sample-easting quantile bands; boundary ties assigned to the lower band."
+        metadata["easting_boundaries"] = boundaries.tolist()
+        metadata["eligibility"] = (
+            "All labelled cells, the entire held-out easting band, and cells within 5 km of a held-out "
+            "label are excluded from generated training candidates."
+        )
+        metadata["validation"] = (
+            "Identical held-out deposits and reviewed proxy negatives in the easting-quantile folds "
+            "for all scenarios; all labelled locations in the other four bands are retained for training."
+        )
+        metadata["limitations"] += (
+            " Adjacent bands do not enforce a minimum training-to-validation distance; "
+            "5 km spatial clusters can be split. Candidate regions also differ from the original fold scheme."
+        )
     if args.scenario in ("3", "4"):
         metadata["description"] = f"Scenario {args.scenario} Mahalanobis-based proxy negatives versus scenario 1 reviewed drillholes"
         metadata["selection"] = (

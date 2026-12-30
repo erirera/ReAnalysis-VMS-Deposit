@@ -292,6 +292,73 @@ to label composition. The complete-case geographic bias, small inspected
 folds, proxy-negative uncertainty and full-survey geochemical transformations
 also remain limitations.
 
+### Easting-quantile fold sensitivity for Scenarios 1–4
+
+Run each of the following to repeat the fixed-model scenario comparisons
+with five sample-easting quantile bands:
+
+```
+python pipeline/04_training/compare_negative_strategies.py --scenario 2 --fold-scheme easting-quantile
+python pipeline/04_training/compare_negative_strategies.py --scenario 3 --fold-scheme easting-quantile
+python pipeline/04_training/compare_negative_strategies.py --scenario 4 --fold-scheme easting-quantile
+```
+
+Each command includes the same Scenario 1 reviewed-negative baseline.
+Quantile boundaries are fitted to the 128 labelled locations; ties at a
+boundary belong to the lower band. All four other bands' labelled samples
+train the model. Unlike the primary folds, these bands do not preserve 5 km
+clusters or guarantee any minimum distance between training and validation
+labels. For generated negatives, the held-out band, all labelled cells and
+the existing 5 km buffer around held-out labels are excluded; candidate
+regions therefore also differ from the original-fold experiment. The same
+fixed models, ten selections and fold-map capture procedure are used.
+
+Results and fold diagnostics are saved separately under
+`outputs/negative_strategy_scenario{2,3,4}_easting_quantile_core11/`.
+Full-data fits remain independent of fold assignment and do not replace the
+primary tuned final maps. Comparisons are exploratory: the folds have
+different validation samples and class proportions, and training and
+validation locations may be close across an easting boundary.
+
+| Negative strategy | RF ROC-AUC | XGBoost ROC-AUC | RF capture at 20% | XGBoost capture at 20% |
+|---|---:|---:|---:|---:|
+| 1: reviewed drillholes | 0.735 | 0.704 | 62.2% | 60.0% |
+| 2: cosine | 0.619 | 0.606 | 60.9% | 55.8% |
+| 3: Mahalanobis | 0.671 | 0.659 | 70.7% | 64.7% |
+| 4: reviewed + Mahalanobis | 0.712 | 0.678 | 68.9% | 61.1% |
+
+ROC-AUC is the unweighted mean across folds, averaged across ten selections
+for Scenarios 2–4. Capture pools held-out deposits across five separate
+fold-specific maps at each map's nominal top 20%, then averages the ten
+selection repeats; cutoff ties are included. The closest training and
+validation labels are about 428 m apart, so stronger spatial dependence is
+possible than with the original 5 km-separated labels. In Scenario 2, 2,231
+of 3,320 selected training-cell instances (67.2%) have missing predictors.
+The complete-case generated samples in Scenarios 3 and 4 have none, but
+still exclude cells with incomplete predictors. Differences from the
+original-fold results cannot be attributed to fold geometry alone because
+held-out labels, training-to-validation separation and generated-candidate
+regions all change.
+
+### Full-data maps for Scenarios 1 and 3
+
+Run `python pipeline/04_training/build_negative_strategy_maps.py` to generate
+separate fixed-model Random Forest and XGBoost maps for both scenarios in
+`outputs/scenario1_scenario3_fixed_maps_core11/`. Each map is supplied as
+a georeferenced GeoTIFF and a PNG. The output also records the 83 generated
+Scenario 3 cells, selection diagnostics, model provenance and map summaries.
+
+Scenario 1 uses all 45 deposits and 83 reviewed drillholes; Scenario 3 uses
+all 45 deposits and one reproducible sample of 83 complete-case
+Mahalanobis-selected cells (seed 42). Both use the same fixed model settings
+as the easting-quantile sensitivity table, rather than the tuned settings of
+the primary final maps. The Scenario 3 full-data scores reproduce those
+already saved by the scenario comparison. The easting-quantile folds are
+used for evaluation, not to assign pixels in these full-data maps. The
+maps are relative, uncalibrated scores; their training deposits are not
+independent validation, and raw scores are not necessarily comparable
+across models. Previously generated maps are not replaced.
+
 ## Exploratory predictor-group comparison
 
 Run `python pipeline/04_training/compare_predictor_groups.py` to compare
@@ -473,5 +540,22 @@ attributes include area, both model scores and distances to known deposits;
 `zone_id` is unique within each layer only. The layers are nested and use
 all-label training models; they are exploratory, not confirmed discoveries or
 independent validation. The exporter refuses to overwrite existing files.
+
+For the fixed-model Scenario 1 and Scenario 3 maps, run:
+
+```
+python pipeline/04_training/export_model_targets.py --scenario 1
+python pipeline/04_training/export_model_targets.py --scenario 3
+```
+
+The same per-model top-10%, top-20% and top-30% rules are used. Each
+scenario gets its own `RF_targets.gpkg`, `XGBoost_targets.gpkg`,
+`summary.csv` and `metadata.json` under
+`outputs/scenario1_scenario3_fixed_maps_core11/scenario1_targets/` or
+`outputs/scenario1_scenario3_fixed_maps_core11/scenario3_targets/`.
+These use the corresponding fixed-model full-data maps, not the primary
+tuned maps or individual easting-fold maps. They are exploratory screens;
+training deposits and high scores are not independent validation or proof
+of mineralization. Existing target files are not overwritten.
 
 See [LICENSE](LICENSE) for licensing details.

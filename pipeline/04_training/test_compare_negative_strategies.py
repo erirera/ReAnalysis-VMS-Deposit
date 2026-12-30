@@ -7,10 +7,29 @@ from sklearn.preprocessing import MinMaxScaler, StandardScaler
 from sklearn.metrics.pairwise import cosine_similarity
 
 from compare_negative_strategies import (
-    combine_negative_sources, dissimilar_candidates, eligible_cells, geological_coverage,
+    combine_negative_sources, dissimilar_candidates, easting_quantile_folds, eligible_cells, geological_coverage,
     mahalanobis_candidates, sample_candidates,
 )
 from negative_label_sensitivity import make_model
+
+
+def test_easting_quantile_folds_are_ordered_and_group_tied_eastings():
+    eastings = np.array([4., 1., 3., 2., 2., 5., 6., 7., 8., 9.])
+    folds, boundaries = easting_quantile_folds(eastings, n_folds=5)
+    np.testing.assert_array_equal(folds, np.searchsorted(boundaries, eastings, side="left"))
+    assert set(folds) == set(range(5))
+    assert folds[3] == folds[4]
+    assert np.all(np.diff(folds[np.argsort(eastings)]) >= 0)
+    np.testing.assert_array_equal(
+        np.searchsorted(boundaries, boundaries, side="left"), np.arange(4)
+    )
+
+
+def test_easting_quantiles_reject_nonfinite_and_unsplittable_inputs():
+    with pytest.raises(ValueError, match="finite easting"):
+        easting_quantile_folds(np.array([1., 2., np.nan, 4., 5.]))
+    with pytest.raises(ValueError, match="without splitting ties"):
+        easting_quantile_folds(np.ones(10))
 
 
 def test_dissimilarity_uses_mean_cosine_after_training_region_preprocessing():

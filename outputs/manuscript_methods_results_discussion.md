@@ -17,9 +17,10 @@ models were assessed using five spatial folds and a limited nested
 hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
 Predictor-group comparisons, held-out permutation importance, proxy-negative
-removal and selection experiments, and geochemical-availability sensitivity
-analyses were undertaken. Final models fitted to the reviewed labels were
-interpreted using SHAP and used to identify shared target zones.
+removal and selection experiments, an alternative spatial partition, and
+geochemical-availability sensitivity analyses were undertaken. Final models
+fitted to the reviewed labels were interpreted using SHAP and used to
+identify shared target zones.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
@@ -27,14 +28,13 @@ respectively. Combining geophysics and geochemistry did not consistently
 improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
-Negative-label selection produced model- and metric-dependent changes in
-fixed-model performance; generated negatives also introduced missing-data
-and spatial-coverage limitations. Intersections of the final models' top 10%,
-20% and 30% areas
-covered 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the
-study area, respectively. Applying alternative
-minimum-area and distance filters yielded between zero and 30 zones per
-scenario.
+Negative-label selection and the spatial partition produced model- and
+metric-dependent changes in fixed-model performance; generated negatives
+also introduced missing-data and spatial-coverage limitations.
+Intersections of the final models' top 10%, 20% and 30% areas covered
+257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the study
+area, respectively. Applying alternative minimum-area and distance filters
+yielded between zero and 30 zones per scenario.
 
 Target zones require geological review and verification.
 The results demonstrate an exploratory framework for integrating regional
@@ -370,20 +370,23 @@ spatial analyses use full-survey geochemical features; the station-withheld
 sensitivity experiment rebuilds them using permitted stations. Dashed
 feedback indicates that inspected spatial results informed development
 choices. The final models were tuned separately and newly trained on all
-128 labels, not copied or averaged from the outer-fold models. Previously
-inspected folds and training-map targets do not constitute independent
-validation. Sensitivity results inform interpretation and limitations; they
-were not used to retune the final models.
+128 labels, not copied or averaged from the outer-fold models. The
+easting-quantile partition and additional fixed-model Scenario 1 and 3 maps
+are not shown in the figure. Previously inspected folds and training-map
+targets do not constitute independent validation. Sensitivity results inform
+interpretation and limitations; they were not used to retune the final models.
 
 The three analytical branches in Figure 1 address related but distinct
 questions using the same study datasets. The spatial-assessment branch
 examines predictions for labelled locations omitted from each fold's model
 training. The sensitivity branch examines how fixed-model results respond
-to hypothetical changes in training-negative removal or selection and
-geochemical station availability. The final-mapping branch separately tunes models using four
-folds from the full labelled dataset and then trains new RF and XGBoost
-models on all 128 labels. The final maps are not produced by combining the
-outer-fold models.
+to hypothetical changes in training-negative removal or selection, spatial
+partition and geochemical station availability. The primary final-mapping
+branch separately tunes models using four folds from the full labelled
+dataset and then trains new RF and XGBoost models on all 128 labels. The
+primary final maps are not produced by combining the outer-fold models.
+Separate fixed-model Scenario 1 and 3 maps provide an additional exploratory
+comparison; they do not replace the primary maps.
 
 The branches are brought together during interpretation, rather than by
 feeding sensitivity outputs into final-model fitting. Spatial results
@@ -639,12 +642,13 @@ were excluded from generated candidates. This combination retains
 drillhole evidence while adding predictor-space contrast; it also doubles
 the number of training negatives.
 
-Generated candidates excluded all labelled cells and cells within 5 km of
-any held-out label. Selection was performed separately in each fold using
-only its training deposits. Scenarios 2 and 3 matched the 58–70 reviewed
-training negatives available per fold; Scenario 4 added an equal number of
-generated negatives to those reviewed negatives. RF balanced class weights
-and the XGBoost positive-class weight reflected the training class counts.
+For the primary spatial folds, generated candidates excluded all labelled
+cells and cells within 5 km of any held-out label. Selection was performed
+separately in each fold using only its training deposits. Scenarios 2 and 3
+matched the 58–70 reviewed training negatives available per fold; Scenario 4
+added an equal number of generated negatives to those reviewed negatives.
+RF balanced class weights and the XGBoost positive-class weight reflected
+the training class counts.
 Classifier median imputation was fitted using training data for every
 scenario, independently of Scenario 2's selection-stage imputation.
 Ten selections were made for Scenarios 2–4 (seed 42); Scenario 1 was
@@ -656,6 +660,23 @@ range summarize the ten selections, not a single combined map.
 Full-survey interpolation and globally fitted geochemical transformations
 remained shared across folds. These sensitivity models were not retuned and
 did not replace the primary nested-tuned models or final maps.
+
+To examine sensitivity to spatial partitioning, the four negative-label
+strategies were also evaluated using five easting-quantile folds. Boundaries
+were the 20th, 40th, 60th and 80th percentiles of the 128 labelled
+locations' eastings; observations tied at a boundary were assigned to the
+lower-easting band. Each band was held out once, with all labels in the
+other four bands retained for training. In this alternative experiment,
+generated-negative candidates were additionally excluded from the entire
+held-out band, as well as from labelled cells and the 5 km buffers around
+held-out labels. Scenarios 2 and 3 matched the 61–75 reviewed training
+negatives per band; Scenario 4 added an equal number of generated negatives.
+Selection was repeated ten times for Scenarios 2–4 using
+the same fixed model settings, score-based selection procedures and capture
+calculations described above. The same held-out labels were used across all
+four strategies within each band. Unlike the primary folds, the bands
+did not preserve 5 km connected clusters or impose a minimum separation
+between training and validation labels.
 
 A separate geochemical-availability sensitivity analysis assigned till
 stations to the fold of their nearest labelled location. For each validation
@@ -696,6 +717,25 @@ known VMS locations. Thresholds were inclusive. Selected zones were
 characterized using mapped geology and intersecting occurrence and till
 station records. The screens were intended to organize geological review,
 not to establish new deposits.
+
+Two additional full-data fixed-model comparisons mapped Scenarios 1 and 3
+separately for RF and XGBoost. Scenario 1 used all 45 deposits and 83
+reviewed drillholes; Scenario 3 used all 45 deposits and one reproducible
+selection of 83 complete-case Mahalanobis negatives (seed 42). For the
+Scenario 3 selection, the covariance was estimated from the 43 complete
+deposits, although all 45 deposits were used for classifier training.
+These four maps use the fixed-model settings of the sensitivity experiments,
+not the tuned settings of the primary maps. The easting-quantile folds
+assessed the models but did not define the full-data maps.
+
+For each additional map, the top 10%, 20% and 30% of full-study cells were
+selected separately by that model's score quantiles, including ties.
+Four-neighbour connected cells were polygonized into individual-model target
+layers, without area or distance filters. These include both model-only and
+model-shared cells; they are not the shared-zone intersections used for the
+primary shortlist. Scores are uncalibrated and not necessarily comparable
+across models. All mapped deposits were training labels rather than an
+independent evaluation set.
 
 ## 4. Results
 
@@ -869,7 +909,43 @@ missing predictor, but complete-case filtering excluded 112,538 of
 Sheephouse Brook cells. Scenario 4's reviewed negatives and prediction
 cells could still require imputation.
 
-#### 4.3.3. Geochemical coverage and station-availability sensitivity
+#### 4.3.3. Easting-quantile fold sensitivity
+
+The five easting bands contained 25 or 26 validation locations each, but
+their class counts remained uneven: from west to east, deposits and proxy
+negatives numbered 4/22, 7/18, 18/8, 6/19 and 10/16. The closest training
+and validation labels were approximately 428 m apart. Thus the bands provided
+different geographic holdouts but did not preserve the primary folds' 5 km
+label separation.
+
+Under this partition, Scenario 1 had the highest mean ROC-AUC for both
+models, whereas Scenario 3 had the highest mean held-out deposit capture
+at the nominal top 20% (Table 4b). Scenario 2's selected training cells had
+at least one missing predictor in 2,231 of 3,320 instances (67.2%);
+generated Scenario 3 and 4 negatives had none because of complete-case
+selection. These instance counts do not represent unique cells.
+
+**Table 4b.** Fixed-model negative-label sensitivity using easting-quantile
+folds. ROC-AUC and AP are unweighted five-fold means, averaged over ten
+selections for Scenarios 2–4. ROC-AUC ranges are minima and maxima of
+repeat-level five-fold means. Capture is the percentage of 45 held-out
+deposits pooled across five separate fold-specific maps at each map's
+nominal top 20%, averaged across selections; its range is across selections.
+Scenario 1 is unchanged across repeats. Ties at area cutoffs are included.
+These ranges describe selection variability, not confidence intervals.
+
+| Training-negative strategy | Model | Mean ROC-AUC (repeat range) | Mean AP | Mean capture % (repeat range) |
+|---|---|---:|---:|---:|
+| 1: reviewed drillholes | RF | 0.735 (0.735–0.735) | 0.629 | 62.2 (62.2–62.2) |
+| 1: reviewed drillholes | XGBoost | 0.704 (0.704–0.704) | 0.572 | 60.0 (60.0–60.0) |
+| 2: cosine dissimilarity | RF | 0.619 (0.582–0.639) | 0.548 | 60.9 (55.6–64.4) |
+| 2: cosine dissimilarity | XGBoost | 0.606 (0.566–0.652) | 0.494 | 55.8 (46.7–62.2) |
+| 3: Mahalanobis distance | RF | 0.671 (0.635–0.694) | 0.527 | 70.7 (66.7–75.6) |
+| 3: Mahalanobis distance | XGBoost | 0.659 (0.612–0.712) | 0.528 | 64.7 (55.6–73.3) |
+| 4: reviewed + Mahalanobis | RF | 0.712 (0.696–0.729) | 0.601 | 68.9 (62.2–73.3) |
+| 4: reviewed + Mahalanobis | XGBoost | 0.678 (0.647–0.719) | 0.553 | 61.1 (57.8–66.7) |
+
+#### 4.3.4. Geochemical coverage and station-availability sensitivity
 
 In the full-survey study grid, 223,663 of 389,333 cells (57.4%) lacked at
 least one of the six sparse-element predictors in the 17-element raster
@@ -929,6 +1005,24 @@ area and minimum distance from a known deposit.
 | 2 | 0.5 | 10 | 31.75 |
 | 2 | 2 | 9 | 29.53 |
 | 2 | 5 | 0 | 0.00 |
+
+The additional fixed-model Scenario 1 and 3 maps yielded the individual-model
+target zones in Table 5a. The nominal top-10%, top-20% and top-30% layers
+covered approximately 389.34, 778.67 and 1,168.00 km² per map, respectively;
+threshold ties caused Scenario 3 XGBoost to cover 389.35 and 1,168.02 km²
+at the top 10% and 30%. The counts describe unfiltered connected polygons,
+not discrete discoveries, and the nested cutoff layers are not independent.
+
+**Table 5a.** Numbers of individual-model target polygons from the
+additional fixed-model full-data maps. Unlike Table 5, these are not
+intersections of RF and XGBoost or filtered shortlists.
+
+| Scenario | Model | Top 10% | Top 20% | Top 30% |
+|---|---|---:|---:|---:|
+| 1: reviewed drillholes | RF | 1,700 | 2,623 | 2,774 |
+| 1: reviewed drillholes | XGBoost | 1,705 | 2,712 | 3,048 |
+| 3: Mahalanobis distance | RF | 1,697 | 2,051 | 2,107 |
+| 3: Mahalanobis distance | XGBoost | 1,831 | 2,166 | 2,337 |
 
 ### 4.5. Key predictors of VMS prospectivity
 
@@ -1040,10 +1134,11 @@ Considered together, the spatial assessment, sensitivity experiments and
 target screens provide complementary evidence rather than successive
 confirmations of the same prediction. Spatial fold results describe
 performance on held-out labels under the primary full-survey scenario;
-negative-removal, selection-strategy and station-withholding experiments
-assess sensitivity under fixed-model settings; and the final maps describe models fitted to
-all labels. The sensitivity results were used to qualify the interpretation
-of those maps, not to retune their models. Consequently, agreement among
+negative-removal, selection-strategy, partition and station-withholding
+experiments assess sensitivity under fixed-model settings; and the primary
+final maps describe models fitted to all reviewed labels. The sensitivity
+results were used to qualify the interpretation of those maps, not to retune
+their models. Consequently, agreement among
 these analyses should not be interpreted as an independently verified
 exploration outcome.
 
@@ -1116,6 +1211,15 @@ association with targets is therefore not treated as independent validation
 or confirmation of concealed VMS mineralization. The absence of a recorded
 occurrence does not establish that a zone is barren.
 
+The additional Scenario 1 and 3 maps and their individual-model target
+layers provide a way to examine the consequences of negative-label choice,
+not independent evidence that a target is mineralized. Scenario 3's map
+uses only one generated-negative selection, and all four maps use training
+deposits. Differences in their raw scores do not directly quantify changes
+in deposit probability or model skill. The individual-model polygons are
+unfiltered and include model-only cells; they should not be confused with
+the filtered shared shortlist derived from the primary tuned models.
+
 The contrast between apparent and held-out capture is important. Both
 full-data maps placed all training deposits in their top 10%, while the
 fold-specific held-out assessment captured 9/45 deposits for RF and 5/45
@@ -1165,10 +1269,11 @@ evidence-based choice: each negative has drillhole evidence, whereas
 dissimilar grid cells are assigned proxy labels without demonstrating
 absence of VMS mineralization. This choice is not proof that Scenario 1 is
 the most accurate strategy or that every reviewed location is barren.
-Scenario 4 improved mean RF ROC-AUC and capture relative to Scenario 1,
-but XGBoost ROC-AUC decreased while its capture increased. Repeat ranges
-describe selection variability, not uncertainty over independent samples,
-and results depend on a small, previously inspected set of folds.
+Under the original folds, Scenario 4 improved mean RF ROC-AUC and capture
+relative to Scenario 1, but XGBoost ROC-AUC decreased while its capture
+increased. Repeat ranges describe selection variability, not uncertainty
+over independent samples, and results depend on a small, previously
+inspected set of folds.
 These comparisons neither establish statistical superiority nor confirm
 that a dissimilarity strategy generalizes to other deposits or settings.
 
@@ -1182,32 +1287,77 @@ also doubles the number of training negatives relative to Scenarios 1 and
 composition cannot be disentangled. Generated negatives may reflect
 predictor coverage and exploration history as well as geology.
 
+The easting-quantile experiment further illustrates dependence on the
+evaluation design. Scenario 1 had the highest mean ROC-AUC, whereas
+Scenario 3 had the highest mean top-20% capture for both models. Neither
+result establishes a generally superior strategy: these metrics address
+different aspects of ranking, and repeat ranges reflect generated-negative
+selection rather than sampling uncertainty. Differences from the primary
+partition cannot be attributed to fold geometry alone because validation
+membership and class proportions changed, the 5 km separation of labelled
+training and validation locations was not enforced, and the region eligible
+for generated negatives changed. Nearby labels can share spatial information;
+the closer separation may influence performance, but the experiment does
+not isolate or quantify that effect.
+
 The labelled sample is small and may reflect historical exploration
 priorities rather than the distribution of mineralization or unmineralized
 ground across the camp. Two spatial folds contain only three deposits each,
 making fold-specific metrics particularly sensitive to individual
-locations. The proxy-negative drillholes provide incomplete evidence in
+locations. Two proxy-negative records occupy the same 100 m raster cell,
+although they remain in the same fold under both partitions; they are not
+independent predictor locations, but do not cause cross-fold cell overlap.
+The proxy-negative drillholes provide incomplete evidence in
 space and depth, and the sampled class proportions do not represent
 regional deposit prevalence. Consequently, label-sample precision and
 specificity should not be interpreted as regional discovery rates or as
 definitive measures of barren ground.
 
-The five primary folds were inspected during development and do not provide
-an untouched test. Full-survey interpolation and globally fitted
-geochemical transformations were shared across those folds, and the
-alternative withheld-region experiment changed station availability enough
-that 98 of 128 validation locations lacked all geochemical predictors.
-Interpolation, detection-limit treatment, raster resolution and mapped
-geology also introduce uncertainty not fully quantified by the present
-models. The 100 m grid does not itself resolve mineralization geometry or
-depth.
+The five primary folds and subsequent scenario comparisons were inspected
+during development and do not provide an untouched test. In the implemented
+fold comparisons, classifier fitting and median imputation used training
+records, and the positive reference for generated-negative selection used
+training deposits. However, candidate exclusion used the locations of all
+labelled records, including held-out locations, to avoid labelled cells and
+enforce validation-point buffers. This is test-location-informed design, not
+direct use of held-out class labels, but it does not represent a setting in
+which future test locations are unknown.
+
+Full-survey interpolation and globally fitted geochemical transformations
+were shared across both fold schemes. At least one station contributed to
+the interpolation of the same core-element predictor at a validation cell
+and a training-label cell for 12 of 128 validation locations under the
+original folds and 64 of 128 under the easting folds. This audit considered
+up to 12 nearest valid stations within 5 km of each labelled raster-cell
+centre. Shared station inputs and transformations constitute transductive
+predictor use, not by themselves direct leakage of held-out class labels.
+Their suitability depends on the full survey being available at prediction
+time; the cross-validation results do not evaluate a setting without that
+coverage. Spatial dependence, especially under the closer easting
+partition, can also affect performance without establishing label leakage.
+Neither the magnitude nor the direction of any resulting bias is known.
+
+The alternative withheld-region experiment changed station availability
+enough that 98 of 128 validation locations lacked all geochemical
+predictors; it therefore does not isolate the effect of information
+sharing alone. Full-map capture thresholds also use the distribution of
+scores across the study grid, including validation locations, and describe
+whole-map ranking rather than thresholds chosen independently of the
+prediction area. Final maps were fitted using known labels, and target
+attributes refer to known deposits; neither provides independent
+validation. Interpolation, detection-limit treatment,
+raster resolution, mapped geology and possible information embedded in
+source datasets introduce additional uncertainty not fully quantified by
+the present models. The 100 m grid does not itself resolve mineralization
+geometry or depth.
 
 Hyperparameter tuning was restricted to four combinations per algorithm;
 the models should therefore be considered preliminary limited-search
 models, not fully optimized models. The search does not establish optimal
 model settings or demonstrate that further tuning is unnecessary. The
-negative-removal, selection-strategy and withheld-region analyses used
-fixed, untuned models rather than models retuned for each scenario. The final model scores are not
+negative-removal, selection-strategy, alternative-partition and
+withheld-region analyses used fixed, untuned models rather than models
+retuned for each scenario. The final model scores are not
 calibrated probabilities, and the study does not provide a comprehensive
 assessment of prediction uncertainty or transferability to other districts.
 
@@ -1261,6 +1411,22 @@ training fold. Such a search would not replace independent validation and
 could increase selection bias if its results were repeatedly assessed on
 the same folds.
 
+##### Spatial and predictor-processing sensitivity
+
+Future internal evaluations should pre-specify spatial partitions and
+separation distances appropriate to the intended deployment, and assess
+sensitivity to stronger buffers and alternative partitions. Where survey
+coverage would not be available in a prediction region, geochemical
+interpolation, zero replacement, scaling, PCA and factor analysis could be
+rebuilt within each training region, with predictor coverage and missingness
+reported for held-out locations. This should be compared separately with
+the full-survey setting rather than treated as a universal correction.
+Generated-negative selection and its preprocessing should likewise be
+restricted to information available under the specified deployment
+scenario. These analyses would characterize sensitivity to data
+availability and spatial dependence, but would not alone guarantee
+leakage-free evaluation or replace independent outcomes.
+
 ##### Expanded geochemical coverage
 
 Additional, spatially representative measurements of Bi, Cd, In, Mn, Sn
@@ -1291,7 +1457,7 @@ appropriate to the proposed mechanism. Where causal claims are intended,
 the hypothesized causal direction, potential confounders and design
 assumptions should be specified before testing; independent prediction
 accuracy alone would not demonstrate causation. Fold-isolated geochemical
-processing, label-quality review and alternative spatial partitions would
+processing, label-quality review and additional spatial partitions would
 also help characterize internal sensitivity, but would not substitute for
 independent outcomes.
 
@@ -1306,8 +1472,8 @@ exploratory framework for prioritizing VMS follow-up in the Bathurst Mining
 Camp, but spatial performance varied and adding geochemistry did not
 consistently improve prediction over geophysics alone. Sensitivity
 experiments showed that results depend on training-negative selection,
-model and metric. The reviewed-drillhole strategy used for the primary
-models remains defensible because it incorporates direct drillhole evidence,
+spatial partition, model and metric. The reviewed-drillhole strategy used
+for the primary models remains defensible because it incorporates direct drillhole evidence,
 although neither it nor the alternative strategies establish absence of
 mineralization. The scenario comparisons are internal, exploratory
 assessments, and independent outcomes and geological review are needed
@@ -1381,6 +1547,29 @@ before interpreting the mapped targets as discoveries.
   Scenario 4 [metrics](negative_strategy_scenario4_core11/summary.csv),
   [capture](negative_strategy_scenario4_core11/capture_summary.csv) and
   [diagnostics](negative_strategy_scenario4_core11/selection_diagnostics.csv).
+- Easting-quantile sensitivity: [fold assignments](negative_strategy_scenario2_easting_quantile_core11/fold_assignments.csv),
+  [fold diagnostics](negative_strategy_scenario2_easting_quantile_core11/fold_diagnostics.csv),
+  Scenario 2 [metrics](negative_strategy_scenario2_easting_quantile_core11/summary.csv) and
+  [capture](negative_strategy_scenario2_easting_quantile_core11/capture_summary.csv),
+  Scenario 3 [metrics](negative_strategy_scenario3_easting_quantile_core11/summary.csv) and
+  [capture](negative_strategy_scenario3_easting_quantile_core11/capture_summary.csv), and
+  Scenario 4 [metrics](negative_strategy_scenario4_easting_quantile_core11/summary.csv) and
+  [capture](negative_strategy_scenario4_easting_quantile_core11/capture_summary.csv).
+- Additional fixed-model maps: Scenario 1
+  [RF](scenario1_scenario3_fixed_maps_core11/scenario1_random_forest.png) and
+  [XGBoost](scenario1_scenario3_fixed_maps_core11/scenario1_xgboost.png);
+  Scenario 3 [RF](scenario1_scenario3_fixed_maps_core11/scenario3_random_forest.png)
+  and [XGBoost](scenario1_scenario3_fixed_maps_core11/scenario3_xgboost.png).
+  The corresponding GeoTIFFs, [metadata](scenario1_scenario3_fixed_maps_core11/metadata.json)
+  and [Scenario 3 selected cells](scenario1_scenario3_fixed_maps_core11/scenario3_selected_cells.csv)
+  are saved with the maps.
+- Individual-model target layers: Scenario 1
+  [RF](scenario1_scenario3_fixed_maps_core11/scenario1_targets/RF_targets.gpkg),
+  [XGBoost](scenario1_scenario3_fixed_maps_core11/scenario1_targets/XGBoost_targets.gpkg)
+  and [summary](scenario1_scenario3_fixed_maps_core11/scenario1_targets/summary.csv);
+  Scenario 3 [RF](scenario1_scenario3_fixed_maps_core11/scenario3_targets/RF_targets.gpkg),
+  [XGBoost](scenario1_scenario3_fixed_maps_core11/scenario3_targets/XGBoost_targets.gpkg)
+  and [summary](scenario1_scenario3_fixed_maps_core11/scenario3_targets/summary.csv).
 - [Withheld-region results](withheld_region_geochemistry_core11/summary.csv) and
   [coverage](withheld_region_geochemistry_core11/fold_coverage.csv)
 - [Shared-zone summary](core11_shared_target_screen/summary.csv),

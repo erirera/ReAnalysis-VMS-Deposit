@@ -1,0 +1,6 @@
+fold,validation_total,validation_positive,validation_negative,training_total,training_positive,training_negative,min_train_validation_distance_m,training_labels_within_5km
+0,26,4,22,102,41,61,1364.3144694453601,1
+1,25,7,18,103,38,65,427.7722143568868,14
+2,26,18,8,102,27,75,427.7722143568868,12
+3,25,6,19,103,39,64,784.0187368029974,21
+4,26,10,16,102,35,67,1484.9176537449198,13

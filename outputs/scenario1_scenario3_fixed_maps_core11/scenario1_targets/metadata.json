@@ -1,0 +1,9 @@
+{
+  "scenario": "scenario1",
+  "source_maps": "outputs\\scenario1_scenario3_fixed_maps_core11",
+  "models": "Fixed untuned full-data RF and XGBoost; not the primary tuned models.",
+  "selection": "Per-model full-study score quantiles at top 10%, 20%, and 30%; ties included.",
+  "zones": "Four-neighbour connected components, including model-only and shared cells; no area or distance filter.",
+  "known_vms_count": "Training deposits in zone cells, not independently held-out discoveries.",
+  "limitations": "Exploratory relative uncalibrated scores; not independent validation or confirmed deposits."
+}

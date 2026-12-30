@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -37,19 +38,36 @@ def model_zones(
 
 
 def main() -> None:
-    model_dir = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenario", choices=("1", "3"), help="Export targets for the fixed-model scenario maps.")
+    args = parser.parse_args()
+    if args.scenario:
+        model_dir = ROOT / "outputs" / "scenario1_scenario3_fixed_maps_core11"
+        out = model_dir / f"scenario{args.scenario}_targets"
+    else:
+        model_dir = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
+        out = ROOT / "outputs" / "core11_model_targets"
     metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
-    if metadata.get("geochemistry_selection") != "core11":
+    if args.scenario:
+        if (metadata.get("description") != "Exploratory full-data fixed-model maps for Scenarios 1 and 3"
+                or len(metadata.get("features", [])) != 45):
+            raise ValueError("Expected the fixed-model Scenario 1 and 3 core-feature maps.")
+    elif metadata.get("geochemistry_selection") != "core11":
         raise ValueError("Expected the saved core-feature models.")
     with rasterio.open(STUDY_MASK_100M) as src:
         study = src.read(1) == 1
         reference = src.profile.copy()
     grids = []
     for name in ("random_forest", "xgboost"):
-        with rasterio.open(model_dir / f"{name}_score.tif") as src:
+        filename = f"scenario{args.scenario}_{name}.tif" if args.scenario else f"{name}_score.tif"
+        with rasterio.open(model_dir / filename) as src:
             if (src.count != 1 or src.shape != study.shape or src.crs != reference["crs"]
                     or src.transform != reference["transform"] or src.nodata is None):
                 raise ValueError(f"Score raster does not match the study grid: {name}")
+            if args.scenario and (
+                src.tags().get("scenario") != f"scenario{args.scenario}" or src.tags().get("model") != name
+            ):
+                raise ValueError(f"Score raster has incorrect scenario or model metadata: {filename}")
             data = src.read(1)
             if np.any(data[~study] != src.nodata) or np.any(data[study] == src.nodata):
                 raise ValueError(f"Score raster has an unexpected mask: {name}")
@@ -71,12 +89,15 @@ def main() -> None:
         rank[study] = 100 * rankdata(scores[study], method="average") / study.sum()
         ranks.append(rank)
 
-    out = ROOT / "outputs" / "core11_model_targets"
     paths = {1: out / "RF_targets.gpkg", 2: out / "XGBoost_targets.gpkg"}
-    existing = [str(path) for path in paths.values() if path.exists()]
+    output_files = list(paths.values())
+    if args.scenario:
+        output_files.extend((out / "summary.csv", out / "metadata.json"))
+    existing = [str(path) for path in output_files if path.exists()]
     if existing:
         raise FileExistsError(f"Move existing output files before exporting: {existing}")
     out.mkdir(parents=True, exist_ok=True)
+    summaries = []
     for percentage in PERCENTAGES:
         classes, rf_cutoff, xgb_cutoff = agreement_map(rf, xgb, study, percentage)
         for flag, cutoff in ((1, rf_cutoff), (2, xgb_cutoff)):
@@ -85,11 +106,28 @@ def main() -> None:
                 ranks[0], ranks[1], known_xy, percentage, cutoff,
             )
             zones.to_file(paths[flag], layer=f"top_{percentage}", driver="GPKG", index=False)
+            summaries.append({
+                "model": "RF" if flag == 1 else "XGBoost", "top_percent": percentage,
+                "score_cutoff": cutoff, "zone_count": len(zones),
+                "cell_count": int(zones.cell_count.sum()), "area_km2": float(zones.area_km2.sum()),
+            })
             print(
                 f"{paths[flag].name} top_{percentage}: {len(zones)} zones, "
                 f"{int(zones.cell_count.sum())} cells, {zones.area_km2.sum():.2f} km2",
                 flush=True,
             )
+    if args.scenario:
+        pd.DataFrame(summaries).to_csv(out / "summary.csv", index=False)
+        details = {
+            "scenario": f"scenario{args.scenario}",
+            "source_maps": str(model_dir.relative_to(ROOT)),
+            "models": "Fixed untuned full-data RF and XGBoost; not the primary tuned models.",
+            "selection": "Per-model full-study score quantiles at top 10%, 20%, and 30%; ties included.",
+            "zones": "Four-neighbour connected components, including model-only and shared cells; no area or distance filter.",
+            "known_vms_count": "Training deposits in zone cells, not independently held-out discoveries.",
+            "limitations": "Exploratory relative uncalibrated scores; not independent validation or confirmed deposits.",
+        }
+        (out / "metadata.json").write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved model target GeoPackages to {out}")
 
 
