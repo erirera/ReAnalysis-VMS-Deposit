@@ -78,8 +78,9 @@
 
   <rect class="box branch" x="420" y="480" width="360" height="100"/>
   <text class="label" x="600" y="509">Sensitivity experiments</text>
-  <text class="detail" x="600" y="535">Training-negative removal</text>
-  <text class="detail" x="600" y="559">Station-withheld feature rebuilding</text>
+  <text class="detail" x="600" y="530">Negative removal and selection</text>
+  <text class="detail" x="600" y="550">Station-withheld feature rebuilding</text>
+  <text class="detail" x="600" y="570">Fixed, untuned models</text>
 
   <rect class="box branch" x="815" y="480" width="360" height="100"/>
   <text class="label" x="995" y="509">Final full-data models</text>
@@ -99,8 +100,8 @@
   <rect class="box output" x="420" y="625" width="360" height="120"/>
   <text class="label" x="600" y="654">Sensitivity summaries</text>
   <text class="detail" x="600" y="680">Fixed, untuned models</text>
-  <text class="detail" x="600" y="704">Removal repeats and fold metrics</text>
-  <text class="detail" x="600" y="728">Withheld-station coverage</text>
+  <text class="detail" x="600" y="704">Fold metrics and repeat ranges</text>
+  <text class="detail" x="600" y="728">Label and station coverage</text>
 
   <rect class="box output" x="815" y="625" width="360" height="120"/>
   <text class="label" x="995" y="654">Exploratory maps and targets</text>

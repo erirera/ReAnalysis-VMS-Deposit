@@ -2,9 +2,11 @@
 
 Workspace for Mineral Prospectivity Mapping (MPM) in the **Bathurst Mining Camp (BMC), New Brunswick, Canada** (`EPSG:2953`).
 
-The negative-label objective is to characterize the geological distribution
-of proxy-negative labels and assess model sensitivity to their removal. It
-does not claim a comparison of alternative negative-label generation methods.
+The original negative-label objective characterizes the geological distribution
+of proxy-negative labels and model sensitivity to their removal. Separate
+exploratory Scenarios 2 and 3 compare those reviewed drillholes with
+dissimilarity-based proxy negatives; Scenario 4 combines reviewed drillholes
+and Mahalanobis-selected cells.
 
 ## Canonical 100 m Grid & Raster Sanitization
 
@@ -185,6 +187,110 @@ training-only imputation and writes separately to
 `outputs/negative_label_sensitivity_core11/`, including the feature list.
 Models are fixed, not retuned after each removal, and differ from the
 nested-tuned models used in the predictor-group comparison and final maps.
+
+### Scenario 2: dissimilarity-based proxy negatives
+
+Run `python pipeline/04_training/compare_negative_strategies.py` for an
+exploratory comparison of Scenario 1's reviewed drillholes with Scenario 2's
+grid-sampled proxy negatives. Following the dissimilarity procedure of
+[Parsa and Cumani (2025)](https://doi.org/10.1007/s11053-025-10468-z),
+each eligible cell is scored by its mean cosine similarity to the training
+deposits after min–max scaling. Uniform random samples are drawn without
+replacement from the lowest 10% of similarities, including threshold ties.
+This adapts the method to the 45 core predictors and 100 m Bathurst grid;
+it is not a replication of their MVT study.
+
+The existing five folds and fixed RF/XGBoost models are retained. For each
+fold, all labelled cells and cells within 5 km of a held-out label are
+ineligible. Selection medians and min–max scaling are fitted on the remaining
+study-grid cells; only training deposits are used to calculate similarity.
+Training-negative counts match Scenario 1 in each fold (58–70), and ten
+random selections are tested. Both scenarios are evaluated against the
+same held-out deposits and reviewed drillholes. Fold-specific model
+imputation is fitted separately on each model's training samples.
+
+Outputs are written separately to `outputs/negative_strategy_scenario2_core11/`:
+selected cells and missingness diagnostics, paired fold and repeat metrics,
+held-out capture at the top 10%, 20% and 30% of each fold's full-grid scores,
+and two exploratory full-data score rasters. The latter use all 45 deposits
+and one reproducible selection of 83 pseudo-negatives; they use fixed models,
+not the nested-tuned Scenario 1 final models. Scores are relative, not
+calibrated probabilities. Ties are included in area cutoffs.
+
+The mean five-fold ROC-AUC changed from 0.567 to 0.530 for RF and from 0.563
+to 0.548 for XGBoost. Mean average precision changed from 0.441 to 0.473 and
+from 0.434 to 0.460, respectively. Across the ten random selections, 2,356
+of 3,320 selected training-cell instances had at least one missing predictor;
+median imputation can therefore materially affect dissimilarity and selection.
+Repeat ranges measure sampling variability, not confidence intervals.
+Results are exploratory, use previously inspected and sometimes small folds,
+and retain full-survey geochemical interpolation and globally fitted
+transformations. Grid-selected pseudo-negatives do not establish absence of
+VMS, and neither scenario has independent external validation.
+
+### Scenario 3: Mahalanobis-based proxy negatives
+
+Run `python pipeline/04_training/compare_negative_strategies.py --scenario 3`
+to compare Scenario 1 with complete-case Mahalanobis selection. For each
+fold, eligible complete-case grid cells standardize the 45 predictors.
+The centre and Ledoit–Wolf shrinkage covariance are fitted on complete
+training deposits only; 25–41 deposits are available across folds. Sample
+randomly without replacement from the highest 10% of distances, including
+ties, using the same sample counts, seeds, spatial buffers, fixed models and
+held-out labels as the Scenario 2 comparison. All training deposits are used
+to fit each model, including those omitted from distance estimation; model
+median imputation is fitted on that model's training data.
+
+Outputs are separate in `outputs/negative_strategy_scenario3_core11/` and
+include selections, fold and repeat metrics, capture at 10%, 20% and 30%
+whole-grid cutoffs, and exploratory full-data RF/XGBoost score rasters.
+The full-data fit uses all 45 deposits and one sample of 83 pseudo-negatives;
+it uses 43 complete deposits to estimate distance. The rasters are relative
+scores, not calibrated probabilities or independent validation.
+
+No selected pseudo-negative has missing predictors. However, complete-case
+filtering excludes 112,538 of 389,333 study cells (28.9%), with uneven
+geological coverage: for example, 98.6% of Tetagouche cells are complete,
+versus 14.9% of Sheephouse Brook cells. The
+`full_geological_coverage.csv` output reports coverage and selected cells
+by rasterized geological unit. Excluded cells can still receive model scores
+using model-training medians. Mean five-fold ROC-AUC changed from 0.567 to
+0.555 for RF and from 0.563 to 0.565 for XGBoost; average precision changed
+from 0.441 to 0.457 and from 0.434 to 0.461, respectively. Repeat ranges
+describe sampling variability, not confidence intervals. Small inspected
+folds, full-survey geochemistry and proxy-negative uncertainty still limit
+interpretation. Scenario 2 and 3 also differ in missingness treatment, so
+their differences cannot be attributed solely to the distance metric.
+
+### Scenario 4: reviewed and Mahalanobis-based proxy negatives
+
+Run `python pipeline/04_training/compare_negative_strategies.py --scenario 4`
+to combine Scenario 1's reviewed training drillholes with the complete-case
+Mahalanobis selections from Scenario 3. Each fold includes all 58–70 reviewed
+training negatives plus an equal number of generated negatives. The generated
+cells, selection seeds, spatial buffers and held-out labels match Scenario 3;
+labelled cells are excluded from the generated sample. The full-data models
+use 45 deposits, 83 reviewed negatives and 83 generated negatives.
+
+The fixed model settings are unchanged; RF balanced class weights and XGBoost
+positive-class weights are recalculated for each combined training set.
+Median imputation is fitted on each model's training data. Generated
+negatives are complete cases, but reviewed drillholes can still require
+imputation. Full-data maps are exploratory relative scores, not calibrated
+probabilities or independent validation. Outputs are saved separately in
+`outputs/negative_strategy_scenario4_core11/`, including per-source training
+counts, selected generated cells and geological coverage.
+
+Mean five-fold ROC-AUC is 0.590 for RF and 0.542 for XGBoost, compared with
+Scenario 1's 0.567 and 0.563. Mean average precision is 0.482 and 0.429,
+compared with 0.441 and 0.434. At the nominal top-20% whole-grid cutoff,
+mean held-out deposit capture is 48.0% and 42.9%, compared with 40.0% and
+33.3%. These use fold-specific maps and are averaged over ten generated
+selections. Results are exploratory: Scenario 4 doubles the training-negative
+count relative to Scenarios 1 and 3, so changes cannot be attributed solely
+to label composition. The complete-case geographic bias, small inspected
+folds, proxy-negative uncertainty and full-survey geochemical transformations
+also remain limitations.
 
 ## Exploratory predictor-group comparison
 

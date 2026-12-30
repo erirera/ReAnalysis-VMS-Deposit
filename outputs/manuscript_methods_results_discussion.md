@@ -17,9 +17,9 @@ models were assessed using five spatial folds and a limited nested
 hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
 Predictor-group comparisons, held-out permutation importance, proxy-negative
-removal experiments and geochemical-availability sensitivity analyses
-were undertaken. Final models fitted to all labels were interpreted using
-SHAP and used to identify shared target zones.
+removal and selection experiments, and geochemical-availability sensitivity
+analyses were undertaken. Final models fitted to the reviewed labels were
+interpreted using SHAP and used to identify shared target zones.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
@@ -27,8 +27,10 @@ respectively. Combining geophysics and geochemistry did not consistently
 improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
-Random removal of training negatives produced model-dependent changes in
-performance. Intersections of the final models' top 10%, 20% and 30% areas
+Negative-label selection produced model- and metric-dependent changes in
+fixed-model performance; generated negatives also introduced missing-data
+and spatial-coverage limitations. Intersections of the final models' top 10%,
+20% and 30% areas
 covered 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the
 study area, respectively. Applying alternative
 minimum-area and distance filters yielded between zero and 30 zones per
@@ -141,10 +143,12 @@ deposit does not demonstrate that mineralization is absent. Drillholes
 interpreted as non-VMS provide useful geological evidence, yet their
 tested intervals and locations cannot establish absence throughout the
 surrounding ground. The distribution and selection of these proxy negatives
-may therefore influence model results. Rather than claiming a comparison
-of alternative negative-label generation methods, this study characterizes
-the proxy-negative sample and examines sensitivity to hypothetical removal
-of training negatives.
+may therefore influence model results. This study characterizes the
+proxy-negative sample and examines sensitivity to hypothetical removal and
+to alternative selection of training negatives. One alternative adapts the
+dissimilarity-based selection approach of Parsa and Cumani (2025) to the
+Bathurst data; the resulting comparison is exploratory rather than a direct
+replication.
 
 Spatial dependence is an additional concern in evaluating predictive
 models. Nearby locations can share geological and geophysical
@@ -167,7 +171,8 @@ information and reviewed class labels. Specifically, the study seeks to:
 (1) evaluate the contribution of combining geophysical and till-geochemical
 indicators to VMS prospectivity prediction; (2) identify variables on which
 model predictions rely; (3) characterize the geological distribution of
-proxy-negative labels and assess model sensitivity to their removal; and
+proxy-negative labels and assess model sensitivity to their removal and
+alternative selection strategies; and
 (4) develop a practical framework for prioritizing exploration targets at
 the camp scale. Random Forest and XGBoost are evaluated using spatial folds,
 and final models fitted to all labelled locations are used to produce
@@ -317,10 +322,11 @@ details this selection and preprocessing.
 All 128 labelled locations remained in the study dataset. They were divided
 into training and held-out locations within each spatial fold for internal
 assessment, and all 128 were subsequently used to train the final maps.
-For the separate sensitivity experiments, some training negatives or
-validation-region till stations were temporarily withheld as described in
-Section 3.4; these were experimental scenarios, not permanent exclusions
-from the final full-data models. The 274 occurrence records were kept for
+For the separate sensitivity experiments, training negatives were removed
+or replaced or supplemented by generated grid-cell negatives, or
+validation-region till stations were temporarily withheld, as described in
+Section 3.4. These experimental scenarios did not change the final
+full-data models. The 274 occurrence records were kept for
 target context rather than automatically assigned as VMS labels because
 their deposit types and independence require verification. The inspected
 occurrence records do not constitute an independent validation set.
@@ -341,9 +347,9 @@ flowchart TD
     D --> CV["Spatial assessment<br/>5 outer folds; 4 inner tuning folds<br/>RF and XGBoost; limited grid search"]
     CV --> E["Held-out results<br/>ROC-AUC, average precision and area capture<br/>Predictor-group comparison and permutation importance"]
 
-    D --> S["Sensitivity experiments<br/>10% and 20% training-negative removal<br/>Fixed, untuned models"]
+    D --> S["Sensitivity experiments<br/>Negative removal and selection strategies<br/>Fixed, untuned models"]
     T -. "Withhold validation-region stations<br/>and rebuild geochemical features" .-> S
-    S --> SR["Removal and station-availability results<br/>Fold metrics, repeat ranges and coverage"]
+    S --> SR["Negative-label and station-availability results<br/>Fold metrics, repeat ranges and coverage"]
 
     D --> FT["Final-model tuning<br/>4 spatial folds using all 128 labels"]
     E -. "Inspected results informed<br/>development choices" .-> FT
@@ -373,8 +379,8 @@ The three analytical branches in Figure 1 address related but distinct
 questions using the same study datasets. The spatial-assessment branch
 examines predictions for labelled locations omitted from each fold's model
 training. The sensitivity branch examines how fixed-model results respond
-to hypothetical changes in training negatives or geochemical station
-availability. The final-mapping branch separately tunes models using four
+to hypothetical changes in training-negative removal or selection and
+geochemical station availability. The final-mapping branch separately tunes models using four
 folds from the full labelled dataset and then trains new RF and XGBoost
 models on all 128 labels. The final maps are not produced by combining the
 outer-fold models.
@@ -532,6 +538,124 @@ training-only median imputation. For each repetition, ROC-AUC was averaged
 across the five folds; ranges across these repeat-level means were used to
 describe sensitivity to the random removals. The removal rates were
 hypothetical and were not estimates of mislabelling.
+
+An additional fixed-model experiment compared four training-negative
+strategies using the same 45 predictors, five previously inspected spatial
+folds and held-out reviewed labels. **Scenario 1** retained the reviewed
+training drillholes and is the baseline used for the primary models and
+final maps. Its basis is observed drillhole evidence, not a mathematical
+distance criterion; the labels remain proxies for absence.
+
+**Scenario 2** replaced the reviewed training negatives with grid cells
+dissimilar to the training deposits in predictor space. This adapts the
+cosine-based selection procedure of Parsa and Cumani (2025) to the
+Bathurst predictors and grid. Within each fold, missing values were first
+replaced using predictor medians fitted on eligible grid cells. For a
+nonconstant predictor $k$, the imputed value $\tilde{x}_{ik}$ at cell or
+deposit $i$ was then scaled as
+
+$$
+z_{ik} = \frac{\tilde{x}_{ik}-a_k}{b_k-a_k},
+\tag{1}
+$$
+
+where $a_k$ and $b_k$ are the minimum and maximum of that imputed predictor
+among eligible grid cells. For a constant eligible-grid predictor, the
+scaler used a unit denominator. The same fitted transformation was
+applied to the training deposits; their transformed values were not
+clipped to the grid's range.
+
+For eligible cell $i$, mean cosine similarity to the $m$ training deposits
+was
+
+$$
+s_i = \frac{1}{m}\sum_{j=1}^{m}
+\frac{\mathbf{z}_i^{\mathsf T}\mathbf{z}_j}
+{\lVert\mathbf{z}_i\rVert_2\lVert\mathbf{z}_j\rVert_2}.
+\tag{2}
+$$
+
+Here $\mathbf{z}_i$ and $\mathbf{z}_j$ are the scaled predictor vectors
+for the cell and deposit, respectively. Cosine similarity compares
+vector directions in predictor space, not geographic distance. Eligible
+zero-vector cells were excluded because their similarity is undefined;
+a zero-vector training deposit would make selection fail. Cells at or
+below the 10th percentile of defined cell similarities were sampled
+uniformly without replacement, including cutoff ties.
+
+**Scenario 3** instead used Mahalanobis distance, which accounts for the
+covariance structure of the deposit predictors (Mahalanobis, 1936). Only
+complete eligible grid cells and complete training deposits were used for
+distance selection. The complete grid cells supplied predictor means and
+standard deviations for standardization; the same transformation was
+applied to the complete deposits. Let $\mathbf{z}_j$ denote a standardized
+complete deposit, $\boldsymbol{\mu}$ their mean, and $\mathbf{S}$ their
+empirical covariance, calculated with divisor $n$ for $n$ complete
+deposits. The regularized covariance was
+
+$$
+\widehat{\boldsymbol{\Sigma}} =
+(1-\lambda)\mathbf{S}
++ \lambda\frac{\operatorname{tr}(\mathbf{S})}{p}\mathbf{I},
+\qquad 0\leq\lambda\leq 1,
+\tag{3}
+$$
+
+where $p=45$, $\mathbf{I}$ is the identity matrix and $\lambda$ is the
+Ledoit–Wolf shrinkage coefficient estimated from the complete deposits
+(Ledoit and Wolf, 2004). Shrinkage addresses covariance instability,
+particularly relevant because fewer complete deposits than predictors
+were available in each fold. The distance of a standardized eligible cell
+$\mathbf{z}_i$ from the deposit centre was
+
+$$
+d_i =
+\sqrt{(\mathbf{z}_i-\boldsymbol{\mu})^{\mathsf T}
+\widehat{\boldsymbol{\Sigma}}^{-1}
+(\mathbf{z}_i-\boldsymbol{\mu})}.
+\tag{4}
+$$
+
+Cells at or above the 90th percentile of these distances were sampled
+uniformly without replacement, including cutoff ties. Across folds, 25–41
+training deposits were complete for distance estimation; all training
+deposits, including incomplete ones, remained in classifier training.
+Distance from the deposit distribution does not establish that a cell is
+unmineralized.
+
+**Scenario 4** combined the reviewed training negatives with the same
+Mahalanobis-selected cells used in Scenario 3. Thus, for each fold and
+selection repeat,
+
+$$
+N_4 = N_1 \cup N_3,
+\qquad |N_3| = |N_1|,
+\tag{5}
+$$
+
+where $N_1$ is the set of reviewed training negatives and $N_3$ the
+generated Scenario 3 cells. The sets are disjoint because labelled cells
+were excluded from generated candidates. This combination retains
+drillhole evidence while adding predictor-space contrast; it also doubles
+the number of training negatives.
+
+Generated candidates excluded all labelled cells and cells within 5 km of
+any held-out label. Selection was performed separately in each fold using
+only its training deposits. Scenarios 2 and 3 matched the 58–70 reviewed
+training negatives available per fold; Scenario 4 added an equal number of
+generated negatives to those reviewed negatives. RF balanced class weights
+and the XGBoost positive-class weight reflected the training class counts.
+Classifier median imputation was fitted using training data for every
+scenario, independently of Scenario 2's selection-stage imputation.
+Ten selections were made for Scenarios 2–4 (seed 42); Scenario 1 was
+unchanged. ROC-AUC and average precision were averaged across folds and
+then across selections. For each selection, held-out deposits captured
+within the nominal top 20% of each fold's whole-grid map were summed across
+folds; ties at each cutoff were included. The reported capture and its
+range summarize the ten selections, not a single combined map.
+Full-survey interpolation and globally fitted geochemical transformations
+remained shared across folds. These sensitivity models were not retuned and
+did not replace the primary nested-tuned models or final maps.
 
 A separate geochemical-availability sensitivity analysis assigned till
 stations to the fold of their nearest labelled location. For each validation
@@ -704,7 +828,48 @@ ten repeat-level five-fold means, not across individual folds.
 | 10% | 0.596 (0.574–0.628) | 0.556 (0.478–0.632) |
 | 20% | 0.590 (0.541–0.615) | 0.540 (0.459–0.582) |
 
-#### 4.3.2. Geochemical coverage and station-availability sensitivity
+#### 4.3.2. Negative-label selection sensitivity
+
+The alternative negative strategies produced model- and metric-dependent
+results (Table 4a). Relative to the reviewed-negative baseline, the combined
+Scenario 4 had higher mean RF ROC-AUC and held-out capture, but lower mean
+XGBoost ROC-AUC despite higher capture. Repeat ranges describe variation in
+generated selections, not confidence intervals. They do not establish that
+one strategy is statistically superior.
+
+**Table 4a.** Fixed-model negative-label selection sensitivity. ROC-AUC and
+average precision (AP) are means of five fold values, averaged over ten
+selections for Scenarios 2–4. Ranges for ROC-AUC are minima and maxima of
+the five-fold means across selections. Capture is the percentage of the
+45 held-out deposits pooled across five separate fold-specific maps at
+their nominal top 20%, averaged across selections; its range is across
+selections. Scenario 1 is unchanged across repetitions. Cutoff ties are
+included, so actual selected area can exceed 20%. These fixed-model
+results are distinct from the nested-tuned primary assessment.
+
+| Training-negative strategy | Model | Mean ROC-AUC (repeat range) | Mean AP | Mean capture % (repeat range) |
+|---|---|---:|---:|---:|
+| 1: reviewed drillholes | RF | 0.567 (0.567–0.567) | 0.441 | 40.0 (40.0–40.0) |
+| 1: reviewed drillholes | XGBoost | 0.563 (0.563–0.563) | 0.434 | 33.3 (33.3–33.3) |
+| 2: cosine dissimilarity | RF | 0.530 (0.489–0.574) | 0.473 | 41.3 (33.3–51.1) |
+| 2: cosine dissimilarity | XGBoost | 0.548 (0.503–0.600) | 0.460 | 44.9 (31.1–55.6) |
+| 3: Mahalanobis distance | RF | 0.555 (0.531–0.568) | 0.457 | 41.6 (33.3–51.1) |
+| 3: Mahalanobis distance | XGBoost | 0.565 (0.540–0.604) | 0.461 | 45.6 (35.6–55.6) |
+| 4: reviewed + Mahalanobis | RF | 0.590 (0.551–0.628) | 0.482 | 48.0 (44.4–53.3) |
+| 4: reviewed + Mahalanobis | XGBoost | 0.542 (0.509–0.591) | 0.429 | 42.9 (35.6–48.9) |
+
+At least one predictor was missing for 52 of 332 (15.7%) reviewed
+training-negative instances across the five folds, compared with 2,356 of
+3,320 (71.0%) generated training-cell instances across the ten Scenario 2
+selections. These are counts of instances, not unique locations or
+individual missing values. No generated Scenario 3 or 4 negative had a
+missing predictor, but complete-case filtering excluded 112,538 of
+389,333 study-grid cells (28.9%). Coverage differed among mapped units:
+98.6% of Tetagouche cells were complete, compared with 14.9% of
+Sheephouse Brook cells. Scenario 4's reviewed negatives and prediction
+cells could still require imputation.
+
+#### 4.3.3. Geochemical coverage and station-availability sensitivity
 
 In the full-survey study grid, 223,663 of 389,333 cells (57.4%) lacked at
 least one of the six sparse-element predictors in the 17-element raster
@@ -875,8 +1040,8 @@ Considered together, the spatial assessment, sensitivity experiments and
 target screens provide complementary evidence rather than successive
 confirmations of the same prediction. Spatial fold results describe
 performance on held-out labels under the primary full-survey scenario;
-negative-removal and station-withholding experiments assess sensitivity
-under fixed-model settings; and the final maps describe models fitted to
+negative-removal, selection-strategy and station-withholding experiments
+assess sensitivity under fixed-model settings; and the final maps describe models fitted to
 all labels. The sensitivity results were used to qualify the interpretation
 of those maps, not to retune their models. Consequently, agreement among
 these analyses should not be interpreted as an independently verified
@@ -990,10 +1155,32 @@ The removal experiment shows that changing the training-negative subset can
 change the results, with different average responses for RF and XGBoost.
 Because removals were random and hypothetical, the experiment does not
 identify erroneous drillholes, estimate an error rate, or compare
-alternative negative-label generation strategies. The models were fixed
-rather than retuned at each removal, so the results measure sensitivity of
-this particular modelling setup rather than the best achievable performance
-under each label scenario.
+alternative negative-label generation strategies by itself. The separate
+strategy comparison addresses selection sensitivity but also uses fixed
+models, rather than estimating the best achievable performance under each
+label scenario.
+
+Using reviewed drillholes for the primary models is a defensible,
+evidence-based choice: each negative has drillhole evidence, whereas
+dissimilar grid cells are assigned proxy labels without demonstrating
+absence of VMS mineralization. This choice is not proof that Scenario 1 is
+the most accurate strategy or that every reviewed location is barren.
+Scenario 4 improved mean RF ROC-AUC and capture relative to Scenario 1,
+but XGBoost ROC-AUC decreased while its capture increased. Repeat ranges
+describe selection variability, not uncertainty over independent samples,
+and results depend on a small, previously inspected set of folds.
+These comparisons neither establish statistical superiority nor confirm
+that a dissimilarity strategy generalizes to other deposits or settings.
+
+Selection and missing-data treatment also affect interpretation. Scenario 2
+used imputed values for many selected cell instances, whereas the
+complete-case Mahalanobis approach excludes a substantial and geologically
+uneven part of the grid. Scenarios 2 and 3 differ in both distance metric
+and missing-data handling, so their effects cannot be separated. Scenario 4
+also doubles the number of training negatives relative to Scenarios 1 and
+3 and changes class weights; changes in sample size, weighting and label
+composition cannot be disentangled. Generated negatives may reflect
+predictor coverage and exploration history as well as geology.
 
 The labelled sample is small and may reflect historical exploration
 priorities rather than the distribution of mineralization or unmineralized
@@ -1019,8 +1206,8 @@ Hyperparameter tuning was restricted to four combinations per algorithm;
 the models should therefore be considered preliminary limited-search
 models, not fully optimized models. The search does not establish optimal
 model settings or demonstrate that further tuning is unnecessary. The
-negative-removal and withheld-region analyses used fixed, untuned models
-rather than models retuned for each scenario. The final model scores are not
+negative-removal, selection-strategy and withheld-region analyses used
+fixed, untuned models rather than models retuned for each scenario. The final model scores are not
 calibrated probabilities, and the study does not provide a comprehensive
 assessment of prediction uncertainty or transferability to other districts.
 
@@ -1112,6 +1299,20 @@ The present results therefore provide an exploratory framework for
 camp-scale prioritization and geological investigation, not proof of
 concealed mineralization or calibrated deposit probabilities.
 
+## 6. Conclusions
+
+Regional geophysical, geochemical and geological data support an
+exploratory framework for prioritizing VMS follow-up in the Bathurst Mining
+Camp, but spatial performance varied and adding geochemistry did not
+consistently improve prediction over geophysics alone. Sensitivity
+experiments showed that results depend on training-negative selection,
+model and metric. The reviewed-drillhole strategy used for the primary
+models remains defensible because it incorporates direct drillhole evidence,
+although neither it nor the alternative strategies establish absence of
+mineralization. The scenario comparisons are internal, exploratory
+assessments, and independent outcomes and geological review are needed
+before interpreting the mapped targets as discoveries.
+
 ---
 
 ### Source note for authors
@@ -1128,7 +1329,13 @@ concealed mineralization or calibrated deposit probabilities.
   Goodfellow (2007), Shives et al. (1997, 2003), Parkhill and Doiron
   (2003), and Thomas et al. (2000), against the bibliography and cited
   claims.
-- Introduction references to incorporate into the manuscript bibliography:
+- References to incorporate into the manuscript bibliography:
+  - Ledoit, O. and Wolf, M. (2004). A well-conditioned estimator for
+    large-dimensional covariance matrices. *Journal of Multivariate
+    Analysis*, 88, 365–411. https://doi.org/10.1016/S0047-259X(03)00096-4
+  - Mahalanobis, P.C. (1936). On the generalized distance in statistics.
+    *Proceedings of the National Institute of Sciences of India*, 2, 49–55.
+    http://hdl.handle.net/10263/6765
   - McCutcheon, S.R. and Walker, J.A. (2019). Great Mining Camps of Canada
     7. The Bathurst Mining Camp, New Brunswick, Part 1: Geology and
     Exploration History. *Geoscience Canada*, 46, 137–154.
@@ -1145,6 +1352,9 @@ concealed mineralization or calibrated deposit probabilities.
     Camp, NB, Canada, using an ensemble regularization technique. *Natural
     Resources Research*, 32, 19–36.
     https://doi.org/10.1007/s11053-022-10133-9
+  - Parsa, M. and Cumani, R. (2025). Class Label Representativeness in
+    Machine Learning-Based Mineral Prospectivity Mapping. *Natural Resources
+    Research*, 34, 1901–1925. https://doi.org/10.1007/s11053-025-10468-z
   - Roberts, D.R. et al. (2017). Cross-validation strategies for data with
     temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*,
     40, 913–929. https://doi.org/10.1111/ecog.02881
@@ -1160,6 +1370,17 @@ concealed mineralization or calibrated deposit probabilities.
 - [Held-out permutation importance](nested_predictor_groups_core11/permutation_importance_summary.csv)
 - [Final-model SHAP feature summary](core11_final_model_shap/feature_importance.csv)
 - [Negative-removal sensitivity](negative_label_sensitivity_core11/summary.csv)
+- Negative-selection sensitivity: Scenario 2
+  [metrics](negative_strategy_scenario2_core11/summary.csv),
+  [capture](negative_strategy_scenario2_core11/capture_summary.csv) and
+  [diagnostics](negative_strategy_scenario2_core11/selection_diagnostics.csv);
+  Scenario 3 [metrics](negative_strategy_scenario3_core11/summary.csv),
+  [capture](negative_strategy_scenario3_core11/capture_summary.csv),
+  [diagnostics](negative_strategy_scenario3_core11/selection_diagnostics.csv)
+  and [geological coverage](negative_strategy_scenario3_core11/full_geological_coverage.csv);
+  Scenario 4 [metrics](negative_strategy_scenario4_core11/summary.csv),
+  [capture](negative_strategy_scenario4_core11/capture_summary.csv) and
+  [diagnostics](negative_strategy_scenario4_core11/selection_diagnostics.csv).
 - [Withheld-region results](withheld_region_geochemistry_core11/summary.csv) and
   [coverage](withheld_region_geochemistry_core11/fold_coverage.csv)
 - [Shared-zone summary](core11_shared_target_screen/summary.csv),
