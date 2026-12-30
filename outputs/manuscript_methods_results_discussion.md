@@ -952,13 +952,13 @@ ten repeat-level five-fold means, not across individual folds.
 #### 4.3.2. Negative-label selection sensitivity
 
 The alternative negative strategies produced model- and metric-dependent
-results (Table 4a). Relative to the reviewed-negative baseline, the combined
+results (Table 5). Relative to the reviewed-negative baseline, the combined
 Scenario 4 had higher mean RF ROC-AUC and held-out capture, but lower mean
 XGBoost ROC-AUC despite higher capture. Repeat ranges describe variation in
 generated selections, not confidence intervals. They do not establish that
 one strategy is statistically superior.
 
-**Table 4a.** Fixed-model negative-label selection sensitivity. ROC-AUC and
+**Table 5.** Fixed-model negative-label selection sensitivity. ROC-AUC and
 average precision (AP) are means of five fold values, averaged over ten
 selections for Scenarios 2–4. Ranges for ROC-AUC are minima and maxima of
 the five-fold means across selections. Capture is the percentage of the
@@ -1001,12 +1001,12 @@ label separation.
 
 Under this partition, Scenario 1 had the highest mean ROC-AUC for both
 models, whereas Scenario 3 had the highest mean held-out deposit capture
-at the nominal top 20% (Table 4b). Scenario 2's selected training cells had
+at the nominal top 20% (Table 6). Scenario 2's selected training cells had
 at least one missing predictor in 2,231 of 3,320 instances (67.2%);
 generated Scenario 3 and 4 negatives had none because of complete-case
 selection. These instance counts do not represent unique cells.
 
-**Table 4b.** Fixed-model negative-label sensitivity using easting-quantile
+**Table 6.** Fixed-model negative-label sensitivity using easting-quantile
 folds. ROC-AUC and AP are unweighted five-fold means, averaged over ten
 selections for Scenarios 2–4. ROC-AUC ranges are minima and maxima of
 repeat-level five-fold means. Capture is the percentage of 45 held-out
@@ -1036,7 +1036,7 @@ deposits only, with candidate cells excluded from the held-out band and its
 5 km validation buffer. Across outer folds, Scenario 1 had mean ROC-AUC
 0.711 for RF and 0.703 for XGBoost. Scenario 3 had mean ROC-AUC 0.654 for
 RF and 0.707 for XGBoost. Mean average precision was 0.591 and 0.637 for
-Scenario 1, and 0.546 and 0.592 for Scenario 3, respectively (Table 4c).
+Scenario 1, and 0.546 and 0.592 for Scenario 3, respectively (Table 7).
 Fold ranges remained broad, particularly for RF in Scenario 3. These
 easting-fold results should not be read as a direct improvement over the
 primary spatial-fold estimates: the geographic partitions differ and
@@ -1051,7 +1051,7 @@ XGBoost selected `max_depth=2` and `learning_rate=0.1`. Scenario 3's
 full-data map and SHAP results therefore reflect both its alternative
 negative sample and, for RF, a different selected setting.
 
-**Table 4c.** Nested-tuned outer-fold performance for the primary spatial
+**Table 7.** Nested-tuned outer-fold performance for the primary spatial
 folds and Scenario 1/3 easting-quantile folds. Means are unweighted across
 five folds; ranges are minimum–maximum fold ROC-AUC.
 
@@ -1065,7 +1065,7 @@ five folds; ranges are minimum–maximum fold ROC-AUC.
 | Scenario 3 easting folds | XGBoost | 0.707 (0.516–0.912) | 0.592 |
 
 The fold-specific full-grid capture assessment pooled held-out deposits across
-the five disjoint folds (Table 4d). At the nominal top 20% area, capture
+the five disjoint folds (Table 8). At the nominal top 20% area, capture
 ranged from 31.1% to 40.0% for the primary spatial models, 53.3% to 60.0%
 for Scenario 1, and 66.7% to 71.1% for Scenario 3. Fold-to-fold ranges were
 wide, and the easting results use a different partition without a 5 km
@@ -1073,7 +1073,7 @@ separation requirement for reviewed training labels; they should not be
 interpreted as a controlled gain over the primary models. The primary
 capture counts reproduce the previously reported assessment.
 
-**Table 4d.** Pooled held-out deposit capture at fold-specific whole-grid
+**Table 8.** Pooled held-out deposit capture at fold-specific whole-grid
 area cutoffs. Entries show deposits captured out of 45, pooled capture
 percentage, and the minimum–maximum fold capture percentage. Ties are
 included; actual selected area can differ slightly from the nominal cutoff.
@@ -1116,7 +1116,7 @@ All 45 training deposits fell within each shared area; this is an apparent
 result because those deposits were used to fit both maps.
 
 Applying the minimum-area and distance filters to the shared top-10% zones
-yielded between zero and 30 zones per scenario (Table 5). The seven
+yielded between zero and 30 zones per scenario (Table 9). The seven
 nonempty scenarios contained 30 unique zones in total. Three of these
 intersected mapped occurrence records, and 11 intersected one or more till
 stations. The occurrence records provide context for geological follow-up,
@@ -1133,7 +1133,7 @@ record and seven till stations. These are descriptive examples selected from
 the scenario review, not a ranking of discovery probability or evidence that
 the zones contain VMS deposits.
 
-**Table 5.** Sensitivity of the shared top-10% shortlist to minimum zone
+**Table 9.** Sensitivity of the shared top-10% shortlist to minimum zone
 area and minimum distance from a known deposit.
 
 | Minimum area (km²) | Minimum distance (km) | Number of zones | Combined area (km²) |
@@ -1149,15 +1149,15 @@ area and minimum distance from a known deposit.
 | 2 | 5 | 0 | 0.00 |
 
 The primary and nested-tuned easting full-data maps yielded the individual-
-model target zones in Table 5a. Each model selected approximately 389.34,
+model target zones in Table 10. Each model selected approximately 389.34,
 778.67 and 1,168.00 km² at the nominal top-10%, top-20% and top-30%
 thresholds. Polygon counts are unfiltered four-neighbour connected
 components: counts can decrease as selected areas expand when adjacent
 components merge. These are not discrete discoveries, and nested cutoff
 layers are not independent.
 
-**Table 5a.** Numbers of individual-model target polygons from the primary
-and nested-tuned easting full-data maps. Unlike Table 5, these are not
+**Table 10.** Numbers of individual-model target polygons from the primary
+and nested-tuned easting full-data maps. Unlike Table 9, these are not
 intersections of RF and XGBoost or filtered shortlists.
 
 | Case | Model | Top 10% | Top 20% | Top 30% |
@@ -1170,14 +1170,14 @@ intersections of RF and XGBoost or filtered shortlists.
 | Scenario 3 easting | XGBoost | 2,264 | 2,669 | 3,082 |
 
 The separately generated fixed-model shared RF–XGBoost zones are summarized
-in Table 5b. At the nominal top-10% cutoff, those shared areas were
+in Table 11. At the nominal top-10% cutoff, those shared areas were
 267.32 km² for Scenario 1 and 279.19 km² for Scenario 3. They contained 45
 and 39 known training deposits, respectively. These intersections are
 apparent training-set results from the fixed-model sensitivity maps, not
-the nested-tuned cases in Table 5a and not estimates of held-out capture.
+the nested-tuned cases in Table 10 and not estimates of held-out capture.
 The unfiltered polygon counts do not represent numbers of discoveries.
 
-**Table 5b.** Shared zones from the separate fixed-model Scenario 1 and 3 full-data
+**Table 11.** Shared zones from the separate fixed-model Scenario 1 and 3 full-data
 maps. The cutoff is applied separately to each model; threshold ties are
 included. Each row describes four-neighbour shared polygons without area
 or distance filtering. Percentages are relative to the whole study area.
@@ -1204,7 +1204,7 @@ all five folds for both models. Nevertheless, importance varied by fold:
 for example, the RF `mag_fvd` decrease ranged from −0.010 to 0.140, and
 the XGBoost `gra_txz_bmc` decrease ranged from 0.001 to 0.146.
 
-**Table 6.** Top 10 predictors for each model ranked by mean held-out
+**Table 12.** Top 10 predictors for each model ranked by mean held-out
 permutation importance, expressed as the decrease in ROC-AUC averaged over
 the five spatial folds.
 
@@ -1221,7 +1221,7 @@ the five spatial folds.
 | 9 | `mag_thg` | 0.0133 | `rad_u_bmc` | 0.0246 |
 | 10 | `geochem_ag_ppm_log10_idw` | 0.0115 | `geochem_ag_ppm_log10_idw` | 0.0225 |
 
-Table 6 shows that both algorithms relied on magnetic and gravity
+Table 12 shows that both algorithms relied on magnetic and gravity
 predictors, the first geochemical principal component and fault density
 in at least some held-out folds. For example, permuting `mag_fvd`
 decreased RF ROC-AUC by 0.0547 on average, while permuting `gra_txz_bmc`
@@ -1241,7 +1241,7 @@ contributions at the training locations were `mag_fvd` (0.0392), nickel
 These rankings describe the final models on the labelled sample and should
 not be interpreted as held-out predictive importance or causal effects.
 
-**Table 7.** Top 10 predictors for each final full-data model ranked by
+**Table 13.** Top 10 predictors for each final full-data model ranked by
 mean absolute SHAP value across the 128 labelled training locations.
 
 | Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
@@ -1262,7 +1262,7 @@ different samples; their numerical values are not directly comparable.
 Rankings are based on unrounded values, so values displayed at the same
 precision may appear tied.
 
-Table 7 describes how strongly predictors contributed to the final
+Table 13 describes how strongly predictors contributed to the final
 models' scores at the labelled locations, on average, relative to the
 training-sample background. Magnetic predictors occur prominently in the
 RF ranking, whereas XGBoost assigns substantial contributions to
@@ -1283,14 +1283,14 @@ whether it is a reliable exploration indicator.
 For the nested-tuned Scenario 1 easting case, RF and XGBoost selected the
 same full-data settings and used the same training examples as the primary
 models. Their full-data predictions and SHAP rankings therefore matched
-those in Table 7. The nested-tuned Scenario 3 easting case differed:
+those in Table 13. The nested-tuned Scenario 3 easting case differed:
 interpolated zinc ranked first for both models, with mean absolute SHAP
 values of 0.1312 for RF and 0.1033 for XGBoost. These results explain
 contributions at the respective training locations relative to
 scenario-specific backgrounds; they are neither held-out importance nor
 estimates of causal effects.
 
-**Table 7a.** Top 10 predictors by mean absolute SHAP value for the
+**Table 14.** Top 10 predictors by mean absolute SHAP value for the
 nested-tuned Scenario 3 easting full-data fits, using 45 deposits and 83
 generated-negative cells as the explanation sample and background.
 
@@ -1426,7 +1426,7 @@ its final training data and selected settings are identical. Differences in
 Scenario 3 raw scores do not directly quantify changes in deposit
 probability or model skill. The individual-model polygons are unfiltered
 and include model-only cells. The separate fixed-model shared polygons in
-Table 5b are not the nested-tuned target layers or the filtered shared
+Table 11 are not the nested-tuned target layers or the filtered shared
 shortlist derived from the primary models. Their areas and polygon counts
 describe those particular fits and thresholds, not demonstrated improvement
 in exploration performance.
@@ -1528,7 +1528,7 @@ not a different final map.
 The pooled top-20% held-out capture was 40.0% for primary RF and 31.1% for
 primary XGBoost, compared with 60.0% and 53.3% for Scenario 1 and 66.7% and
 71.1% for Scenario 3. Capture is a thresholded ranking measure, and its
-fold ranges were broad (Table 4d). The larger easting-fold capture values
+fold ranges were broad (Table 8). The larger easting-fold capture values
 should therefore be interpreted alongside the differing validation bands,
 label composition and training-to-validation separation, not as evidence
 that either negative-label strategy is superior. They are internal
