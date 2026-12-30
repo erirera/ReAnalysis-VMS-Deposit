@@ -57,7 +57,7 @@
   <rect class="box prep" x="900" y="200" width="270" height="100"/>
   <text class="label" x="1035" y="229">128 labelled locations</text>
   <text class="detail" x="1035" y="256">45 known deposits</text>
-  <text class="detail" x="1035" y="280">83 proxy-negative drillholes</text>
+  <text class="detail" x="1035" y="280">83 negative labels</text>
 
   <path class="bus" d="M452.5 300 V325 H600"/>
   <path class="bus" d="M1035 300 V325 H600"/>

@@ -12,11 +12,11 @@ requires integrated geoscience data and careful spatial validation. This
 study evaluates camp-scale VMS prospectivity in the Bathurst Mining Camp,
 New Brunswick, using regional geophysical, till-geochemical, geological and
 structural data. The labelled dataset comprises 45 known deposits and 83
-drillholes interpreted as proxy negatives. Random Forest (RF) and XGBoost
+drillholes assigned negative labels. Random Forest (RF) and XGBoost
 models were assessed using five spatial folds and a limited nested
 hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
-Predictor-group comparisons, held-out permutation importance, proxy-negative
+Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
 geochemical-availability sensitivity analyses were undertaken. Final models
 fitted to the reviewed labels were interpreted using SHAP and used to
@@ -43,7 +43,7 @@ verified discoveries. Full-survey geochemical preprocessing shared
 predictor information across folds, although no direct use of held-out
 class labels in classifier fitting was identified. Interpretation depends
 on survey availability at prediction time. Small, previously inspected
-folds, spatial dependence and proxy-negative uncertainty further limit
+folds, spatial dependence and negative-label uncertainty further limit
 generalization. Final-map scores are uncalibrated, and feature importance
 does not establish causation. Future work should assess fold-isolated
 processing where appropriate and evaluate prioritized targets using
@@ -145,9 +145,9 @@ deposits provide positive training examples, but the absence of a known
 deposit does not demonstrate that mineralization is absent. Drillholes
 interpreted as non-VMS provide useful geological evidence, yet their
 tested intervals and locations cannot establish absence throughout the
-surrounding ground. The distribution and selection of these proxy negatives
+surrounding ground. The distribution and selection of these negative labels
 may therefore influence model results. This study characterizes the
-proxy-negative sample and examines sensitivity to hypothetical removal and
+negative-label sample and examines sensitivity to hypothetical removal and
 to alternative selection of training negatives. One alternative adapts the
 dissimilarity-based selection approach of Parsa and Cumani (2025) to the
 Bathurst data; the resulting comparison is exploratory rather than a direct
@@ -174,7 +174,7 @@ information and reviewed class labels. Specifically, the study seeks to:
 (1) evaluate the contribution of combining geophysical and till-geochemical
 indicators to VMS prospectivity prediction; (2) identify variables on which
 model predictions rely; (3) characterize the geological distribution of
-proxy-negative labels and assess model sensitivity to their removal and
+negative labels and assess model sensitivity to their removal and
 alternative selection strategies; and
 (4) develop a practical framework for prioritizing exploration targets at
 the camp scale. Random Forest and XGBoost are evaluated using spatial folds,
@@ -290,7 +290,7 @@ region.
 | Geological contacts and faults | 400 contact features and 535 fault features | Used to construct distance and fault-density predictors and provide structural context. |
 | Till geochemistry | 1,981 station records with 17 available elements | Used to construct individual-element surfaces and core-element PCA and factor-analysis predictors. |
 | Known VMS deposits | 45 labelled locations | Used as positive labels in spatial assessment and final-model training. |
-| Reviewed drillholes | 83 drillholes interpreted as non-VMS | Used as proxy-negative labels in spatial assessment and final-model training. |
+| Reviewed drillholes | 83 drillholes interpreted as non-VMS | Used as negative labels in spatial assessment and final-model training. |
 | Mineral occurrences | 274 mapped occurrence records | Used for contextual review of selected target zones, not added as training labels or treated as an independent test. |
 
 The supplied geophysical data comprised four gravity grids (`gra_rtz_bmc`,
@@ -339,7 +339,7 @@ flowchart TD
     G["Geophysics<br/>Gravity, magnetic, radiometric and derivatives"]
     T["Till geochemistry<br/>17 available elements; 11 core elements selected"]
     H["Geology and structure<br/>Mapped units, contacts and faults"]
-    L["Reviewed labels<br/>45 deposits and 83 proxy-negative drillholes"]
+    L["Reviewed labels<br/>45 deposits and 83 negative labels"]
 
     G --> P["Prepare 45 predictors on the 100 m grid<br/>18 geophysical + 8 geological/structural + 19 geochemical"]
     T --> P
@@ -412,7 +412,7 @@ the grid cells containing labelled locations.
 
 The labelled dataset comprised 45 known VMS deposit locations and 83
 drillholes interpreted as non-VMS on the basis of reviewed drill logs and
-reported mineralization. The latter were treated as **proxy negatives**,
+reported mineralization. The latter were assigned **negative labels**,
 not definitive evidence that the surrounding ground or untested intervals
 lacked VMS mineralization. The 45:83 sample ratio reflects the available
 labelled locations rather than the prevalence of VMS deposits across the
@@ -481,7 +481,7 @@ sampling at every cell.
 Random Forest (RF) and extreme gradient boosting (XGBoost) classifiers were
 assessed using the same spatial folds. Five primary outer folds were
 constructed from location coordinates while keeping connected clusters
-within 5 km in the same fold. The numbers of deposit and proxy-negative
+within 5 km in the same fold. The numbers of deposit and negative-label
 locations in the five validation folds were 3/14, 3/13, 7/13, 18/18 and
 14/25, respectively. These folds were examined during development and were
 not retained as an untouched independent test.
@@ -534,9 +534,9 @@ value; these explanations describe the fitted models on the labelled
 sample and are not held-out validation or a study-grid-wide importance
 assessment.
 
-The geological distribution of proxy negatives was summarized using the
+The geological distribution of negative labels was summarized using the
 100 m geology raster and distances to known VMS locations. Sensitivity to
-proxy-negative selection was assessed by randomly removing 10% or 20% of
+negative-label selection was assessed by randomly removing 10% or 20% of
 the available training negatives within each outer fold. Ten random
 repetitions were conducted at each removal rate; validation labels were
 unchanged. These experiments used fixed, untuned model settings and
@@ -550,7 +550,7 @@ strategies using the same 45 predictors, five previously inspected spatial
 folds and held-out reviewed labels. **Scenario 1** retained the reviewed
 training drillholes and is the baseline used for the primary models and
 final maps. Its basis is observed drillhole evidence, not a mathematical
-distance criterion; the labels remain proxies for absence.
+distance criterion; the labels do not establish absence.
 
 **Scenario 2** replaced the reviewed training negatives with grid cells
 dissimilar to the training deposits in predictor space. This adapts the
@@ -705,7 +705,7 @@ training with the highest-scoring 10%, 20% and 30% of each final map. A
 separate spatially held-out capture assessment refitted each nested-tuned
 outer-fold model on the other folds and scored the entire study grid. Each
 fold model's cutoff was calculated from its own full-grid score
-distribution. Held-out deposit and proxy-negative counts were pooled across
+distribution. Held-out deposit and negative-label counts were pooled across
 the five disjoint labelled folds; the reported mapped-area fraction is the
 average across five distinct fold maps, not an area measured on one combined
 map. Cells tied at a cutoff were included. Sensitivity, specificity and
@@ -810,16 +810,16 @@ spatial folds.
 
 For the integrated models, mean fold average precision was 0.465 for RF
 (range 0.241–0.720) and 0.494 for XGBoost (0.246–0.720). Both models
-performed poorly in the fold containing seven deposits and 13 proxy
-negatives, where ROC-AUC was 0.110 for RF and 0.143 for XGBoost. The two
+performed poorly in the fold containing seven deposits and 13 negative
+labels, where ROC-AUC was 0.110 for RF and 0.143 for XGBoost. The two
 folds with only three deposits also contributed to uncertainty in
 fold-specific estimates.
 
 #### 4.2.1. Held-out and apparent deposit capture
 
 At the nominal top-20% area cutoff, the spatially held-out RF models
-captured 18 of 45 deposits and excluded 58 of 83 proxy negatives; the
-corresponding XGBoost figures were 14 deposits and 55 proxy negatives
+captured 18 of 45 deposits and excluded 58 of 83 negative labels; the
+corresponding XGBoost figures were 14 deposits and 55 negative labels
 (Table 3). RF captured more held-out deposits at each of the three
 area cutoffs, whereas XGBoost had a slightly higher mean fold ROC-AUC.
 These summaries describe different aspects of ranking performance and do
@@ -828,7 +828,7 @@ not establish that one model will generalize better to unexplored ground.
 **Table 3.** Pooled held-out capture at fold-specific whole-grid cutoffs.
 Percentages in the last column describe only selected labelled locations.
 
-| Model | Top area | Deposits captured | Proxy negatives excluded | Label-sample precision |
+| Model | Top area | Deposits captured | Negative labels excluded | Label-sample precision |
 |---|---:|---:|---:|---:|
 | RF | 10% | 9/45 (20.0%) | 69/83 (83.1%) | 39.1% |
 | RF | 20% | 18/45 (40.0%) | 58/83 (69.9%) | 41.9% |
@@ -846,13 +846,13 @@ and is not comparable to an independent discovery rate.
 The following experiments use fixed, untuned models and address different
 sources of sensitivity from the nested-tuned model comparison above.
 
-#### 4.3.1. Proxy-negative distribution and removal sensitivity
+#### 4.3.1. Negative-label distribution and removal sensitivity
 
-At the proxy-negative locations, the rasterized geology was most commonly
+At the negative-label locations, the rasterized geology was most commonly
 Tetagouche Group (42/83; 50.6%), California Lake Group (14/83; 16.9%)
 and Miramichi Group (9/83; 10.8%). At the positive locations, 24/45
 (53.3%) were assigned to the Tetagouche Group and 12/45 (26.7%) to the
-California Lake Group. The median distance from a proxy-negative location
+California Lake Group. The median distance from a negative-label location
 to the nearest known deposit was 3.61 km, with a range of 1.07–17.92 km.
 
 The negative-removal experiment produced model-dependent responses
@@ -915,8 +915,8 @@ cells could still require imputation.
 #### 4.3.3. Easting-quantile fold sensitivity
 
 The five easting bands contained 25 or 26 validation locations each, but
-their class counts remained uneven: from west to east, deposits and proxy
-negatives numbered 4/22, 7/18, 18/8, 6/19 and 10/16. The closest training
+their class counts remained uneven: from west to east, deposits and negative
+labels numbered 4/22, 7/18, 18/8, 6/19 and 10/16. The closest training
 and validation labels were approximately 428 m apart. Thus the bands provided
 different geographic holdouts but did not preserve the primary folds' 5 km
 label separation.
@@ -1125,7 +1125,7 @@ associated with the fitted model predictions; they should not be
 interpreted as independently established causes of VMS mineralization.
 
 The contribution of this study lies in its camp-scale assessment of
-available geoscience data, its examination of proxy-negative sensitivity
+available geoscience data, its examination of negative-label sensitivity
 and its transparent target-screening workflow. It extends the exploration
 questions addressed by earlier work, including Parsa et al. (2023), without
 claiming a new ML algorithm, the first regional integration, or superior
@@ -1230,7 +1230,7 @@ for XGBoost at the same nominal fraction. The former is a resubstitution
 result; the latter is a spatial cross-validation summary based on five
 different model maps and previously inspected folds. Neither is an
 independently validated discovery rate. Label-sample precision is further
-limited by proxy-negative uncertainty and the nonrepresentative sampled
+limited by negative-label uncertainty and the nonrepresentative sampled
 class ratio.
 
 The shortlist thresholds illustrate operational trade-offs rather than an
@@ -1249,13 +1249,13 @@ rules, not a measured change in model skill or discovery probability.
 
 ### 5.3. Limitations and future directions
 
-#### 5.3.1. Study limitations and proxy-negative sensitivity
+#### 5.3.1. Study limitations and negative-label sensitivity
 
-Proxy negatives provide practical contrast where verified absence labels
+Negative labels provide practical contrast where verified absence labels
 are unavailable, but drillhole evidence is incomplete in space and depth.
 Their geological and distance distributions describe the sampled labels
 and should not be read as proof that any district is barren. Differences
-between the proxy-negative and deposit samples may also reflect exploration
+between the negative-label and deposit samples may also reflect exploration
 history and sampling rather than mineralization alone.
 
 The removal experiment shows that changing the training-negative subset can
@@ -1269,7 +1269,7 @@ label scenario.
 
 Using reviewed drillholes for the primary models is a defensible,
 evidence-based choice: each negative has drillhole evidence, whereas
-dissimilar grid cells are assigned proxy labels without demonstrating
+dissimilar grid cells are assigned negative labels without demonstrating
 absence of VMS mineralization. This choice is not proof that Scenario 1 is
 the most accurate strategy or that every reviewed location is barren.
 Under the original folds, Scenario 4 improved mean RF ROC-AUC and capture
@@ -1307,10 +1307,10 @@ The labelled sample is small and may reflect historical exploration
 priorities rather than the distribution of mineralization or unmineralized
 ground across the camp. Two spatial folds contain only three deposits each,
 making fold-specific metrics particularly sensitive to individual
-locations. Two proxy-negative records occupy the same 100 m raster cell,
+locations. Two negative-label records occupy the same 100 m raster cell,
 although they remain in the same fold under both partitions; they are not
 independent predictor locations, but do not cause cross-fold cell overlap.
-The proxy-negative drillholes provide incomplete evidence in
+The negative-label drillholes provide incomplete evidence in
 space and depth, and the sampled class proportions do not represent
 regional deposit prevalence. Consequently, label-sample precision and
 specificity should not be interpreted as regional discovery rates or as
@@ -1368,11 +1368,11 @@ No probability-calibration analysis was performed. Internal calibration
 could be explored using spatially separated training and validation
 predictions, but estimates would be uncertain given the small number of
 deposits and the very few positives in some folds. Moreover, calibration to
-the 45:83 labelled sample would concern that selected sample and its proxy
-labels, not necessarily the probability of a VMS deposit in a study-area
+the 45:83 labelled sample would concern that selected sample and its
+negative labels, not necessarily the probability of a VMS deposit in a study-area
 cell. Reliable regional probabilities would require a clearly defined
 prediction unit and depth, suitable independently evaluated outcomes, and
-an assessment of sampling and proxy-negative uncertainty. Until then, the
+an assessment of sampling and negative-label uncertainty. Until then, the
 map outputs are interpreted as relative prospectivity scores.
 
 Feature-importance measures are also conditional on the fitted models,
