@@ -18,9 +18,11 @@ hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
 Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
-geochemical-availability sensitivity analyses were undertaken. Final models
-fitted to the reviewed labels were interpreted using SHAP and used to
-identify shared target zones.
+geochemical-availability sensitivity analyses were undertaken. Primary
+models fitted to the reviewed labels, and separate fixed-model Scenario 1
+and 3 fits, were interpreted using SHAP and used to identify shared target
+zones. The easting-based folds evaluated the scenarios but did not define
+these full-data maps.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
@@ -35,6 +37,9 @@ Intersections of the final models' top 10%, 20% and 30% areas covered
 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the study
 area, respectively. Applying alternative minimum-area and distance filters
 yielded between zero and 30 zones per scenario.
+For the fixed-model Scenario 1 and 3 fits, shared top-10% zones covered
+267.32 and 279.19 km², respectively; zinc ranked first by mean absolute
+SHAP value for both Scenario 3 models at their training locations.
 
 Target zones require geological review and verification.
 The results demonstrate an exploratory framework for integrating regional
@@ -374,8 +379,9 @@ sensitivity experiment rebuilds them using permitted stations. Dashed
 feedback indicates that inspected spatial results informed development
 choices. The final models were tuned separately and newly trained on all
 128 labels, not copied or averaged from the outer-fold models. The
-easting-quantile partition and additional fixed-model Scenario 1 and 3 maps
-are not shown in the figure. Previously inspected folds and training-map
+easting-quantile partition and additional fixed-model Scenario 1 and 3 maps,
+SHAP analyses and shared-zone screens are not shown in the figure.
+Previously inspected folds and training-map
 targets do not constitute independent validation. Sensitivity results inform
 interpretation and limitations; they were not used to retune the final models.
 
@@ -533,6 +539,16 @@ background distribution. Features were summarized by mean absolute SHAP
 value; these explanations describe the fitted models on the labelled
 sample and are not held-out validation or a study-grid-wide importance
 assessment.
+
+The same interventional TreeSHAP procedure was applied separately to the
+fixed-model Scenario 1 and 3 full-data fits. Scenario 1 used its 45 deposits
+and 83 reviewed-negative training locations as both the explanation sample
+and imputed background; Scenario 3 used its 45 deposits and 83 selected
+generated-negative cells. Each reconstructed model's scores were checked
+against its saved full-study map. The scenario-specific backgrounds differ,
+so differences in SHAP values and rankings reflect both the fitted models
+and their explanation samples and backgrounds. These explanations are not
+fold-specific or independent validation.
 
 The geological distribution of negative labels was summarized using the
 100 m geology raster and distances to known VMS locations. Sensitivity to
@@ -739,6 +755,14 @@ model-shared cells; they are not the shared-zone intersections used for the
 primary shortlist. Scores are uncalibrated and not necessarily comparable
 across models. All mapped deposits were training labels rather than an
 independent evaluation set.
+
+The same per-model quantile thresholds were also used to identify cells
+ranked within both RF and XGBoost top 10%, 20% and 30% areas for each
+scenario. Shared cells were polygonized using four-neighbour connectivity,
+including ties at each model's cutoff, with no minimum-area or distance
+filter. These scenario-specific shared zones are separate from the primary
+tuned-model shortlist; their known-deposit counts are apparent training
+intersections, not held-out capture.
 
 ## 4. Results
 
@@ -1027,6 +1051,27 @@ intersections of RF and XGBoost or filtered shortlists.
 | 3: Mahalanobis distance | RF | 1,697 | 2,051 | 2,107 |
 | 3: Mahalanobis distance | XGBoost | 1,831 | 2,166 | 2,337 |
 
+The corresponding shared RF–XGBoost zones are summarized in Table 5b.
+At the nominal top-10% cutoff, the shared areas were 267.32 km² for
+Scenario 1 and 279.19 km² for Scenario 3. They contained 45 and 39 known
+training deposits, respectively. These intersections are apparent
+training-set results, not estimates of held-out capture. The unfiltered
+polygon counts do not represent numbers of discoveries.
+
+**Table 5b.** Shared zones from the fixed-model Scenario 1 and 3 full-data
+maps. The cutoff is applied separately to each model; threshold ties are
+included. Each row describes four-neighbour shared polygons without area
+or distance filtering. Percentages are relative to the whole study area.
+
+| Scenario | Top area per model | Shared polygons | Shared area (km²) | Study area (%) | Known training deposits in shared cells |
+|---|---:|---:|---:|---:|---:|
+| 1: reviewed drillholes | 10% | 1,207 | 267.32 | 6.87 | 45 |
+| 1: reviewed drillholes | 20% | 2,222 | 581.19 | 14.93 | 45 |
+| 1: reviewed drillholes | 30% | 2,598 | 898.43 | 23.08 | 45 |
+| 3: Mahalanobis distance | 10% | 1,503 | 279.19 | 7.17 | 39 |
+| 3: Mahalanobis distance | 20% | 1,967 | 604.56 | 15.53 | 45 |
+| 3: Mahalanobis distance | 30% | 2,131 | 954.63 | 24.52 | 45 |
+
 ### 4.5. Key predictors of VMS prospectivity
 
 For RF, the largest mean decrease in held-out fold ROC-AUC was associated
@@ -1116,6 +1161,49 @@ feature correlations and the quantities measured may contribute to this
 contrast; it does not by itself establish why nickel was influential or
 whether it is a reliable exploration indicator.
 
+For the separate fixed-model Scenario 1 fits, `mag_fvd` had the largest
+mean absolute SHAP value for RF (0.0302), whereas `geochem_pca_pc1`
+ranked first for XGBoost (0.0651). For Scenario 3, the interpolated zinc
+predictor `geochem_zn_ppm_log10_idw` ranked first for both RF (0.0569)
+and XGBoost (0.0993). The top 10 features for each fit are listed in
+Tables 7a and 7b. These rankings describe contributions at the respective
+training locations, relative to different scenario-specific backgrounds;
+they are neither held-out importance nor estimates of causal effects.
+
+**Table 7a.** Top 10 predictors by mean absolute SHAP value for the
+fixed-model Scenario 1 full-data fits, using 45 deposits and 83 reviewed
+negative locations as the explanation sample and background.
+
+| Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `mag_fvd` | 0.0302 | `geochem_pca_pc1` | 0.0651 |
+| 2 | `geochem_ni_ppm_log10_idw` | 0.0285 | `gra_txz_bmc` | 0.0424 |
+| 3 | `geochem_pca_pc1` | 0.0284 | `geochem_fa_factor3` | 0.0410 |
+| 4 | `gra_txz_bmc` | 0.0278 | `mag_tdr_radians` | 0.0374 |
+| 5 | `geochem_fa_factor2` | 0.0205 | `geochem_ni_ppm_log10_idw` | 0.0351 |
+| 6 | `mag_tdr_radians` | 0.0177 | `fault_density_2km` | 0.0335 |
+| 7 | `geochem_mo_ppm_log10_idw` | 0.0155 | `mag_fvd` | 0.0318 |
+| 8 | `mag_rmi_bmc` | 0.0151 | `mag_rmi_bmc` | 0.0280 |
+| 9 | `gra_rtz_bmc` | 0.0141 | `geochem_fa_factor2` | 0.0226 |
+| 10 | `geochem_pca_pc4` | 0.0139 | `geochem_mo_ppm_log10_idw` | 0.0210 |
+
+**Table 7b.** Top 10 predictors by mean absolute SHAP value for the
+fixed-model Scenario 3 full-data fits, using 45 deposits and 83
+generated-negative cells as the explanation sample and background.
+
+| Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `geochem_zn_ppm_log10_idw` | 0.0569 | `geochem_zn_ppm_log10_idw` | 0.0993 |
+| 2 | `rad_th_bmc` | 0.0388 | `rad_th_bmc` | 0.0542 |
+| 3 | `rad_thk_bmc` | 0.0305 | `gra_rtz_bmc_analytical_signal` | 0.0403 |
+| 4 | `gra_rtz_bmc_analytical_signal` | 0.0252 | `geol_is_vms_host_group` | 0.0393 |
+| 5 | `geol_is_vms_host_group` | 0.0245 | `rad_uk_bmc` | 0.0352 |
+| 6 | `geochem_ni_ppm_log10_idw` | 0.0187 | `geochem_pca_pc1` | 0.0302 |
+| 7 | `rad_k_bmc` | 0.0183 | `mag_tdr_radians` | 0.0301 |
+| 8 | `geochem_pca_pc1` | 0.0181 | `geochem_ni_ppm_log10_idw` | 0.0284 |
+| 9 | `mag_fvd` | 0.0179 | `gra_tzz_bmc` | 0.0199 |
+| 10 | `geochem_sb_ppm_log10_idw` | 0.0162 | `mag_fvd` | 0.0196 |
+
 ## 5. Discussion
 
 ### 5.1. Controls on VMS prospectivity in the Bathurst Mining Camp
@@ -1199,6 +1287,16 @@ transport, sampling or mineralization. Likewise, the importance of magnetic,
 gravity and structural predictors does not identify a unique source for
 their geophysical responses.
 
+The Scenario 3 fixed-model SHAP rankings place interpolated zinc first for
+both algorithms, unlike the Scenario 1 rankings. This provides a
+hypothesis for examining how generated-negative selection relates to
+geochemical model behaviour, not evidence that zinc is a uniquely causal
+indicator. The models were fitted to different negative locations and
+explained on different training samples with different backgrounds;
+consequently, the rankings do not isolate the effect of negative-label
+selection alone. Scenario 3 also represents only one generated-negative
+selection, and correlated predictors can redistribute contributions.
+
 ### 5.2. Implications for camp-scale exploration targeting
 
 The final maps and shared-zone tables are useful for narrowing areas for
@@ -1220,8 +1318,12 @@ not independent evidence that a target is mineralized. Scenario 3's map
 uses only one generated-negative selection, and all four maps use training
 deposits. Differences in their raw scores do not directly quantify changes
 in deposit probability or model skill. The individual-model polygons are
-unfiltered and include model-only cells; they should not be confused with
-the filtered shared shortlist derived from the primary tuned models.
+unfiltered and include model-only cells. The separate scenario-specific
+shared polygons include only cells selected by both algorithms but are
+also unfiltered and should not be confused with the filtered shared
+shortlist derived from the primary tuned models. Their differing areas and
+polygon counts describe these particular fits and thresholds, not a
+demonstrated improvement in exploration performance.
 
 The contrast between apparent and held-out capture is important. Both
 full-data maps placed all training deposits in their top 10%, while the
@@ -1381,7 +1483,9 @@ explanations of the final RF and XGBoost maps used the 128 training
 locations as both the explanation sample and background; these locations
 are not a representative sample of the study grid. Correlated predictors
 and background choice affect SHAP values, which are neither causal effects
-nor independent validation.
+nor independent validation. The fixed-model Scenario 1 and 3 SHAP
+explanations likewise reuse their respective training samples; Scenario 3
+includes the selected generated cells rather than the reviewed negatives.
 
 #### 5.3.2. Further studies
 
@@ -1482,6 +1586,13 @@ mineralization. The scenario comparisons are internal, exploratory
 assessments, and independent outcomes and geological review are needed
 before interpreting the mapped targets as discoveries.
 
+The additional fixed-model analyses produced scenario-specific SHAP
+rankings and shared RF–XGBoost zones. Their differences illustrate how
+fitted models and target screens can vary with negative-label strategy
+and explanation background, but neither establishes a superior strategy.
+The results remain dependent on the selected training locations and
+require independent validation.
+
 ---
 
 ### Source note for authors
@@ -1573,6 +1684,25 @@ before interpreting the mapped targets as discoveries.
   Scenario 3 [RF](scenario1_scenario3_fixed_maps_core11/scenario3_targets/RF_targets.gpkg),
   [XGBoost](scenario1_scenario3_fixed_maps_core11/scenario3_targets/XGBoost_targets.gpkg)
   and [summary](scenario1_scenario3_fixed_maps_core11/scenario3_targets/summary.csv).
+- Fixed-model SHAP results: Scenario 1
+  [feature ranking](scenario1_scenario3_fixed_maps_core11/scenario1_shap/feature_importance.csv),
+  [RF plot](scenario1_scenario3_fixed_maps_core11/scenario1_shap/random_forest_beeswarm.png)
+  and [XGBoost plot](scenario1_scenario3_fixed_maps_core11/scenario1_shap/xgboost_beeswarm.png);
+  Scenario 3
+  [feature ranking](scenario1_scenario3_fixed_maps_core11/scenario3_shap/feature_importance.csv),
+  [RF plot](scenario1_scenario3_fixed_maps_core11/scenario3_shap/random_forest_beeswarm.png)
+  and [XGBoost plot](scenario1_scenario3_fixed_maps_core11/scenario3_shap/xgboost_beeswarm.png).
+  Point contributions and metadata are saved alongside the rankings.
+- Fixed-model shared-zone screens: Scenario 1
+  [summary](scenario1_scenario3_fixed_maps_core11/scenario1_shared_targets/summary.csv),
+  [top 10%](scenario1_scenario3_fixed_maps_core11/scenario1_shared_targets/shared_zones_top_10.gpkg),
+  [top 20%](scenario1_scenario3_fixed_maps_core11/scenario1_shared_targets/shared_zones_top_20.gpkg)
+  and [top 30%](scenario1_scenario3_fixed_maps_core11/scenario1_shared_targets/shared_zones_top_30.gpkg);
+  Scenario 3
+  [summary](scenario1_scenario3_fixed_maps_core11/scenario3_shared_targets/summary.csv),
+  [top 10%](scenario1_scenario3_fixed_maps_core11/scenario3_shared_targets/shared_zones_top_10.gpkg),
+  [top 20%](scenario1_scenario3_fixed_maps_core11/scenario3_shared_targets/shared_zones_top_20.gpkg)
+  and [top 30%](scenario1_scenario3_fixed_maps_core11/scenario3_shared_targets/shared_zones_top_30.gpkg).
 - [Withheld-region results](withheld_region_geochemistry_core11/summary.csv) and
   [coverage](withheld_region_geochemistry_core11/fold_coverage.csv)
 - [Shared-zone summary](core11_shared_target_screen/summary.csv),

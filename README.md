@@ -373,6 +373,28 @@ maps are relative, uncalibrated scores; their training deposits are not
 independent validation, and raw scores are not necessarily comparable
 across models. Previously generated maps are not replaced.
 
+For scenario-specific SHAP explanations and shared RF–XGBoost zones, run:
+
+```
+python pipeline/04_training/explain_final_models_shap.py --scenario 1
+python pipeline/04_training/explain_final_models_shap.py --scenario 3
+python pipeline/04_training/identify_shared_targets.py --scenario 1
+python pipeline/04_training/identify_shared_targets.py --scenario 3
+```
+
+Outputs are saved in separate `scenario{1,3}_shap/` and
+`scenario{1,3}_shared_targets/` directories under the fixed-map directory.
+The SHAP analysis refits each fixed model and verifies every study-cell score
+against its saved map. It explains the scenario's own training locations,
+using those same locations as the interventional background: 45 deposits and
+83 reviewed negatives for Scenario 1, or 45 deposits and the 83 saved
+generated-negative cells for Scenario 3. Shared zones intersect each model's
+full-study top 10%, 20% and 30%, with ties included and four-neighbour
+connectivity; they have no area or distance filter. These are exploratory
+full-data explanations and screens, not fold-specific explanations,
+independent validation, calibrated probabilities or confirmed deposits.
+Existing scenario output directories are not overwritten.
+
 ## Exploratory predictor-group comparison
 
 Run `python pipeline/04_training/compare_predictor_groups.py` to compare

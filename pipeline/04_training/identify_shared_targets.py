@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -100,9 +101,16 @@ def zone_features(
 
 
 def main() -> None:
-    model_dir = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scenario", choices=("1", "3"), help="Screen the fixed-model scenario maps.")
+    args = parser.parse_args()
+    model_dir = (ROOT / "outputs" / "scenario1_scenario3_fixed_maps_core11" if args.scenario else
+                 ROOT / "outputs" / "preliminary_prospectivity_maps_core11")
     metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
-    if metadata.get("geochemistry_selection") != "core11":
+    if args.scenario:
+        if metadata.get("description") != "Exploratory full-data fixed-model maps for Scenarios 1 and 3":
+            raise ValueError("Input metadata does not identify the fixed-model scenario maps.")
+    elif metadata.get("geochemistry_selection") != "core11":
         raise ValueError("Input model metadata does not identify the core-only models.")
     with rasterio.open(STUDY_MASK_100M) as src:
         study = src.read(1) == 1
@@ -110,10 +118,15 @@ def main() -> None:
         bounds = src.bounds
     grids = []
     for name in ("random_forest", "xgboost"):
-        with rasterio.open(model_dir / f"{name}_score.tif") as src:
+        filename = f"scenario{args.scenario}_{name}.tif" if args.scenario else f"{name}_score.tif"
+        with rasterio.open(model_dir / filename) as src:
             if (src.count != 1 or src.shape != study.shape or src.crs != reference["crs"]
                     or src.transform != reference["transform"] or src.nodata is None):
                 raise ValueError(f"Score raster does not match the study grid: {name}")
+            if args.scenario and (
+                src.tags().get("scenario") != f"scenario{args.scenario}" or src.tags().get("model") != name
+            ):
+                raise ValueError(f"Score raster has incorrect scenario or model metadata: {filename}")
             data = src.read(1)
             if np.any(data[~study] != src.nodata) or np.any(data[study] == src.nodata):
                 raise ValueError(f"Score raster has an unexpected mask: {name}")
@@ -133,7 +146,10 @@ def main() -> None:
         rank[study] = 100 * rankdata(scores[study], method="average") / study.sum()
         ranks.append(rank)
 
-    out = ROOT / "outputs" / "core11_shared_target_screen"
+    out = (model_dir / f"scenario{args.scenario}_shared_targets" if args.scenario else
+           ROOT / "outputs" / "core11_shared_target_screen")
+    if args.scenario and out.exists():
+        raise FileExistsError(f"Move the existing output directory before exporting: {out}")
     out.mkdir(parents=True, exist_ok=True)
     profile = reference.copy()
     profile.update(driver="GTiff", count=1, dtype="uint8", nodata=255, compress="deflate")
@@ -180,7 +196,8 @@ def main() -> None:
         Patch(color="#dedede", label="Neither"), Patch(color="#3288bd", label="Random Forest only"),
         Patch(color="#fdae61", label="XGBoost only"), Patch(color="#762a83", label="Both"),
     ], loc="lower center", ncol=4, title="Within each model's top area")
-    fig.suptitle("Preliminary model agreement; stars are training deposits, not independent validation")
+    title = f"Scenario {args.scenario}" if args.scenario else "Preliminary"
+    fig.suptitle(f"{title} model agreement; stars are training deposits, not independent validation")
     fig.savefig(out / "shared_target_screen.png", dpi=180)
     plt.close(fig)
     pd.DataFrame(summaries).to_csv(out / "summary.csv", index=False)
@@ -195,6 +212,9 @@ def main() -> None:
         "mean_percentile": "Mean study-cell percentile rank per model, using average ranks for score ties.",
         "caveats": "Scores use full-survey geochemistry and training deposits; no independent external validation.",
     }
+    if args.scenario:
+        metadata["scenario"] = f"scenario{args.scenario}"
+        metadata["models"] = "Fixed untuned full-data models; easting folds evaluate but do not define these maps."
     (out / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(pd.DataFrame(summaries).round(4).to_string(index=False))
     print(f"\nSaved preliminary shared-target screen to {out}")
