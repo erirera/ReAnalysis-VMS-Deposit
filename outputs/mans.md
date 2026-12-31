@@ -787,15 +787,22 @@ value; these explanations describe the fitted models on the labelled
 sample and are not held-out validation or a study-grid-wide importance
 assessment.
 
-The same interventional TreeSHAP procedure was applied separately to the
-fixed-model Scenario 1 and 3 full-data fits. Scenario 1 used its 45 deposits
-and 83 reviewed-negative training locations as both the explanation sample
-and imputed background; Scenario 3 used its 45 deposits and 83 selected
-generated-negative cells. Each reconstructed model's scores were checked
-against its saved full-study map. The scenario-specific backgrounds differ,
-so differences in SHAP values and rankings reflect both the fitted models
-and their explanation samples and backgrounds. These explanations are not
-fold-specific or independent validation.
+Interventional TreeSHAP was also applied to the nested-tuned full-data RF
+and XGBoost fits for all four scenarios. For each model, its imputed training
+locations served as both the explanation sample and background: 45 deposits
+and 83 negatives for Scenarios 1–3, and 45 deposits and 166 negatives for
+Scenario 4.
+
+Separately, the same procedure was applied to the fixed-model full-data fits
+for all four scenarios. Scenario 1 used 45 deposits and 83 reviewed
+negatives; Scenarios 2 and 3 each used 45 deposits and 83 generated negatives;
+Scenario 4 used 45 deposits, 83 reviewed negatives and 83 generated
+negatives. The fixed fits each used one reproducible full-data selection
+where applicable, not the ten fold-specific selections. Each reconstructed
+fixed model's scores were checked against its saved full-study map. Because
+models, training samples and backgrounds differ, SHAP values and rankings
+must be interpreted in their respective contexts. These explanations are
+not fold-specific or independent validation.
 
 #### 3.4.6. Geochemical-availability sensitivity
 
@@ -1418,6 +1425,15 @@ the models, explanation samples and backgrounds differ, SHAP magnitudes
 should not be interpreted as directly comparable measures of geological
 importance across strategies.
 
+For the separate fixed-model fits, the leading RF and XGBoost predictors,
+respectively, were magnetic first vertical derivative and geochemical PC1
+for Scenario 1; the VMS host-group indicator for both models in Scenario 2;
+and interpolated zinc for both models in Scenarios 3 and 4. In Scenario 2
+the mean absolute SHAP values for the leading indicator were 0.0683 and
+0.2242; in Scenario 4 the leading zinc values were 0.0271 and 0.0532.
+These are full-data, training-sample explanations with scenario-specific
+backgrounds, not held-out or causal measures of geological importance.
+
 ## 5. Discussion
 
 ### 5.1. Controls on VMS prospectivity in the Bathurst Mining Camp
@@ -1980,10 +1996,18 @@ necessary.
   [feature ranking](scenario1_scenario3_fixed_maps_core11/scenario1_shap/feature_importance.csv),
   [RF plot](scenario1_scenario3_fixed_maps_core11/scenario1_shap/random_forest_beeswarm.png)
   and [XGBoost plot](scenario1_scenario3_fixed_maps_core11/scenario1_shap/xgboost_beeswarm.png);
+  Scenario 2
+  [feature ranking](negative_strategy_scenario2_easting_quantile_core11/scenario2_shap/feature_importance.csv),
+  [RF plot](negative_strategy_scenario2_easting_quantile_core11/scenario2_shap/random_forest_beeswarm.png)
+  and [XGBoost plot](negative_strategy_scenario2_easting_quantile_core11/scenario2_shap/xgboost_beeswarm.png);
   Scenario 3
   [feature ranking](scenario1_scenario3_fixed_maps_core11/scenario3_shap/feature_importance.csv),
   [RF plot](scenario1_scenario3_fixed_maps_core11/scenario3_shap/random_forest_beeswarm.png)
-  and [XGBoost plot](scenario1_scenario3_fixed_maps_core11/scenario3_shap/xgboost_beeswarm.png).
+  and [XGBoost plot](scenario1_scenario3_fixed_maps_core11/scenario3_shap/xgboost_beeswarm.png);
+  Scenario 4
+  [feature ranking](negative_strategy_scenario4_easting_quantile_core11/scenario4_shap/feature_importance.csv),
+  [RF plot](negative_strategy_scenario4_easting_quantile_core11/scenario4_shap/random_forest_beeswarm.png)
+  and [XGBoost plot](negative_strategy_scenario4_easting_quantile_core11/scenario4_shap/xgboost_beeswarm.png).
   Point contributions and metadata are saved alongside the rankings.
 - Fixed-model shared-zone screens: Scenario 1
   [summary](scenario1_scenario3_fixed_maps_core11/scenario1_shared_targets/summary.csv),

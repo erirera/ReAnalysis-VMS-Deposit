@@ -367,6 +367,26 @@ full-data explanations and screens, not fold-specific explanations,
 independent validation, calibrated probabilities or confirmed deposits.
 Existing scenario output directories are not overwritten.
 
+### Fixed-model SHAP for Scenarios 2 and 4
+
+The fixed-model SHAP analysis also covers the existing full-data Scenario 2
+and 4 maps:
+
+```
+python pipeline/04_training/explain_final_models_shap.py --scenario 2
+python pipeline/04_training/explain_final_models_shap.py --scenario 4
+```
+
+The [Scenario 2](outputs/negative_strategy_scenario2_easting_quantile_core11/scenario2_shap/)
+and [Scenario 4](outputs/negative_strategy_scenario4_easting_quantile_core11/scenario4_shap/)
+directories contain feature rankings, point contributions, plots and metadata.
+Each fit is reconstructed from the saved full-data selection and checked
+against every saved map cell. Scenario 2 uses 45 deposits and 83 generated
+negatives; Scenario 4 uses 45 deposits, 83 reviewed negatives and 83 generated
+negatives. Each model's imputed training locations provide the explanation
+sample and background. These fixed-model explanations are separate from the
+nested-tuned SHAP results below; neither provides independent validation.
+
 ## Nested-tuned models and prospectivity maps
 
 `python pipeline/04_training/nested_spatial_tuning.py` tunes four fixed

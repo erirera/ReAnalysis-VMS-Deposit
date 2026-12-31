@@ -60,8 +60,8 @@ def assemble_scenario_training(
     frame: pd.DataFrame, names: list[str], study: np.ndarray, transform,
     grid: np.ndarray, selected: pd.DataFrame | None, scenario: str,
 ) -> tuple[pd.DataFrame, np.ndarray]:
-    if scenario not in ("1", "3") or study.ndim != 2 or not study.any():
-        raise ValueError("Expected scenario 1 or 3 and a nonempty study mask.")
+    if scenario not in ("1", "2", "3", "4") or study.ndim != 2 or not study.any():
+        raise ValueError("Expected scenario 1, 2, 3 or 4 and a nonempty study mask.")
     if (frame["point_id"].duplicated().any() or set(frame["label"]) != {0, 1}
             or not np.isfinite(frame[["x", "y"]].to_numpy(dtype=float)).all()
             or grid.shape != (int(study.sum()), len(names)) or np.isinf(grid).any()):
@@ -85,7 +85,7 @@ def assemble_scenario_training(
         return points, X
 
     if selected is None or len(selected) != int((frame["label"] == 0).sum()):
-        raise ValueError("Scenario 3 requires the saved generated-negative selection.")
+        raise ValueError(f"Scenario {scenario} requires the saved generated-negative selection.")
     indices = selected[["row", "col"]].to_numpy(dtype=float)
     if not np.isfinite(indices).all() or not np.equal(indices, np.floor(indices)).all():
         raise ValueError("Generated-negative row and column indices must be finite integers.")
@@ -101,30 +101,38 @@ def assemble_scenario_training(
                        rtol=0, atol=1e-7):
         raise ValueError("Generated-negative coordinates do not match their raster cells.")
     generated = grid[np.searchsorted(flat, selected_flat)]
-    if not np.isfinite(generated).all():
-        raise ValueError("Scenario 3 generated-negative predictors must be complete.")
-    positive = frame["label"].to_numpy() == 1
+    if scenario in ("3", "4") and not np.isfinite(generated).all():
+        raise ValueError(f"Scenario {scenario} generated-negative predictors must be complete.")
+    retain = np.ones(len(frame), dtype=bool) if scenario == "4" else frame["label"].to_numpy() == 1
     generated_points = pd.DataFrame({
         "point_id": [f"GRID_R{r}_C{c}" for r, c in zip(sr, sc)],
         "label": 0, "x": xs, "y": ys, "point_source": "generated_negative",
     })
-    points = pd.concat((points.loc[positive], generated_points), ignore_index=True)
+    points = pd.concat((points.loc[retain], generated_points), ignore_index=True)
     if points["point_id"].duplicated().any():
         raise ValueError("Generated-negative IDs collide with existing training IDs.")
-    return points, np.concatenate((X[positive], generated))
+    return points, np.concatenate((X[retain], generated))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenario", choices=("1", "3"), help="Explain the fixed-model scenario maps.")
+    parser.add_argument("--scenario", choices=("1", "2", "3", "4"),
+                        help="Explain the fixed-model scenario maps.")
     args = parser.parse_args()
-    model_dir = (ROOT / "outputs" / "scenario1_scenario3_fixed_maps_core11" if args.scenario else
-                 ROOT / "outputs" / "preliminary_prospectivity_maps_core11")
+    additional_scenario = args.scenario in ("2", "4")
+    if additional_scenario:
+        model_dir = ROOT / "outputs" / f"negative_strategy_scenario{args.scenario}_easting_quantile_core11"
+    elif args.scenario:
+        model_dir = ROOT / "outputs" / "scenario1_scenario3_fixed_maps_core11"
+    else:
+        model_dir = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
     metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
     names = [name for name, _ in select_features(FEATURE_RASTERS, "core11")]
     if (metadata["features"] != names or
-            (args.scenario and metadata.get("description") !=
+            (args.scenario and not additional_scenario and metadata.get("description") !=
              "Exploratory full-data fixed-model maps for Scenarios 1 and 3") or
+            (additional_scenario and not metadata.get("description", "").startswith(
+                f"Scenario {args.scenario} ")) or
             (not args.scenario and metadata.get("geochemistry_selection") != "core11")):
         raise ValueError("Saved model metadata does not match the core feature manifest.")
     frame = pd.read_parquet(DATASET_DIR / "labelled_feature_matrix.parquet")
@@ -141,8 +149,15 @@ def main() -> None:
             study = mask == 1
             profile = src.profile.copy()
         grid = read_predictors(select_features(FEATURE_RASTERS, "core11"), study, profile)
-        selected = (pd.read_csv(model_dir / "scenario3_selected_cells.csv", float_precision="round_trip")
-                    if args.scenario == "3" else None)
+        if additional_scenario:
+            selections = pd.read_csv(model_dir / "selected_cells.csv", float_precision="round_trip")
+            selected = selections.loc[selections["fold"] == "full"]
+            if not ((selected["repeat"] == 0) & (selected["seed"] == metadata["seed"])).all():
+                raise ValueError("Full-data selection has an unexpected repeat or seed.")
+        elif args.scenario == "3":
+            selected = pd.read_csv(model_dir / "scenario3_selected_cells.csv", float_precision="round_trip")
+        else:
+            selected = None
         frame, X = assemble_scenario_training(frame, names, study, profile["transform"], grid, selected,
                                               args.scenario)
     else:
@@ -151,7 +166,7 @@ def main() -> None:
     coords = frame[["x", "y"]].to_numpy(dtype=float)
     if (frame["point_id"].duplicated().any() or set(labels) != {0, 1}
             or not np.isfinite(coords).all() or np.isinf(X).any()
-            or int((labels == 1).sum()) != metadata["training_positives"]
+            or (not additional_scenario and int((labels == 1).sum()) != metadata["training_positives"])
             or (not args.scenario and int((labels == 0).sum()) != metadata["training_proxy_negatives"])):
         raise ValueError("Invalid training locations, labels or predictor values.")
 
@@ -164,11 +179,16 @@ def main() -> None:
             pipeline.fit(X, labels)
             if study is None or profile is None or grid is None:
                 raise ValueError("Scenario grid and study mask were not loaded.")
-            with rasterio.open(model_dir / f"scenario{args.scenario}_{name}.tif") as src:
+            filename = (f"{name}_full_data_score.tif" if additional_scenario else
+                        f"scenario{args.scenario}_{name}.tif")
+            with rasterio.open(model_dir / filename) as src:
                 if (src.count != 1 or src.shape != study.shape or src.crs != profile["crs"]
                         or src.transform != profile["transform"] or src.nodata is None
-                        or src.tags().get("scenario") != f"scenario{args.scenario}"
-                        or src.tags().get("model") != name):
+                        or (additional_scenario and not src.tags().get("description", "").startswith(
+                            f"Scenario {args.scenario} "))
+                        or (not additional_scenario and (
+                            src.tags().get("scenario") != f"scenario{args.scenario}"
+                            or src.tags().get("model") != name))):
                     raise ValueError(f"Invalid saved scenario score raster for {name}.")
                 saved = src.read(1)
                 if (np.any(saved[~study] != src.nodata) or np.any(saved[study] == src.nodata)
@@ -183,7 +203,8 @@ def main() -> None:
         if imputed.shape != X.shape or not np.isfinite(imputed).all():
             raise ValueError(f"Invalid imputed training values for {name}.")
         scores = pipeline.predict_proba(X)[:, 1]
-        filename = f"scenario{args.scenario}_{name}.tif" if args.scenario else f"{name}_score.tif"
+        filename = (f"{name}_full_data_score.tif" if additional_scenario else
+                    f"scenario{args.scenario}_{name}.tif" if args.scenario else f"{name}_score.tif")
         with rasterio.open(model_dir / filename) as src:
             rows, columns = rowcol(src.transform, coords[:, 0], coords[:, 1])
             rows, columns = np.asarray(rows), np.asarray(columns)
@@ -272,11 +293,12 @@ def main() -> None:
     if args.scenario:
         result_info.update({
             "scenario": f"scenario{args.scenario}",
-            "explained_locations": ("all 45 deposit and 83 reviewed-negative training locations" if args.scenario == "1"
-                                    else "all 45 deposit and 83 generated-negative training cells"),
+            "explained_locations": "all scenario-specific deposit and negative training locations",
             "location_counts": {"known_deposits": int((labels == 1).sum()),
-                                "negative_labels": int((labels == 0).sum())},
+                                "reviewed_negatives": int((frame["point_source"] == "reviewed_negative").sum()),
+                                "generated_negatives": int((frame["point_source"] == "generated_negative").sum())},
             "background": "all scenario-specific training locations after each model's fitted median imputer",
+            "background_weighting": "each training location has equal weight; not representative of the study grid",
             "models_source": "Reconstructed fixed-model fits; verified against every saved map cell.",
             "validation": "Easting folds evaluate models but do not define these full-data maps.",
             "limitations": "Training locations and background are not a study-grid sample; correlated features, "

@@ -1,0 +1,33 @@
+{
+  "status": "exploratory explanations of fitted full-data maps, not independent validation",
+  "explained_locations": "all scenario-specific deposit and negative training locations",
+  "location_counts": {
+    "known_deposits": 45,
+    "reviewed_negatives": 83,
+    "generated_negatives": 83
+  },
+  "feature_count": 45,
+  "background": "all scenario-specific training locations after each model's fitted median imputer",
+  "background_weighting": "each training location has equal weight; not representative of the study grid",
+  "explainer": "TreeExplainer, interventional feature perturbation, positive-class probability output",
+  "interpretation": "SHAP contributions sum with the background baseline to the uncalibrated model score",
+  "limitations": "Training locations and background are not a study-grid sample; correlated features, negative-label uncertainty and training reuse limit interpretation. SHAP is not causal or independent validation.",
+  "shap_version": "0.51.0",
+  "models": {
+    "random_forest": {
+      "baseline_score": 0.2296257076894955,
+      "max_additivity_error": 7.721620121081685e-09,
+      "score_scale": "positive-class model probability output; not calibrated",
+      "training_location_score_mean": 0.22962570768949536
+    },
+    "xgboost": {
+      "baseline_score": 0.23432951513893938,
+      "max_additivity_error": 1.5044135015518378e-07,
+      "score_scale": "positive-class model probability output; not calibrated",
+      "training_location_score_mean": 0.23432950675487518
+    }
+  },
+  "scenario": "scenario4",
+  "models_source": "Reconstructed fixed-model fits; verified against every saved map cell.",
+  "validation": "Easting folds evaluate models but do not define these full-data maps."
+}

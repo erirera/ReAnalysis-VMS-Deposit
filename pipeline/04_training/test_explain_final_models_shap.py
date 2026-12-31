@@ -51,3 +51,27 @@ def test_scenario_training_uses_reviewed_or_saved_generated_negatives():
     selected.loc[0, ["row", "col"]] = [0, 0]
     with pytest.raises(ValueError, match="unlabelled study cells"):
         assemble_scenario_training(frame, ["f1", "f2"], study, transform, grid, selected, "3")
+
+
+def test_scenario_2_and_4_training_preserves_negative_sources_and_missingness():
+    study = np.ones((2, 3), dtype=bool)
+    transform = from_origin(0, 200, 100, 100)
+    grid = np.arange(12, dtype=np.float32).reshape(6, 2)
+    xs, ys = xy(transform, [0, 0], [0, 1])
+    frame = pd.DataFrame({
+        "point_id": ["p1", "n1"], "label": [1, 0], "x": xs, "y": ys,
+        "f1": grid[[0, 1], 0], "f2": grid[[0, 1], 1],
+    })
+    sx, sy = xy(transform, [1], [1])
+    selected = pd.DataFrame({"row": [1], "col": [1], "x": sx, "y": sy})
+
+    points4, X4 = assemble_scenario_training(frame, ["f1", "f2"], study, transform, grid, selected, "4")
+    assert points4["point_source"].tolist() == ["deposit", "reviewed_negative", "generated_negative"]
+    np.testing.assert_array_equal(X4, grid[[0, 1, 4]])
+
+    grid[4, 1] = np.nan
+    points2, X2 = assemble_scenario_training(frame, ["f1", "f2"], study, transform, grid, selected, "2")
+    assert points2["point_source"].tolist() == ["deposit", "generated_negative"]
+    np.testing.assert_array_equal(X2, grid[[0, 4]])
+    with pytest.raises(ValueError, match="Scenario 4.*complete"):
+        assemble_scenario_training(frame, ["f1", "f2"], study, transform, grid, selected, "4")
