@@ -31,16 +31,17 @@ respectively. Combining geophysics and geochemistry did not consistently
 improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
-Under the easting-fold nested-tuning comparison, mean ROC-AUC was 0.711 for
-Scenario 1 RF and 0.703 for XGBoost, and 0.654 for Scenario 3 RF and 0.707
-for XGBoost. At the nominal top 20% area cutoff, pooled held-out capture was
-40.0%/31.1% for primary RF/XGBoost, 60.0%/53.3% for Scenario 1, and
-66.7%/71.1% for Scenario 3. These estimates are not directly comparable
+For Scenarios 1–4, mean nested-tuned ROC-AUC values for RF/XGBoost were
+0.573/0.595, 0.506/0.557, 0.571/0.551 and 0.609/0.519, respectively,
+under the primary spatial folds, and 0.711/0.703, 0.603/0.602,
+0.654/0.707 and 0.703/0.680 under easting folds. At the nominal top 20%
+area cutoff, pooled held-out capture for the same scenarios was
+40.0%/31.1%, 42.2%/51.1%, 51.1%/44.4% and 48.9%/48.9% for RF/XGBoost
+under the primary folds, and 60.0%/53.3%, 60.0%/60.0%, 66.7%/71.1% and
+62.2%/55.6% under easting folds. These estimates are not directly comparable
 across fold schemes because the geographic partitions differ and easting
-folds do not enforce a 5 km training-to-validation separation. The
-primary-fold Scenario 4 mean ROC-AUC was 0.609 for RF and 0.519 for
-XGBoost; Scenario 2 yielded 0.506 and 0.557. The
-full-data Scenario 3 SHAP rankings placed interpolated zinc first for both
+folds do not enforce a 5 km training-to-validation separation. The full-data
+Scenario 3 SHAP rankings placed interpolated zinc first for both
 models; Scenario 1 reproduced the primary models' settings and SHAP rankings.
 Intersections of the primary final models' top 10%, 20% and 30% areas covered
 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the study
