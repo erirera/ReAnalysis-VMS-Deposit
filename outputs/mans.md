@@ -545,8 +545,8 @@ sampling at every cell.
 
 ### 3.3. Models, spatial validation and predictor-group comparison
 
-Random Forest (RF) and extreme gradient boosting (XGBoost) classifiers were
-assessed using the same spatial folds. Five primary outer folds were
+**Primary spatial folds.** Random Forest (RF) and extreme gradient boosting
+(XGBoost) classifiers were assessed using five primary outer folds
 constructed from location coordinates while keeping connected clusters
 within 5 km in the same fold. The numbers of deposit and negative-label
 locations in the five validation folds were 3/14, 3/13, 7/13, 18/18 and
@@ -562,6 +562,19 @@ nearest labelled location after validation. The polygons were not used to
 define the folds or train and validate the models. The final prospectivity
 map was produced by a model fitted to all labelled locations.
 
+**Geographic easting-quantile folds.** As an alternative evaluation, the
+128 labelled locations were divided into five west-to-east bands using the
+20th, 40th, 60th and 80th percentiles of their easting coordinates as
+boundaries. Locations tied at a boundary were assigned to the lower-easting
+band. Each band was held out once, with the labelled locations in the other
+four bands retained for training. Each validation band contained 25 or 26
+locations. Unlike the primary folds, the bands did not preserve 5 km
+connected clusters or impose a minimum separation between training and
+validation labels. These previously inspected folds were used in both the
+fixed-model and nested-tuned scenario comparisons, not as an independent
+test.
+
+**Nested tuning and predictor-group comparison.**
 Within each outer training set, four coordinate-based inner folds were used
 to select among four pre-specified hyperparameter combinations per model by
 mean inner-fold area under the receiver operating characteristic curve
@@ -574,7 +587,8 @@ training split. Class imbalance was addressed using balanced RF class weights
 and an XGBoost positive-class weight based on the training negative-to-
 positive ratio; synthetic minority oversampling was not applied.
 
-The nested procedure was repeated for five predictor configurations:
+Under the primary spatial folds, the nested procedure was repeated for five
+predictor configurations:
 geophysics; geochemistry; geophysics plus geochemistry; geology/structure;
 and all three groups combined. Outer-fold ROC-AUC and average precision were
 calculated for each model and configuration. Means were calculated across
@@ -722,22 +736,15 @@ Full-survey interpolation and globally fitted geochemical transformations
 remained shared across folds. These sensitivity models were not retuned and
 did not replace the primary nested-tuned models or final maps.
 
-To examine sensitivity to spatial partitioning, the four negative-label
-strategies were also evaluated using five easting-quantile folds. Boundaries
-were the 20th, 40th, 60th and 80th percentiles of the 128 labelled
-locations' eastings; observations tied at a boundary were assigned to the
-lower-easting band. Each band was held out once, with all labels in the
-other four bands retained for training. In this alternative experiment,
-generated-negative candidates were additionally excluded from the entire
-held-out band, as well as from labelled cells and the 5 km buffers around
+The four strategies were also evaluated using the easting-quantile folds
+defined in Section 3.3. Generated-negative candidates were excluded from
+the entire held-out band, all labelled cells and the 5 km buffers around
 held-out labels. Scenarios 2 and 3 matched the 61–75 reviewed training
 negatives per band; Scenario 4 added an equal number of generated negatives.
-Selection was repeated ten times for Scenarios 2–4 using
-the same fixed model settings, score-based selection procedures and capture
-calculations described above. The same held-out labels were used across all
-four strategies within each band. Unlike the primary folds, the bands
-did not preserve 5 km connected clusters or impose a minimum separation
-between training and validation labels.
+Selection was repeated ten times for Scenarios 2–4 using the same fixed
+model settings, score-based selection procedures and capture calculations
+described above. The same held-out labels were used across all four
+strategies within each band.
 
 #### 3.4.4. Nested-tuned negative-label comparisons
 
