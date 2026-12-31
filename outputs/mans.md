@@ -711,8 +711,9 @@ RF balanced class weights and the XGBoost positive-class weight reflected
 the training class counts.
 Classifier median imputation was fitted using training data for every
 scenario, independently of Scenario 2's selection-stage imputation.
-Ten selections were made for Scenarios 2–4 (seed 42); Scenario 1 was
-unchanged. ROC-AUC and average precision were averaged across folds and
+Ten selections were made for Scenarios 2–4 using fold- and repeat-specific
+seeds derived from base seed 42; Scenario 1 was unchanged. ROC-AUC and
+average precision were averaged across folds and
 then across selections. For each selection, held-out deposits captured
 within the nominal top 20% of each fold's whole-grid map were summed across
 folds; ties at each cutoff were included. The reported capture and its
@@ -740,46 +741,44 @@ between training and validation labels.
 
 #### 3.4.4. Nested-tuned negative-label comparisons
 
-In addition to the fixed-model sensitivity comparison, Scenario 1 and
-Scenario 3 were evaluated with the same limited nested hyperparameter search
-using the five easting bands as outer folds. Each outer training set used
-four coordinate-derived, cluster-preserving inner folds to select parameters
-by mean ROC-AUC. Scenario 1 retained the reviewed negatives in the relevant
-training split, without a 5 km buffer between reviewed training and held-out
-labels. For Scenario 3, a new matched-size sample of complete-case
-cells from the highest Mahalanobis-distance decile was selected separately
-for every inner and outer fit. Distance standardization and the
-Ledoit–Wolf deposit covariance used training deposits only. Candidate cells
-excluded all labelled cells, the full held-out easting band, and cells
-within 5 km of held-out labels; inner-fit candidate selection also excluded
-the inner validation labels and their 5 km buffer. Outer-fold predictions
-were evaluated against the same held-out deposits and reviewed negative
-labels for both strategies. Unlike the primary spatial folds, easting bands
-did not enforce a 5 km separation between reviewed training and validation
-labels. For capture assessment, each outer-fold model also scored the
-complete study grid; whole-grid score quantiles defined nominal 10%, 20% and
-30% area cutoffs, including ties, and capture counts were pooled across the
-five disjoint held-out folds.
+All four strategies were evaluated with the same limited nested
+hyperparameter search under both the five primary spatial folds and the
+five easting bands. Each outer training set used four coordinate-derived,
+cluster-preserving inner folds to select parameters by mean ROC-AUC.
+Scenario 1 retained the reviewed training negatives. Scenario 2 replaced
+them with a matched sample from the lowest cosine-similarity decile;
+eligible-cell imputation and scaling followed the fixed-model selection
+procedure. Scenario 3 replaced them with a matched sample of complete-case
+cells from the highest Mahalanobis-distance decile. Scenario 4 retained the
+reviewed negatives and added a matched sample of Mahalanobis-selected cells.
+Selection used only the deposits in the relevant training split; for
+Mahalanobis selection, standardization used complete eligible grid cells
+and Ledoit–Wolf covariance was fitted to complete training deposits.
 
-The same limited nested search was also applied to Scenarios 2 and 4 under
-both the primary spatial folds and easting bands. Scenario 2 sampled a
-matched number of cells from the lowest cosine-similarity decile using only
-training deposits; its eligible-cell median imputation and scaling followed
-the fixed-model selection procedure. Scenario 4 retained the reviewed
-training negatives and added a matched number of complete-case Mahalanobis
-negatives. Within each fold and tuning split, Scenario 4 used the same
-selection seed and eligible candidates as Scenario 3. Generated candidates
-excluded labelled cells, validation buffers and, for easting outer folds,
-the entire held-out band. One reproducible selection was made per split,
-unlike the ten selections in the fixed-model sensitivity experiments.
-The same held-out deposit and reviewed-drillhole labels were used to
-evaluate all four strategies within each fold scheme.
+Generated candidates excluded all labelled cells and cells within 5 km of
+held-out labels. Inner selections excluded both outer and inner validation
+labels and their buffers; easting runs also excluded the entire outer
+held-out band. Within corresponding splits, Scenarios 3 and 4 used the same
+eligible candidates and selection seeds. One reproducible generated-negative
+selection was made per inner or outer split and shared across model and
+hyperparameter fits, unlike the ten selections in the fixed-model
+sensitivity experiments. The same held-out deposits and reviewed negative
+labels were used for all four strategies within each fold scheme. Unlike
+the primary spatial folds, easting bands did not enforce a 5 km separation
+between reviewed training and validation labels.
+
+For capture assessment, each outer-fold model also scored the complete
+study grid. Whole-grid score quantiles defined nominal 10%, 20% and 30%
+area cutoffs, including ties; capture counts were pooled across the five
+disjoint held-out folds.
 
 After outer-fold evaluation, each scenario was tuned using four
 coordinate-derived inner folds defined from all 128 labelled locations and
 refitted on its scenario-specific training sample for its full-study map.
-The Scenario 3 full-data fit used one reproducible set of
-83 complete-case generated negatives selected using all 45 deposits. These
+Scenario 1 used 45 deposits and 83 reviewed negatives; Scenarios 2 and 3
+each used the 45 deposits and 83 generated negatives; Scenario 4 used the
+45 deposits, 83 reviewed negatives and 83 generated negatives. Scenarios 3
+and 4 used the same reproducible full-data Mahalanobis selection. These
 full-data maps are not the outer-fold models and do not provide independent
 validation. Scenario 1 selected the same final hyperparameters and training
 sample as the primary model; Scenario 3 selected a different RF setting and
@@ -795,30 +794,28 @@ indicates that permutation increased the fold ROC-AUC. The resulting values
 describe model reliance on individual predictors under this procedure;
 they do not establish causal geological relationships.
 
-For the final full-data models, interventional TreeSHAP explanations were
-also calculated for the positive-class model score at all 128 labelled
-training locations. The same imputed training locations provided the
-background distribution. Features were summarized by mean absolute SHAP
-value; these explanations describe the fitted models on the labelled
-sample and are not held-out validation or a study-grid-wide importance
-assessment.
-
-Interventional TreeSHAP was also applied to the nested-tuned full-data RF
-and XGBoost fits for all four scenarios. For each model, its imputed training
-locations served as both the explanation sample and background: 45 deposits
-and 83 negatives for Scenarios 1–3, and 45 deposits and 166 negatives for
-Scenario 4.
-
-Separately, the same procedure was applied to the fixed-model full-data fits
-for all four scenarios. Scenario 1 used 45 deposits and 83 reviewed
-negatives; Scenarios 2 and 3 each used 45 deposits and 83 generated negatives;
+Interventional TreeSHAP was applied to the positive-class scores of the
+fixed-model full-data RF and XGBoost fits for all four scenarios. Each
+model's imputed training locations served as both the explanation sample
+and background. Scenario 1 used 45 deposits and 83 reviewed negatives;
+Scenarios 2 and 3 each used 45 deposits and 83 generated negatives;
 Scenario 4 used 45 deposits, 83 reviewed negatives and 83 generated
-negatives. The fixed fits each used one reproducible full-data selection
-where applicable, not the ten fold-specific selections. Each reconstructed
-fixed model's scores were checked against its saved full-study map. Because
-models, training samples and backgrounds differ, SHAP values and rankings
-must be interpreted in their respective contexts. These explanations are
-not fold-specific or independent validation.
+negatives. The fixed fits used one reproducible full-data selection where
+applicable, not the ten fold-specific selections. Each reconstructed fixed
+model's scores were checked against its saved full-study map.
+
+The same TreeSHAP procedure was applied separately to the nested-tuned
+full-data RF and XGBoost fits for all four scenarios, using each model's
+own imputed training locations as both explanation sample and background.
+Their sample counts and negative-label composition followed the same
+scenario definitions; the nested-tuned Scenario 1 fit and its 128 training
+locations correspond to the primary final model.
+
+Features were summarized by mean absolute SHAP value. Because fitted models,
+training samples and backgrounds can differ, values and rankings must be
+interpreted in their respective contexts. These explanations describe
+fitted models on their training samples; they are not fold-specific,
+independent validation, causal effects or study-grid-wide importance.
 
 #### 3.4.6. Geochemical-availability sensitivity
 
@@ -834,52 +831,23 @@ error alone.
 
 ### 3.5. Full-data mapping, capture assessment and target screening
 
-For the final exploratory maps, RF and XGBoost were each tuned over the same
-limited grids using four coordinate-based, cluster-preserving folds formed
-from all 128 labelled locations, refitted to all labels and applied
-separately to the study grid.
-The outputs were treated as relative model scores rather than calibrated
-deposit probabilities.
+**Fixed-model sensitivity maps.** Full-data RF and XGBoost score maps were
+produced separately for all four strategies using the fixed settings of the
+sensitivity experiments, not the tuned settings of the primary maps.
+Scenario 1 used all 45 deposits and 83 reviewed drillholes; Scenario 2
+replaced the drillholes with 83 cosine-selected cells; Scenario 3 replaced
+them with 83 complete-case Mahalanobis-selected cells; and Scenario 4
+combined the 83 reviewed drillholes with 83 Mahalanobis-selected cells.
+Each generated-negative strategy used one reproducible full-data selection
+(seed 42). For the Scenario 3 and 4 selection, covariance was estimated
+from the 43 complete deposits, although all 45 deposits were used for
+classifier training. The spatial and easting folds assessed the strategies
+but did not define the pixels of the full-data maps.
 
-Apparent capture was assessed by comparing the locations used for model
-training with the highest-scoring 10%, 20% and 30% of each final map. For
-held-out capture, each nested-tuned outer-fold model was refitted on its
-training data and scored across the complete study grid. The primary models
-used their buffered spatial training folds; the easting scenario models
-used the other four bands, with generated negatives reselected for each
-outer fit as described above. Each fold model's cutoff was calculated
-from its own full-grid score distribution. Held-out deposit and negative-
-label counts were pooled across the five disjoint labelled folds; the
-reported mapped-area fraction is the average across five distinct fold
-maps, not an area measured on one combined map. Cells tied at a cutoff were
-included. Sensitivity, specificity and precision were calculated relative
-to the labelled sample.
-
-For target screening, the top 10%, 20% and 30% of study cells were selected
-separately for each full-data model. Cells selected by both models at the
-same nominal cutoff were grouped into zones using four-neighbour
-connectivity. For the shared top-10% zones, minimum-area thresholds of 0.5,
-1 and 2 km² were crossed with minimum distances of 0.5, 2 and 5 km from
-known VMS locations. Thresholds were inclusive. Selected zones were
-characterized using mapped geology and intersecting occurrence and till
-station records. The screens were intended to organize geological review,
-not to establish new deposits.
-
-**Older fixed-model sensitivity maps.** Two additional full-data
-fixed-model comparisons mapped Scenarios 1 and 3
-separately for RF and XGBoost. Scenario 1 used all 45 deposits and 83
-reviewed drillholes; Scenario 3 used all 45 deposits and one reproducible
-selection of 83 complete-case Mahalanobis negatives (seed 42). For the
-Scenario 3 selection, the covariance was estimated from the 43 complete
-deposits, although all 45 deposits were used for classifier training.
-These four maps use the fixed-model settings of the sensitivity experiments,
-not the tuned settings of the primary or nested-easting maps. For these
-fixed-model sensitivity maps, the easting-quantile folds assessed the
-strategies but did not define the map pixels.
-
-For each additional map, the top 10%, 20% and 30% of full-study cells were
-selected separately by that model's score quantiles, including ties.
-Four-neighbour connected cells were polygonized into individual-model target
+For the separately exported Scenario 1 and 3 fixed-model maps, the top 10%,
+20% and 30% of full-study cells were selected separately by each model's
+score quantiles, including ties. Four-neighbour connected cells were
+polygonized into individual-model target
 layers, without area or distance filters. These include both model-only and
 model-shared cells; they are not the shared-zone intersections used for the
 primary shortlist. Scores are uncalibrated and not necessarily comparable
@@ -887,22 +855,46 @@ across models. All mapped deposits were training labels rather than an
 independent evaluation set.
 
 The same per-model quantile thresholds were also used to identify cells
-ranked within both RF and XGBoost top 10%, 20% and 30% areas for each
-fixed-model scenario. Shared cells were polygonized using four-neighbour
-connectivity, including ties at each model's cutoff, with no minimum-area or
-distance filter. These fixed-model scenario-specific shared zones are
-separate from the primary tuned-model shortlist; their known-deposit counts
-are apparent training intersections, not held-out capture.
+ranked within both RF and XGBoost top 10%, 20% and 30% areas for each of
+these two fixed-model scenarios. Shared cells were polygonized using
+four-neighbour connectivity, including ties at each model's cutoff, with no
+minimum-area or distance filter. These fixed-model scenario-specific shared
+zones are separate from the primary tuned-model shortlist; their known-deposit
+counts are apparent training intersections, not held-out capture.
 
-**Nested-tuned scenario maps.** For comparison, individual-model RF and
-XGBoost target GeoPackages were also
-exported from the nested-tuned full-data maps for all four strategies. Each
-contains four-neighbour connected top-10%, top-20% and top-30% layers, with
-score ties included and no area or distance filter. Top-10 TreeSHAP
-summaries were produced for both classifiers using each final model's own
-training locations as the explanation and background sample. The maps,
-target polygons and SHAP summaries describe fitted full-data models; they
-are not independent validation.
+**Nested-tuned scenario maps and capture.** For each strategy, RF and XGBoost
+were tuned over the same limited grids using four coordinate-based,
+cluster-preserving folds formed from all 128 labelled locations, then
+refitted on the strategy's full-data training sample and applied separately
+to the study grid. Scenario 1 is the primary final fit. Individual-model
+target GeoPackages were exported from these maps for all four strategies.
+Each contains four-neighbour connected top-10%, top-20% and top-30% layers,
+with score ties included and no area or distance filter. Top-10 TreeSHAP
+summaries used each final model's training locations as the explanation and
+background sample.
+
+Apparent capture for the primary final maps was assessed by comparing
+training locations with the highest-scoring 10%, 20% and 30% of each map.
+For held-out capture, each nested-tuned outer-fold model was refitted on its
+training data and scored across the complete study grid. The primary spatial
+models used buffered training folds; easting models used the other four bands,
+with generated negatives reselected for each outer fit as described above.
+Each fold model's cutoff was calculated from its own full-grid score
+distribution. Held-out deposit and negative-label counts were pooled across
+the five disjoint labelled folds; the reported mapped-area fraction is the
+average across five distinct fold maps, not an area measured on one combined
+map. Cells tied at a cutoff were included. Sensitivity, specificity and
+precision were calculated relative to the labelled sample.
+
+For the primary target screen, cells selected by both models at each nominal
+cutoff were grouped into zones using four-neighbour connectivity. For the
+shared top-10% zones, minimum-area thresholds of 0.5, 1 and 2 km² were
+crossed with minimum distances of 0.5, 2 and 5 km from known VMS locations.
+Thresholds were inclusive. Selected zones were characterized using mapped
+geology and intersecting occurrence and till station records. The screens
+were intended to organize geological review, not to establish new deposits.
+All full-data map scores are relative and uncalibrated; maps, target polygons
+and SHAP summaries are not independent validation.
 
 ## 4. Results
 
