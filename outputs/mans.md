@@ -587,15 +587,16 @@ training split. Class imbalance was addressed using balanced RF class weights
 and an XGBoost positive-class weight based on the training negative-to-
 positive ratio; synthetic minority oversampling was not applied.
 
-Under the primary spatial folds, the nested procedure was repeated for five
-predictor configurations:
+Using Scenario 1's reviewed training negatives under the primary spatial
+folds, the nested procedure was repeated for five predictor configurations:
 geophysics; geochemistry; geophysics plus geochemistry; geology/structure;
-and all three groups combined. Outer-fold ROC-AUC and average precision were
-calculated for each model and configuration. Means were calculated across
-folds without weighting by fold size, and minimum and maximum fold values
-were retained to describe variability. Average precision depends on the
-class proportions in each validation fold and was not interpreted as
-regional positive predictive value.
+and all three groups combined. This five-configuration nested comparison
+was not repeated for Scenarios 2–4 or the easting folds. Outer-fold ROC-AUC
+and average precision were calculated for each model and configuration.
+Means were calculated across folds without weighting by fold size, and
+minimum and maximum fold values were retained to describe variability.
+Average precision depends on the class proportions in each validation fold
+and was not interpreted as regional positive predictive value.
 
 ### 3.4. Negative-label strategies, sensitivity and feature importance
 
@@ -750,8 +751,11 @@ strategies within each band.
 
 All four strategies were evaluated with the same limited nested
 hyperparameter search under both the five primary spatial folds and the
-five easting bands. Each outer training set used four coordinate-derived,
-cluster-preserving inner folds to select parameters by mean ROC-AUC.
+five easting bands, using the full set of 45 predictors in every case.
+This compared negative-label strategies, not the five predictor
+configurations in Section 3.3. Each outer training set used four
+coordinate-derived, cluster-preserving inner folds to select parameters by
+mean ROC-AUC.
 Scenario 1 retained the reviewed training negatives. Scenario 2 replaced
 them with a matched sample from the lowest cosine-similarity decile;
 eligible-cell imputation and scaling followed the fixed-model selection
@@ -773,6 +777,11 @@ sensitivity experiments. The same held-out deposits and reviewed negative
 labels were used for all four strategies within each fold scheme. Unlike
 the primary spatial folds, easting bands did not enforce a 5 km separation
 between reviewed training and validation labels.
+
+For each scenario, fold scheme and classifier, outer-fold ROC-AUC and
+average precision were calculated on the held-out labels and averaged
+without weighting by fold size. The minimum and maximum fold ROC-AUC values
+were retained to describe variability.
 
 For capture assessment, each outer-fold model also scored the complete
 study grid. Whole-grid score quantiles defined nominal 10%, 20% and 30%
