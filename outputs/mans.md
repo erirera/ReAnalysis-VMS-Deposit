@@ -381,79 +381,78 @@ flowchart TD
     P --> D["Sample predictors at 128 labelled locations"]
     L --> D
 
-    D --> CV["Spatial assessment<br/>5 outer folds; 4 inner tuning folds<br/>RF and XGBoost; limited grid search"]
-    CV --> E["Held-out results<br/>ROC-AUC, average precision and area capture<br/>Predictor-group comparison and permutation importance"]
-
-    D --> S["Sensitivity experiments<br/>Negative removal and selection strategies<br/>Fixed, untuned models"]
-    T -. "Withhold validation-region stations<br/>and rebuild geochemical features" .-> S
-    S --> SR["Negative-label and station-availability results<br/>Fold metrics, repeat ranges and coverage"]
-
     D --> NS["Four training-negative strategies<br/>1: reviewed drillholes<br/>2: cosine-dissimilar proxy cells<br/>3: Mahalanobis-distant proxy cells<br/>4: reviewed + Mahalanobis proxy cells"]
     P --> NS
-    NS --> FX["Fixed-model full-data fits<br/>All four strategies; RF and XGBoost<br/>One generated-negative selection per applicable strategy"]
+    NS --> FC["Fixed-model scenario sensitivity<br/>Primary spatial and easting folds<br/>10 generated selections per split for Scenarios 2-4"]
+    NS --> FX["Separate fixed-model full-data fits<br/>All four strategies; RF and XGBoost<br/>One full-data selection per applicable strategy"]
     FX --> FH["Fixed-model SHAP<br/>Training-sample explanations, not validation"]
-    NS --> NC["Nested scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>4 inner spatial tuning folds; RF and XGBoost"]
+    NS --> NC["Nested-tuned scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>Easting: no 5 km label separation<br/>4 inner spatial tuning folds; RF and XGBoost<br/>One generated selection per split for Scenarios 2-4"]
     NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
-    NS --> NT["Scenario-specific full-data tuning<br/>4 inner folds defined from 128 labels<br/>Refit on each strategy's training sample"]
-    NT --> NM["Full-study RF and XGBoost maps<br/>Relative, uncalibrated scores"]
+    NC --> PI["Held-out permutation importance<br/>Primary spatial Scenario 1 integrated models"]
+    NS --> NT["Full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>One training sample per strategy<br/>Scenario 1 is the primary final fit"]
+    NE -. "Inspected primary results<br/>informed development choices" .-> NT
+    NT --> NM["Full-study RF and XGBoost maps<br/>All four strategies; uncalibrated scores"]
     NT --> NH["Nested-tuned top-10-feature SHAP<br/>Training-sample explanations, not validation"]
-    NM --> NZ["Per-model target layers<br/>Top 10%, 20% and 30%"]
+    NM --> NZ["Per-model target layers<br/>All four strategies; top 10%, 20% and 30%"]
+    NZ --> Z["Primary Scenario 1<br/>RF-XGBoost shared zones<br/>and filtered shortlist"]
 
-    D --> FT["Primary final-model tuning<br/>4 spatial folds using all 128 labels"]
-    E -. "Inspected results informed<br/>development choices" .-> FT
-    FT --> FM["Train new RF and XGBoost models<br/>on all 128 labelled locations"]
-    FM --> SH["SHAP on training locations<br/>Explains final models; not validation"]
-    FM --> M["Separate full-study RF and XGBoost maps<br/>Relative, uncalibrated model scores"]
-    M --> Z["Top 10%, 20% and 30% per model<br/>Shared zones and shortlist scenarios"]
+    D --> PG["Nested predictor-group comparison<br/>Primary spatial folds; five configurations<br/>Integrated case is Scenario 1"]
+    D --> NR["Negative-label removal sensitivity<br/>Fixed models; 10% and 20% removed<br/>10 repetitions per rate"]
+    D --> GC["Geochemical-availability sensitivity<br/>Withhold validation-region stations<br/>Rebuild geochemical predictors; fixed models"]
+    T --> GC
 
-    E --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
+    PG --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
     NE --> I
+    PI --> I
     NH --> I
     FH --> I
     NZ --> I
-    SR --> I
-    SH --> I
+    FC --> I
+    NR --> I
+    GC --> I
     Z --> I
     I --> FUT["Further studies<br/>Independent validation and geological follow-up"]
 ```
 
 **Figure 1.** Overview of the camp-scale prospectivity workflow. Primary
-spatial analyses use full-survey geochemical features; the station-withheld
-sensitivity experiment rebuilds them using permitted stations. Dashed
-feedback indicates that inspected spatial results informed development
-choices. The primary final models were tuned separately and newly trained on
-all 128 labels, not copied or averaged from the outer-fold models. The
-scenario branch compares all four training-negative strategies under both
-outer-fold schemes and refits each on its own full-data training sample.
-A separate fixed-model branch explains full-data fits for all four strategies
-using SHAP; these are distinct from the nested-tuned explanations. Scenario
-1's nested-tuned full-data fit matches the primary fit. Generated proxy
-negatives do not establish absence of mineralization. Easting folds do not
-enforce the primary folds' 5 km training-to-validation separation. Previously
-inspected folds and training-map targets do not constitute independent
-validation.
+spatial analyses use full-survey geochemical features; the separate
+station-withheld sensitivity experiment rebuilds them using permitted
+stations. The nested scenario assessment compares all four strategies under
+both outer-fold schemes; Scenario 1 under the primary spatial folds is the
+primary integrated analysis. Each strategy's final model is tuned using
+four folds defined from all 128 labels and refitted to its own full-data
+training sample, not copied or averaged from the outer-fold models. The
+final fit for a strategy is the same across the two outer-fold schemes;
+Scenario 1 is the primary final fit. Its individual target layers are
+included in the all-scenario outputs, while shared zones and the filtered
+shortlist are additional primary-model screens.
+
+Fixed-model sensitivity and SHAP are separate from nested-tuned analysis.
+Fixed-model scenario sensitivity uses ten selections per split for
+Scenarios 2–4; nested tuning uses one. Fixed full-data fits also use one
+selection per applicable strategy. Dashed feedback indicates that inspected
+primary results informed development choices. Generated proxy negatives do
+not establish absence of mineralization. Easting folds do not enforce the
+primary folds' 5 km training-to-validation separation. Previously inspected
+folds, training-sample SHAP and training-map targets do not constitute
+independent validation.
 
 The analytical branches in Figure 1 address related but distinct
-questions using the same study datasets. The spatial-assessment branch
-examines predictions for labelled locations omitted from each fold's model
-training. The sensitivity branch examines how fixed-model results respond
-to hypothetical changes in training-negative removal or selection, spatial
-partition and geochemical station availability. The primary final-mapping
-branch separately tunes models using four folds from the full labelled
-dataset and then trains new RF and XGBoost models on all 128 labels. The
-primary final maps are not produced by combining the outer-fold models.
-An additional nested branch evaluates all four strategies using primary
-spatial and easting-quantile outer folds and fits scenario-specific
-full-data models.
-Separate fixed-model Scenario 1 and 3 sensitivity maps are also retained;
-they are distinct from the nested-tuned maps and do not replace the primary
-maps.
+questions using the same study datasets. The nested assessment examines
+predictions for labelled locations omitted from each fold's model training.
+Fixed-model sensitivity analyses examine hypothetical negative-label
+removal or selection, spatial partition and geochemical station
+availability. Separate full-data tuning produces the primary and other
+scenario maps; the primary map is the Scenario 1 fit, not a further model.
+Fixed-model full-data fits and their SHAP explanations are retained for all
+four strategies and do not replace the nested-tuned maps.
 
 The branches are brought together during interpretation. Fixed-model
 sensitivity outputs qualify conclusions about label selection and data
-availability, while nested easting models are tuned separately from the
-primary final models. Spatial results provide internal assessments of
-ranking and feature reliance; final-map explanations and target screens
+availability. The primary spatial and easting nested assessments use
+different outer partitions, while full-data tuning is shared across fold
+schemes. Spatial results provide internal assessments of ranking and feature
+reliance; final-map explanations and target screens
 describe fitted full-data models. Their joint interpretation informs the
 discussion of limitations and priorities for further studies, but does not
 create an independent validation dataset.
