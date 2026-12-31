@@ -24,8 +24,9 @@ assessed under primary spatial and geographic easting folds. Scenario 1 used
 reviewed drillhole negatives; Scenario 2 replaced them with cosine-dissimilar
 grid cells; Scenario 3 replaced them with complete-case
 Mahalanobis-distant cells; and Scenario 4 combined reviewed drillholes with
-Mahalanobis-distant cells. Full-data RF and XGBoost fits for each strategy
-were interpreted using SHAP and used to produce per-model target layers.
+Mahalanobis-distant cells. Nested-tuned full-data RF and XGBoost fits for
+each strategy were interpreted using SHAP and used to produce per-model
+target layers.
 Generated negatives were selected using training deposits and excluded from
 held-out easting bands; they are proxy labels, not confirmed barren sites.
 
@@ -44,9 +45,10 @@ area cutoff, pooled held-out capture for the same scenarios was
 under the primary folds, and 60.0%/53.3%, 60.0%/60.0%, 66.7%/71.1% and
 62.2%/55.6% under easting folds. These estimates are not directly comparable
 across fold schemes because the geographic partitions differ and easting
-folds do not enforce a 5 km training-to-validation separation. The full-data
-Scenario 3 SHAP rankings placed interpolated zinc first for both
-models; Scenario 1 reproduced the primary models' settings and SHAP rankings.
+folds do not enforce a 5 km training-to-validation separation. The
+nested-tuned full-data Scenario 3 SHAP rankings placed interpolated zinc
+first for both models; Scenario 1 reproduced the primary models' settings
+and SHAP rankings.
 Intersections of the primary final models' top 10%, 20% and 30% areas covered
 257.14, 552.53 and 880.32 km², or 6.60%, 14.19% and 22.61% of the study
 area, respectively. Applying alternative minimum-area and distance filters
@@ -388,11 +390,13 @@ flowchart TD
 
     D --> NS["Four training-negative strategies<br/>1: reviewed drillholes<br/>2: cosine-dissimilar proxy cells<br/>3: Mahalanobis-distant proxy cells<br/>4: reviewed + Mahalanobis proxy cells"]
     P --> NS
+    NS --> FX["Fixed-model full-data fits<br/>All four strategies; RF and XGBoost<br/>One generated-negative selection per applicable strategy"]
+    FX --> FH["Fixed-model SHAP<br/>Training-sample explanations, not validation"]
     NS --> NC["Nested scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>4 inner spatial tuning folds; RF and XGBoost"]
     NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
     NS --> NT["Scenario-specific full-data tuning<br/>4 inner folds defined from 128 labels<br/>Refit on each strategy's training sample"]
     NT --> NM["Full-study RF and XGBoost maps<br/>Relative, uncalibrated scores"]
-    NT --> NH["Top-10-feature SHAP<br/>Training-sample explanations, not validation"]
+    NT --> NH["Nested-tuned top-10-feature SHAP<br/>Training-sample explanations, not validation"]
     NM --> NZ["Per-model target layers<br/>Top 10%, 20% and 30%"]
 
     D --> FT["Primary final-model tuning<br/>4 spatial folds using all 128 labels"]
@@ -405,6 +409,7 @@ flowchart TD
     E --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
     NE --> I
     NH --> I
+    FH --> I
     NZ --> I
     SR --> I
     SH --> I
@@ -420,11 +425,13 @@ choices. The primary final models were tuned separately and newly trained on
 all 128 labels, not copied or averaged from the outer-fold models. The
 scenario branch compares all four training-negative strategies under both
 outer-fold schemes and refits each on its own full-data training sample.
-Scenario 1's full-data fit matches the primary fit. Generated proxy
+A separate fixed-model branch explains full-data fits for all four strategies
+using SHAP; these are distinct from the nested-tuned explanations. Scenario
+1's nested-tuned full-data fit matches the primary fit. Generated proxy
 negatives do not establish absence of mineralization. Easting folds do not
-enforce the primary folds' 5 km training-to-validation separation. The
-separate fixed-model sensitivity maps are not shown. Previously inspected
-folds and training-map targets do not constitute independent validation.
+enforce the primary folds' 5 km training-to-validation separation. Previously
+inspected folds and training-map targets do not constitute independent
+validation.
 
 The analytical branches in Figure 1 address related but distinct
 questions using the same study datasets. The spatial-assessment branch
