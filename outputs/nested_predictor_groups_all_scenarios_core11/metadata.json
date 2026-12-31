@@ -1,0 +1,8 @@
+{
+  "analysis": "Exploratory nested predictor-group comparison across scenarios and outer-fold schemes",
+  "negative_selection": "Existing split-specific selections from all 45 predictors, shared across groups.",
+  "limitation": "Reduced-predictor models use generated negatives selected with all predictor groups.",
+  "existing_results": "Scenario 1 spatial predictor comparison and each integrated scenario comparison reused.",
+  "validation": "Integrated outer predictions reconstructed and checked against saved predictions.",
+  "folds": "Previously inspected folds and shared full-survey geochemical preprocessing; not independent validation."
+}

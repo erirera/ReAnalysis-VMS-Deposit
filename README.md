@@ -532,8 +532,27 @@ Run `python pipeline/04_training/nested_predictor_groups.py --core11 --permutati
 to repeat all five predictor-group comparisons with the 11 core elements and
 their eight CLR-PCA/FA predictors (excluding the six sparse elements).
 Results are saved separately in `outputs/nested_predictor_groups_core11/`.
-For each integrated model, each feature is permuted ten times within each
-held-out outer fold; the ROC-AUC decrease is reported per repeat and averaged
+`python pipeline/04_training/nested_scenario_predictor_groups.py --workers 2`
+extends the core-feature comparison to all four negative-label strategies
+under both primary spatial and easting folds. It reuses the saved Scenario 1
+spatial predictor-group results and integrated scenario results; integrated
+outer predictions for the other cases are reconstructed and checked
+against the saved predictions. The other predictor groups are retuned for
+each split, strategy, fold scheme and classifier. The script requires the
+four existing nested-scenario output directories and writes results to the
+new `outputs/nested_predictor_groups_all_scenarios_core11/` directory; it
+refuses to overwrite that directory.
+
+For Scenarios 2–4, the existing split-specific generated negatives, selected
+using all 45 predictors, are held fixed across predictor groups. Reduced
+models therefore still depend on omitted predictors through negative
+selection; this is a comparison of classifier inputs conditional on that
+selection, not a fully isolated predictor-ablation experiment. Scenario 1
+uses reviewed negatives. Results remain exploratory rather than independent
+validation.
+
+For each primary-spatial Scenario 1 integrated model, each feature is
+permuted ten times within each held-out outer fold; the ROC-AUC decrease is reported per repeat and averaged
 by fold and across folds. A negative decrease means permutation improved
 that fold's score. This measures marginal model reliance, not a causal effect
 or independent evidence of geological importance. Correlated raw and

@@ -1,0 +1,401 @@
+model,predictor_group,outer_fold,feature_count,best_parameter_id,parameters,mean_inner_roc_auc,train_positive_n,train_negative_n,validation_positive_n,validation_negative_n,validation_positive_fraction,roc_auc,average_precision,fold_scheme,scenario,source
+random_forest,geophysics,0,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5012013295346629,42,69,3,14,0.17647058823529413,0.7857142857142857,0.75,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics,0,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.4656478089811423,42,69,3,14,0.17647058823529413,0.7142857142857143,0.626984126984127,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geochemistry,0,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5745115995115995,42,69,3,14,0.17647058823529413,0.3095238095238095,0.1643097643097643,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geochemistry,0,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5479117487450821,42,69,3,14,0.17647058823529413,0.3571428571428571,0.1767857142857142,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geology,0,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6364248405915073,42,69,3,14,0.17647058823529413,0.9285714285714284,0.8333333333333333,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geology,0,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6286870845204179,42,69,3,14,0.17647058823529413,0.8095238095238095,0.7575757575757576,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics_geochemistry,0,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5799589607922941,42,69,3,14,0.17647058823529413,0.5,0.2131313131313131,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5371140279473612,42,69,3,14,0.17647058823529413,0.6190476190476191,0.4909090909090908,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,0,45,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5848365215031882,42,69,3,14,0.17647058823529413,0.6904761904761905,0.3619047619047619,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,integrated,0,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5183333333333333,42,69,3,14,0.17647058823529413,0.8095238095238095,0.6555555555555556,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics,1,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5620984262650929,42,70,3,13,0.1875,0.641025641025641,0.3055555555555555,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics,1,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5907997557997557,42,70,3,13,0.1875,0.5128205128205128,0.273015873015873,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geochemistry,1,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.3904531271197938,42,70,3,13,0.1875,0.7692307692307692,0.3833333333333333,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geochemistry,1,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.3931783340116673,42,70,3,13,0.1875,0.7692307692307693,0.4027777777777778,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geology,1,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6350013566680233,42,70,3,13,0.1875,0.9487179487179488,0.8666666666666667,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geology,1,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6419815832315832,42,70,3,13,0.1875,1.0,1.0,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics_geochemistry,1,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4713773572106905,42,70,3,13,0.1875,0.7692307692307693,0.3873015873015873,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics_geochemistry,1,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5372229005562339,42,70,3,13,0.1875,0.6666666666666666,0.3055555555555556,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,1,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.514380002713336,42,70,3,13,0.1875,0.7435897435897436,0.5535714285714286,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,integrated,1,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5491547958214624,42,70,3,13,0.1875,0.6923076923076923,0.3333333333333333,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics,2,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7800074616741285,38,70,7,13,0.35,0.2747252747252747,0.2769507803121248,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.706339709673043,38,70,7,13,0.35,0.3406593406593406,0.298230424546214,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geochemistry,2,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6815289648622982,38,70,7,13,0.35,0.1758241758241758,0.2536056730384461,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geochemistry,2,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6308140008140007,38,70,7,13,0.35,0.0879120879120879,0.237385588513408,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geology,2,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6378208519875187,38,70,7,13,0.35,0.7472527472527473,0.5283969998255713,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geology,2,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.7026836589336589,38,70,7,13,0.35,0.6153846153846153,0.4883149432021613,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics_geochemistry,2,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7702255460588794,38,70,7,13,0.35,0.1648351648351648,0.2503806650865474,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics_geochemistry,2,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6679080179080179,38,70,7,13,0.35,0.1868131868131867,0.2545292942351765,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,2,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7504965404965405,38,70,7,13,0.35,0.1098901098901098,0.2412470251258398,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,integrated,2,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6663912630579296,38,70,7,13,0.35,0.1428571428571428,0.2461943751859718,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics,3,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.4796336996336997,27,65,18,18,0.5,0.6018518518518519,0.6533497573220359,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics,3,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4583150183150183,27,65,18,18,0.5,0.6975308641975309,0.749053687779178,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geochemistry,3,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.3895054945054944,27,65,18,18,0.5,0.6882716049382716,0.6743579586716842,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geochemistry,3,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.459047619047619,27,65,18,18,0.5,0.6574074074074074,0.7045292272442811,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geology,3,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.642051282051282,27,65,18,18,0.5,0.5432098765432098,0.50662303700505,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geology,3,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6749175824175824,27,65,18,18,0.5,0.4444444444444445,0.4530815895427648,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics_geochemistry,3,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4165567765567766,27,65,18,18,0.5,0.6265432098765432,0.6551824148513306,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics_geochemistry,3,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.3853296703296703,27,65,18,18,0.5,0.6944444444444444,0.7027357287773954,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,3,45,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.4168131868131868,27,65,18,18,0.5,0.7191358024691358,0.7197028997572477,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,integrated,3,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.3844871794871795,27,65,18,18,0.5,0.691358024691358,0.7201026257183809,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics,4,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.56743487993488,31,58,14,25,0.358974358974359,0.5971428571428571,0.4378608231536862,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics,4,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6100003391670059,31,58,14,25,0.358974358974359,0.6028571428571428,0.5353857318143033,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geochemistry,4,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4780389363722696,31,58,14,25,0.358974358974359,0.6028571428571428,0.5563477184786718,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geochemistry,4,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.4424094424094423,31,58,14,25,0.358974358974359,0.5914285714285714,0.5224673977220666,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geology,4,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7597425722425721,31,58,14,25,0.358974358974359,0.4685714285714286,0.3721276146247484,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geology,4,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.684871455704789,31,58,14,25,0.358974358974359,0.5057142857142857,0.399426045478677,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,geophysics_geochemistry,4,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5663325871659205,31,58,14,25,0.358974358974359,0.6457142857142857,0.4913920907709728,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,geophysics_geochemistry,4,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4846611721611722,31,58,14,25,0.358974358974359,0.62,0.4875301407267732,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,4,45,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5606006647673314,31,58,14,25,0.358974358974359,0.6028571428571429,0.4480266564743623,spatial,scenario1,existing Scenario 1 predictor comparison
+xgboost,integrated,4,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.4968627051960385,31,58,14,25,0.358974358974359,0.64,0.5167067738026384,spatial,scenario1,existing Scenario 1 predictor comparison
+random_forest,integrated,0,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4952068918735585,42,69,3,14,0.17647058823529413,0.6666666666666666,0.5119047619047619,spatial,scenario2,existing integrated comparison
+random_forest,geophysics,0,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.49502170668837336,42,69,3,14,0.17647058823529413,0.8571428571428571,0.6428571428571429,spatial,scenario2,new
+random_forest,geochemistry,0,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5628388278388278,42,69,3,14,0.17647058823529413,0.40476190476190477,0.19583333333333333,spatial,scenario2,new
+random_forest,geology,0,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.38542531542531544,42,69,3,14,0.17647058823529413,0.8095238095238095,0.41111111111111115,spatial,scenario2,new
+random_forest,geophysics_geochemistry,0,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6104273504273504,42,69,3,14,0.17647058823529413,0.5714285714285714,0.49107142857142855,spatial,scenario2,new
+xgboost,integrated,0,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5394678469678469,42,69,3,14,0.17647058823529413,0.6904761904761905,0.3055555555555555,spatial,scenario2,existing integrated comparison
+xgboost,geophysics,0,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.49704789038122366,42,69,3,14,0.17647058823529413,0.8809523809523809,0.7916666666666666,spatial,scenario2,new
+xgboost,geochemistry,0,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5728590082756749,42,69,3,14,0.17647058823529413,0.5238095238095238,0.22424242424242424,spatial,scenario2,new
+xgboost,geology,0,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.47294023877357205,42,69,3,14,0.17647058823529413,0.8095238095238095,0.44285714285714284,spatial,scenario2,new
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5834679826346493,42,69,3,14,0.17647058823529413,0.7142857142857142,0.55,spatial,scenario2,new
+random_forest,integrated,1,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5641263057929724,42,70,3,13,0.1875,0.4871794871794871,0.2550505050505051,spatial,scenario2,existing integrated comparison
+random_forest,geophysics,1,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5621384479717813,42,70,3,13,0.1875,0.7692307692307693,0.6464646464646464,spatial,scenario2,new
+random_forest,geochemistry,1,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6005965947632614,42,70,3,13,0.1875,0.846153846153846,0.5,spatial,scenario2,new
+random_forest,geology,1,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5303803757970424,42,70,3,13,0.1875,0.5128205128205128,0.26515151515151514,spatial,scenario2,new
+random_forest,geophysics_geochemistry,1,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.608099308099308,42,70,3,13,0.1875,0.9487179487179488,0.8055555555555556,spatial,scenario2,new
+xgboost,integrated,1,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.558164936914937,42,70,3,13,0.1875,0.7948717948717949,0.5916666666666666,spatial,scenario2,existing integrated comparison
+xgboost,geophysics,1,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5838509021842355,42,70,3,13,0.1875,0.7692307692307692,0.5777777777777777,spatial,scenario2,new
+xgboost,geochemistry,1,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5498728123728124,42,70,3,13,0.1875,0.7948717948717948,0.5,spatial,scenario2,new
+xgboost,geology,1,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.535933896350563,42,70,3,13,0.1875,0.5897435897435896,0.5151515151515151,spatial,scenario2,new
+xgboost,geophysics_geochemistry,1,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5249318274318274,42,70,3,13,0.1875,0.9743589743589745,0.9166666666666666,spatial,scenario2,new
+random_forest,integrated,2,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7816222357889024,38,70,7,13,0.35,0.1098901098901099,0.2397665408943604,spatial,scenario2,existing integrated comparison
+random_forest,geophysics,2,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7741544566544567,38,70,7,13,0.35,0.16483516483516483,0.24964207619006382,spatial,scenario2,new
+random_forest,geochemistry,2,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.7219478361145028,38,70,7,13,0.35,0.20879120879120877,0.2611094836658746,spatial,scenario2,new
+random_forest,geology,2,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.571527269027269,38,70,7,13,0.35,0.29670329670329665,0.28410755910755914,spatial,scenario2,new
+random_forest,geophysics_geochemistry,2,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.839836860670194,38,70,7,13,0.35,0.14285714285714285,0.2458889898739523,spatial,scenario2,new
+xgboost,integrated,2,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7534500067833401,38,70,7,13,0.35,0.1208791208791208,0.2415513573850592,spatial,scenario2,existing integrated comparison
+xgboost,geophysics,2,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.7719868403201737,38,70,7,13,0.35,0.21978021978021978,0.27964659548029736,spatial,scenario2,new
+xgboost,geochemistry,2,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6981634106634107,38,70,7,13,0.35,0.2747252747252747,0.2773387112175259,spatial,scenario2,new
+xgboost,geology,2,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6189451906118573,38,70,7,13,0.35,0.31868131868131866,0.29243641696649214,spatial,scenario2,new
+xgboost,geophysics_geochemistry,2,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.8126953601953602,38,70,7,13,0.35,0.14285714285714282,0.25520348490273304,spatial,scenario2,new
+random_forest,integrated,3,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.4944322344322344,27,65,18,18,0.5,0.7623456790123456,0.763160628875414,spatial,scenario2,existing integrated comparison
+random_forest,geophysics,3,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5288095238095238,27,65,18,18,0.5,0.7283950617283951,0.7306239820279951,spatial,scenario2,new
+random_forest,geochemistry,3,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5993040293040293,27,65,18,18,0.5,0.6820987654320987,0.6959296896504704,spatial,scenario2,new
+random_forest,geology,3,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.379047619047619,27,65,18,18,0.5,0.5277777777777778,0.4995190834487384,spatial,scenario2,new
+random_forest,geophysics_geochemistry,3,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5712820512820512,27,65,18,18,0.5,0.6358024691358024,0.6336555515075685,spatial,scenario2,new
+xgboost,integrated,3,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5797710622710622,27,65,18,18,0.5,0.6913580246913581,0.6835748022263162,spatial,scenario2,existing integrated comparison
+xgboost,geophysics,3,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.4475091575091575,27,65,18,18,0.5,0.7685185185185186,0.8075971051535578,spatial,scenario2,new
+xgboost,geochemistry,3,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5517765567765567,27,65,18,18,0.5,0.6435185185185185,0.6307985158343581,spatial,scenario2,new
+xgboost,geology,3,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.4724725274725275,27,65,18,18,0.5,0.6157407407407407,0.6682469893915848,spatial,scenario2,new
+xgboost,geophysics_geochemistry,3,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5914102564102564,27,65,18,18,0.5,0.7993827160493827,0.7337040977804251,spatial,scenario2,new
+random_forest,integrated,4,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4922924297924298,31,58,14,25,0.358974358974359,0.5028571428571429,0.3771396092521487,spatial,scenario2,existing integrated comparison
+random_forest,geophysics,4,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6035222493555827,31,58,14,25,0.358974358974359,0.6342857142857143,0.5526636624998158,spatial,scenario2,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5019586894586894,31,58,14,25,0.358974358974359,0.6028571428571429,0.4354612999045772,spatial,scenario2,new
+random_forest,geology,4,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5499592999592999,31,58,14,25,0.358974358974359,0.4757142857142857,0.43530937946904336,spatial,scenario2,new
+random_forest,geophysics_geochemistry,4,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5701482159815493,31,58,14,25,0.358974358974359,0.6342857142857143,0.4306230147561417,spatial,scenario2,new
+xgboost,integrated,4,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5525115316781983,31,58,14,25,0.358974358974359,0.4857142857142857,0.3637818219239603,spatial,scenario2,existing integrated comparison
+xgboost,geophysics,4,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.596162325328992,31,58,14,25,0.358974358974359,0.5942857142857143,0.4494852719642635,spatial,scenario2,new
+xgboost,geochemistry,4,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5082078415411748,31,58,14,25,0.358974358974359,0.6457142857142856,0.5406206113138885,spatial,scenario2,new
+xgboost,geology,4,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.585605752272419,31,58,14,25,0.358974358974359,0.4314285714285714,0.337230297713491,spatial,scenario2,new
+xgboost,geophysics_geochemistry,4,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5296177587844255,31,58,14,25,0.358974358974359,0.702857142857143,0.4849423732196841,spatial,scenario2,new
+random_forest,integrated,0,45,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5665306606973274,42,69,3,14,0.17647058823529413,0.4761904761904761,0.2078754578754578,spatial,scenario3,existing integrated comparison
+random_forest,geophysics,0,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5747910731244064,42,69,3,14,0.17647058823529413,0.7142857142857142,0.4658119658119658,spatial,scenario3,new
+random_forest,geochemistry,0,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5871109754443088,42,69,3,14,0.17647058823529413,0.38095238095238093,0.18472222222222223,spatial,scenario3,new
+random_forest,geology,0,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5086328177994845,42,69,3,14,0.17647058823529413,0.8333333333333334,0.47619047619047616,spatial,scenario3,new
+random_forest,geophysics_geochemistry,0,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5949304707638041,42,69,3,14,0.17647058823529413,0.47619047619047616,0.2103174603174603,spatial,scenario3,new
+xgboost,integrated,0,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5555636955636956,42,69,3,14,0.17647058823529413,0.5952380952380953,0.25,spatial,scenario3,existing integrated comparison
+xgboost,geophysics,0,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.525438542938543,42,69,3,14,0.17647058823529413,0.6666666666666667,0.3769230769230769,spatial,scenario3,new
+xgboost,geochemistry,0,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6658150183150182,42,69,3,14,0.17647058823529413,0.33333333333333326,0.1736111111111111,spatial,scenario3,new
+xgboost,geology,0,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5118425247591913,42,69,3,14,0.17647058823529413,0.8571428571428572,0.5,spatial,scenario3,new
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6156847781847782,42,69,3,14,0.17647058823529413,0.5238095238095237,0.2240740740740741,spatial,scenario3,new
+random_forest,integrated,1,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4897910731244064,42,70,3,13,0.1875,0.9487179487179488,0.8666666666666667,spatial,scenario3,existing integrated comparison
+random_forest,geophysics,1,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.584539072039072,42,70,3,13,0.1875,0.8717948717948717,0.6666666666666667,spatial,scenario3,new
+random_forest,geochemistry,1,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.4819617419617419,42,70,3,13,0.1875,0.7435897435897436,0.3694444444444444,spatial,scenario3,new
+random_forest,geology,1,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.47806233889567223,42,70,3,13,0.1875,0.7692307692307692,0.38333333333333336,spatial,scenario3,new
+random_forest,geophysics_geochemistry,1,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5351190476190476,42,70,3,13,0.1875,0.8974358974358975,0.7,spatial,scenario3,new
+xgboost,integrated,1,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4804192104192104,42,70,3,13,0.1875,0.846153846153846,0.6333333333333333,spatial,scenario3,existing integrated comparison
+xgboost,geophysics,1,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5849063899063899,42,70,3,13,0.1875,0.8717948717948717,0.6666666666666667,spatial,scenario3,new
+xgboost,geochemistry,1,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4632122507122507,42,70,3,13,0.1875,0.6410256410256411,0.28968253968253965,spatial,scenario3,new
+xgboost,geology,1,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.37765466015466015,42,70,3,13,0.1875,0.7692307692307693,0.4583333333333333,spatial,scenario3,new
+xgboost,geophysics_geochemistry,1,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5096523538190205,42,70,3,13,0.1875,0.846153846153846,0.6333333333333333,spatial,scenario3,new
+random_forest,integrated,2,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7631288156288156,38,70,7,13,0.35,0.0439560439560439,0.2290772651840763,spatial,scenario3,existing integrated comparison
+random_forest,geophysics,2,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.789072378239045,38,70,7,13,0.35,0.14285714285714282,0.24670008354218878,spatial,scenario3,new
+random_forest,geochemistry,2,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6990900149233482,38,70,7,13,0.35,0.15384615384615383,0.24924366507736698,spatial,scenario3,new
+random_forest,geology,2,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6331528964862297,38,70,7,13,0.35,0.2747252747252747,0.27848992068916884,spatial,scenario3,new
+random_forest,geophysics_geochemistry,2,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7751865418532085,38,70,7,13,0.35,0.04395604395604396,0.22907726518407634,spatial,scenario3,new
+xgboost,integrated,2,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.7860141093474426,38,70,7,13,0.35,0.0989010989010988,0.236932073774179,spatial,scenario3,existing integrated comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.7848161714828381,38,70,7,13,0.35,0.29670329670329665,0.3213818860877684,spatial,scenario3,new
+xgboost,geochemistry,2,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.7692090625423958,38,70,7,13,0.35,0.17032967032967034,0.2511752069248752,spatial,scenario3,new
+xgboost,geology,2,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7132473544973543,38,70,7,13,0.35,0.43956043956043955,0.38815307499518026,spatial,scenario3,new
+xgboost,geophysics_geochemistry,2,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.7833289241622574,38,70,7,13,0.35,0.12087912087912085,0.24092807777018305,spatial,scenario3,new
+random_forest,integrated,3,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5402380952380952,27,65,18,18,0.5,0.845679012345679,0.8888051961925372,spatial,scenario3,existing integrated comparison
+random_forest,geophysics,3,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.4582234432234432,27,65,18,18,0.5,0.6759259259259259,0.7088719754480625,spatial,scenario3,new
+random_forest,geochemistry,3,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5169230769230768,27,65,18,18,0.5,0.7253086419753086,0.8015018039140847,spatial,scenario3,new
+random_forest,geology,3,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5713186813186812,27,65,18,18,0.5,0.6358024691358024,0.5680548067890063,spatial,scenario3,new
+random_forest,geophysics_geochemistry,3,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5451648351648352,27,65,18,18,0.5,0.808641975308642,0.8638462211927125,spatial,scenario3,new
+xgboost,integrated,3,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5641941391941392,27,65,18,18,0.5,0.7623456790123457,0.8133604212551582,spatial,scenario3,existing integrated comparison
+xgboost,geophysics,3,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.483974358974359,27,65,18,18,0.5,0.46604938271604934,0.5669106449894759,spatial,scenario3,new
+xgboost,geochemistry,3,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5018772893772894,27,65,18,18,0.5,0.7777777777777779,0.8504016045682714,spatial,scenario3,new
+xgboost,geology,3,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6326465201465201,27,65,18,18,0.5,0.5925925925925926,0.5301257004102273,spatial,scenario3,new
+xgboost,geophysics_geochemistry,3,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5472344322344322,27,65,18,18,0.5,0.7777777777777778,0.8383507959714102,spatial,scenario3,new
+random_forest,integrated,4,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5986128069461403,31,58,14,25,0.358974358974359,0.54,0.383120177979513,spatial,scenario3,existing integrated comparison
+random_forest,geophysics,4,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6869742911409578,31,58,14,25,0.358974358974359,0.5142857142857143,0.3873691652592029,spatial,scenario3,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5376984126984127,31,58,14,25,0.358974358974359,0.6342857142857143,0.5014209381204455,spatial,scenario3,new
+random_forest,geology,4,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6086182336182336,31,58,14,25,0.358974358974359,0.4257142857142857,0.31922465483951623,spatial,scenario3,new
+random_forest,geophysics_geochemistry,4,37,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6091609008275675,31,58,14,25,0.358974358974359,0.6228571428571429,0.43758128834951326,spatial,scenario3,new
+xgboost,integrated,4,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5901845068511735,31,58,14,25,0.358974358974359,0.4514285714285714,0.3481127671478023,spatial,scenario3,existing integrated comparison
+xgboost,geophysics,4,18,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6437050603717269,31,58,14,25,0.358974358974359,0.39142857142857146,0.3198368266748937,spatial,scenario3,new
+xgboost,geochemistry,4,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.552960927960928,31,58,14,25,0.358974358974359,0.6314285714285715,0.49257606866043435,spatial,scenario3,new
+xgboost,geology,4,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5691603920770587,31,58,14,25,0.358974358974359,0.5299999999999999,0.36768111936039205,spatial,scenario3,new
+xgboost,geophysics_geochemistry,4,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.621031746031746,31,58,14,25,0.358974358974359,0.5914285714285714,0.4028995623215548,spatial,scenario3,new
+random_forest,integrated,0,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5607773707773708,42,138,3,14,0.17647058823529413,0.6666666666666666,0.2869047619047619,spatial,scenario4,existing integrated comparison
+random_forest,geophysics,0,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5650929317595984,42,138,3,14,0.17647058823529413,0.857142857142857,0.6428571428571429,spatial,scenario4,new
+random_forest,geochemistry,0,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5844295210961877,42,138,3,14,0.17647058823529413,0.23809523809523805,0.15138888888888888,spatial,scenario4,new
+random_forest,geology,0,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6123477140143807,42,138,3,14,0.17647058823529413,0.8571428571428572,0.6428571428571429,spatial,scenario4,new
+random_forest,geophysics_geochemistry,0,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5412840862840862,42,138,3,14,0.17647058823529413,0.5952380952380952,0.25,spatial,scenario4,new
+xgboost,integrated,0,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5220692579025912,42,138,3,14,0.17647058823529413,0.6190476190476191,0.2666666666666666,spatial,scenario4,existing integrated comparison
+xgboost,geophysics,0,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5121828788495455,42,138,3,14,0.17647058823529413,0.6190476190476191,0.49090909090909085,spatial,scenario4,new
+xgboost,geochemistry,0,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5485917785917785,42,138,3,14,0.17647058823529413,0.4285714285714286,0.19312169312169314,spatial,scenario4,new
+xgboost,geology,0,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5680021367521367,42,138,3,14,0.17647058823529413,0.7142857142857143,0.55,spatial,scenario4,new
+xgboost,geophysics_geochemistry,0,37,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5161918328584995,42,138,3,14,0.17647058823529413,0.5238095238095238,0.22053872053872053,spatial,scenario4,new
+random_forest,integrated,1,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5001109076109076,42,140,3,13,0.1875,0.923076923076923,0.8333333333333333,spatial,scenario4,existing integrated comparison
+random_forest,geophysics,1,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6397527472527472,42,140,3,13,0.1875,0.846153846153846,0.6333333333333333,spatial,scenario4,new
+random_forest,geochemistry,1,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.414013024013024,42,140,3,13,0.1875,0.7948717948717948,0.4206349206349207,spatial,scenario4,new
+random_forest,geology,1,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5851594084927417,42,140,3,13,0.1875,0.7948717948717948,0.4206349206349207,spatial,scenario4,new
+random_forest,geophysics_geochemistry,1,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4997629222629223,42,140,3,13,0.1875,0.7948717948717948,0.41111111111111115,spatial,scenario4,new
+xgboost,integrated,1,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5277611585944919,42,140,3,13,0.1875,0.6153846153846153,0.2853535353535353,spatial,scenario4,existing integrated comparison
+xgboost,geophysics,1,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.58592965676299,42,140,3,13,0.1875,0.846153846153846,0.5,spatial,scenario4,new
+xgboost,geochemistry,1,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.3667568850902184,42,140,3,13,0.1875,0.6923076923076923,0.3333333333333333,spatial,scenario4,new
+xgboost,geology,1,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5878785103785104,42,140,3,13,0.1875,0.8717948717948718,0.6111111111111112,spatial,scenario4,new
+xgboost,geophysics_geochemistry,1,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.47823904490571156,42,140,3,13,0.1875,0.5897435897435898,0.2777777777777778,spatial,scenario4,new
+random_forest,integrated,2,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.7738366571699906,38,140,7,13,0.35,0.0879120879120879,0.2358175487100741,spatial,scenario4,existing integrated comparison
+random_forest,geophysics,2,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.8007064848731515,38,140,7,13,0.35,0.25274725274725274,0.27601847756646514,spatial,scenario4,new
+random_forest,geochemistry,2,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6898711165377832,38,140,7,13,0.35,0.10989010989010987,0.23897289010070966,spatial,scenario4,new
+random_forest,geology,2,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6518867860534527,38,140,7,13,0.35,0.5824175824175823,0.46459928959928953,spatial,scenario4,new
+random_forest,geophysics_geochemistry,2,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.8121971238637905,38,140,7,13,0.35,0.0879120879120879,0.23581754871007415,spatial,scenario4,new
+xgboost,integrated,2,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.7264604531271198,38,140,7,13,0.35,0.1098901098901098,0.2441740731380271,spatial,scenario4,existing integrated comparison
+xgboost,geophysics,2,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.7347069597069598,38,140,7,13,0.35,0.2747252747252747,0.28308375981971734,spatial,scenario4,new
+xgboost,geochemistry,2,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6718610093610093,38,140,7,13,0.35,0.10989010989010989,0.24098202708883826,spatial,scenario4,new
+xgboost,geology,2,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6800130579297246,38,140,7,13,0.35,0.5164835164835165,0.3945578231292517,spatial,scenario4,new
+xgboost,geophysics_geochemistry,2,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7463098629765297,38,140,7,13,0.35,0.06593406593406594,0.23209924320605435,spatial,scenario4,new
+random_forest,integrated,3,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.4320695970695971,27,130,18,18,0.5,0.7993827160493826,0.8457941500777759,spatial,scenario4,existing integrated comparison
+random_forest,geophysics,3,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.4891391941391941,27,130,18,18,0.5,0.6604938271604938,0.6786963908340721,spatial,scenario4,new
+random_forest,geochemistry,3,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4338827838827838,27,130,18,18,0.5,0.6574074074074074,0.708925335357224,spatial,scenario4,new
+random_forest,geology,3,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.693095238095238,27,130,18,18,0.5,0.5987654320987654,0.5540521956572636,spatial,scenario4,new
+random_forest,geophysics_geochemistry,3,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.432069597069597,27,130,18,18,0.5,0.7283950617283951,0.8196499642053183,spatial,scenario4,new
+xgboost,integrated,3,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.4818681318681318,27,130,18,18,0.5,0.7407407407407407,0.7568828788511228,spatial,scenario4,existing integrated comparison
+xgboost,geophysics,3,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.4151098901098901,27,130,18,18,0.5,0.5493827160493827,0.6196037226629794,spatial,scenario4,new
+xgboost,geochemistry,3,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.43474358974358973,27,130,18,18,0.5,0.6481481481481481,0.6634291025738395,spatial,scenario4,new
+xgboost,geology,3,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6259890109890109,27,130,18,18,0.5,0.5802469135802468,0.5362549361908266,spatial,scenario4,new
+xgboost,geophysics_geochemistry,3,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.4313003663003663,27,130,18,18,0.5,0.6882716049382716,0.7574536282151225,spatial,scenario4,new
+random_forest,integrated,4,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.625059354226021,31,116,14,25,0.358974358974359,0.5685714285714285,0.3929843106490968,spatial,scenario4,existing integrated comparison
+random_forest,geophysics,4,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6498100664767331,31,116,14,25,0.358974358974359,0.5685714285714285,0.38495690553018747,spatial,scenario4,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5330263871930538,31,116,14,25,0.358974358974359,0.6,0.4916975416260274,spatial,scenario4,new
+random_forest,geology,4,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6834639126305793,31,116,14,25,0.358974358974359,0.4714285714285714,0.36987354824684004,spatial,scenario4,new
+random_forest,geophysics_geochemistry,4,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6501661918328584,31,116,14,25,0.358974358974359,0.56,0.39368072619237215,spatial,scenario4,new
+xgboost,integrated,4,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5776862026862026,31,116,14,25,0.358974358974359,0.5114285714285715,0.4596709069509607,spatial,scenario4,existing integrated comparison
+xgboost,geophysics,4,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6307234432234432,31,116,14,25,0.358974358974359,0.5114285714285715,0.36717924953219067,spatial,scenario4,new
+xgboost,geochemistry,4,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4825498575498575,31,116,14,25,0.358974358974359,0.5685714285714285,0.42790820387052425,spatial,scenario4,new
+xgboost,geology,4,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6284510242843576,31,116,14,25,0.358974358974359,0.49999999999999994,0.36404076237150773,spatial,scenario4,new
+xgboost,geophysics_geochemistry,4,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6115265906932573,31,116,14,25,0.358974358974359,0.5971428571428572,0.41736015210634225,spatial,scenario4,new
+random_forest,integrated,0,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5642477588201272,41,61,4,22,0.15384615384615385,0.6931818181818181,0.3166208791208791,easting,scenario1,existing integrated comparison
+random_forest,geophysics,0,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4322646761133603,41,61,4,22,0.15384615384615385,0.7045454545454546,0.4665158371040724,easting,scenario1,new
+random_forest,geochemistry,0,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6074280653556969,41,61,4,22,0.15384615384615385,0.5227272727272727,0.18194444444444444,easting,scenario1,new
+random_forest,geology,0,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6148676980913823,41,61,4,22,0.15384615384615385,0.8295454545454546,0.5313852813852814,easting,scenario1,new
+random_forest,geophysics_geochemistry,0,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5654457056101794,41,61,4,22,0.15384615384615385,0.6477272727272727,0.29523809523809524,easting,scenario1,new
+xgboost,integrated,0,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5332822440717178,41,61,4,22,0.15384615384615385,0.8295454545454545,0.6602564102564102,easting,scenario1,existing integrated comparison
+xgboost,geophysics,0,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5143731925968767,41,61,4,22,0.15384615384615385,0.6590909090909091,0.5178372352285395,easting,scenario1,new
+xgboost,geochemistry,0,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5683567090803933,41,61,4,22,0.15384615384615385,0.4772727272727273,0.17094155844155845,easting,scenario1,new
+xgboost,geology,0,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5888423582995951,41,61,4,22,0.15384615384615385,0.75,0.48750000000000004,easting,scenario1,new
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5439748409485251,41,61,4,22,0.15384615384615385,0.7159090909090908,0.44497863247863245,easting,scenario1,new
+random_forest,integrated,1,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7023554876496053,38,65,7,18,0.28,0.7380952380952381,0.6150793650793651,easting,scenario1,existing integrated comparison
+random_forest,geophysics,1,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.7309635217723452,38,65,7,18,0.28,0.5952380952380952,0.480241497632802,easting,scenario1,new
+random_forest,geochemistry,1,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5055584733893557,38,65,7,18,0.28,0.5238095238095237,0.4937368258340125,easting,scenario1,new
+random_forest,geology,1,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6710847975553857,38,65,7,18,0.28,0.8095238095238095,0.5424628942486085,easting,scenario1,new
+random_forest,geophysics_geochemistry,1,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6440547810033104,38,65,7,18,0.28,0.626984126984127,0.5022084195997238,easting,scenario1,new
+xgboost,integrated,1,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6442903297682709,38,65,7,18,0.28,0.7301587301587302,0.5979649435531789,easting,scenario1,existing integrated comparison
+xgboost,geophysics,1,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.7057462757830405,38,65,7,18,0.28,0.626984126984127,0.4458180708180708,easting,scenario1,new
+xgboost,geochemistry,1,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.4806889801375096,38,65,7,18,0.28,0.5634920634920635,0.5102439227439227,easting,scenario1,new
+xgboost,geology,1,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6948752228163992,38,65,7,18,0.28,0.7777777777777778,0.5968460111317253,easting,scenario1,new
+xgboost,geophysics_geochemistry,1,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6021581359816655,38,65,7,18,0.28,0.6825396825396826,0.5683673469387756,easting,scenario1,new
+random_forest,integrated,2,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6274610805860806,27,75,18,8,0.6923076923076923,0.8541666666666666,0.9371544920457964,easting,scenario1,existing integrated comparison
+random_forest,geophysics,2,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5389308608058607,27,75,18,8,0.6923076923076923,0.7430555555555556,0.885608417912003,easting,scenario1,new
+random_forest,geochemistry,2,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5216918498168498,27,75,18,8,0.6923076923076923,0.7569444444444445,0.8770202962862923,easting,scenario1,new
+random_forest,geology,2,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.779441391941392,27,75,18,8,0.6923076923076923,0.7083333333333333,0.8317479760139719,easting,scenario1,new
+random_forest,geophysics_geochemistry,2,37,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5641483516483516,27,75,18,8,0.6923076923076923,0.8402777777777778,0.9328703703703705,easting,scenario1,new
+xgboost,integrated,2,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5133928571428571,27,75,18,8,0.6923076923076923,0.8333333333333334,0.9241186373539316,easting,scenario1,existing integrated comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5556547619047619,27,75,18,8,0.6923076923076923,0.6805555555555556,0.8305198075154216,easting,scenario1,new
+xgboost,geochemistry,2,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.46163003663003666,27,75,18,8,0.6923076923076923,0.7395833333333333,0.82386540635604,easting,scenario1,new
+xgboost,geology,2,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6688244047619047,27,75,18,8,0.6923076923076923,0.7986111111111112,0.8945691200593161,easting,scenario1,new
+xgboost,geophysics_geochemistry,2,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5017857142857143,27,75,18,8,0.6923076923076923,0.7569444444444444,0.8920014151194324,easting,scenario1,new
+random_forest,integrated,3,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4524147319184085,39,64,6,19,0.24,0.8421052631578948,0.7291666666666666,easting,scenario1,existing integrated comparison
+random_forest,geophysics,3,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6021749084249084,39,64,6,19,0.24,0.7192982456140351,0.5416666666666666,easting,scenario1,new
+random_forest,geochemistry,3,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.3878287052000287,39,64,6,19,0.24,0.7543859649122807,0.6031746031746031,easting,scenario1,new
+random_forest,geology,3,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6446846046110752,39,64,6,19,0.24,0.6842105263157895,0.4340909090909091,easting,scenario1,new
+random_forest,geophysics_geochemistry,3,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4603650434532788,39,64,6,19,0.24,0.8508771929824561,0.7708333333333334,easting,scenario1,new
+xgboost,integrated,3,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.4298397884794943,39,64,6,19,0.24,0.7368421052631579,0.6664624183006536,easting,scenario1,existing integrated comparison
+xgboost,geophysics,3,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5871986775479423,39,64,6,19,0.24,0.7456140350877194,0.5239417989417989,easting,scenario1,new
+xgboost,geochemistry,3,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.3303372791424262,39,64,6,19,0.24,0.7807017543859649,0.5707972582972584,easting,scenario1,new
+xgboost,geology,3,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5996367296918768,39,64,6,19,0.24,0.6140350877192983,0.5320695307108351,easting,scenario1,new
+xgboost,geophysics_geochemistry,3,37,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.39857475041298573,39,64,6,19,0.24,0.7543859649122807,0.5619722382880277,easting,scenario1,new
+random_forest,integrated,4,45,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.637973692973693,35,67,10,16,0.38461538461538464,0.425,0.358485429259423,easting,scenario1,existing integrated comparison
+random_forest,geophysics,4,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6291758241758241,35,67,10,16,0.38461538461538464,0.4375,0.3931921216038863,easting,scenario1,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.456063936063936,35,67,10,16,0.38461538461538464,0.4875,0.5066358796002759,easting,scenario1,new
+random_forest,geology,4,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7187629037629037,35,67,10,16,0.38461538461538464,0.46875,0.5063636363636363,easting,scenario1,new
+random_forest,geophysics_geochemistry,4,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5961488511488511,35,67,10,16,0.38461538461538464,0.44375,0.3622684079205818,easting,scenario1,new
+xgboost,integrated,4,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6487079587079587,35,67,10,16,0.38461538461538464,0.3875,0.3377387086597613,easting,scenario1,existing integrated comparison
+xgboost,geophysics,4,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6184715284715284,35,67,10,16,0.38461538461538464,0.50625,0.4146153846153846,easting,scenario1,new
+xgboost,geochemistry,4,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4105877455877456,35,67,10,16,0.38461538461538464,0.43124999999999997,0.4849297416848568,easting,scenario1,new
+xgboost,geology,4,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7129553779553779,35,67,10,16,0.38461538461538464,0.47500000000000003,0.43669505955076016,easting,scenario1,new
+xgboost,geophysics_geochemistry,4,37,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6096353646353646,35,67,10,16,0.38461538461538464,0.45,0.36520799461975934,easting,scenario1,new
+random_forest,integrated,0,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5628632880277618,41,61,4,22,0.15384615384615385,0.6704545454545454,0.2847222222222222,easting,scenario2,existing integrated comparison
+random_forest,geophysics,0,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6300249421631001,41,61,4,22,0.15384615384615385,0.7613636363636365,0.4992997198879552,easting,scenario2,new
+random_forest,geochemistry,0,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5656864517061886,41,61,4,22,0.15384615384615385,0.5568181818181819,0.19603817235396181,easting,scenario2,new
+random_forest,geology,0,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5053121385193754,41,61,4,22,0.15384615384615385,0.6477272727272727,0.29102564102564105,easting,scenario2,new
+random_forest,geophysics_geochemistry,0,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6115850925390399,41,61,4,22,0.15384615384615385,0.9090909090909092,0.7784090909090909,easting,scenario2,new
+xgboost,integrated,0,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.606760049161365,41,61,4,22,0.15384615384615385,0.7613636363636364,0.4055555555555555,easting,scenario2,existing integrated comparison
+xgboost,geophysics,0,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6030252313475998,41,61,4,22,0.15384615384615385,0.7386363636363636,0.5226190476190476,easting,scenario2,new
+xgboost,geochemistry,0,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5412680740312319,41,61,4,22,0.15384615384615385,0.5681818181818181,0.19768466827290357,easting,scenario2,new
+xgboost,geology,0,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.548117047426258,41,61,4,22,0.15384615384615385,0.5227272727272727,0.18398078529657477,easting,scenario2,new
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.639671052631579,41,61,4,22,0.15384615384615385,0.8295454545454546,0.43333333333333335,easting,scenario2,new
+random_forest,integrated,1,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6216792398777693,38,65,7,18,0.28,0.5158730158730158,0.3484487734487734,easting,scenario2,existing integrated comparison
+random_forest,geophysics,1,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.7424942704354469,38,65,7,18,0.28,0.5634920634920635,0.34840076381429763,easting,scenario2,new
+random_forest,geochemistry,1,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6450025464731347,38,65,7,18,0.28,0.6111111111111112,0.5344444444444445,easting,scenario2,new
+random_forest,geology,1,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.4893219219505984,38,65,7,18,0.28,0.4285714285714286,0.30000837655636414,easting,scenario2,new
+random_forest,geophysics_geochemistry,1,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6735206582633053,38,65,7,18,0.28,0.611111111111111,0.626734693877551,easting,scenario2,new
+xgboost,integrated,1,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6244286350903998,38,65,7,18,0.28,0.4047619047619047,0.2709750566893424,easting,scenario2,existing integrated comparison
+xgboost,geophysics,1,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6459908963585435,38,65,7,18,0.28,0.6031746031746031,0.4300334168755221,easting,scenario2,new
+xgboost,geochemistry,1,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6764865036923859,38,65,7,18,0.28,0.507936507936508,0.3838146997929607,easting,scenario2,new
+xgboost,geology,1,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5420442608861726,38,65,7,18,0.28,0.5873015873015873,0.3583514828856444,easting,scenario2,new
+xgboost,geophysics_geochemistry,1,37,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6858949261522791,38,65,7,18,0.28,0.5873015873015873,0.5083673469387755,easting,scenario2,new
+random_forest,integrated,2,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5740384615384615,27,75,18,8,0.6923076923076923,0.7361111111111112,0.8775421495636757,easting,scenario2,existing integrated comparison
+random_forest,geophysics,2,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5757326007326007,27,75,18,8,0.6923076923076923,0.6736111111111112,0.8155901225583103,easting,scenario2,new
+random_forest,geochemistry,2,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6323717948717948,27,75,18,8,0.6923076923076923,0.6527777777777778,0.8132711452393331,easting,scenario2,new
+random_forest,geology,2,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5114010989010989,27,75,18,8,0.6923076923076923,0.7083333333333333,0.8569551535703328,easting,scenario2,new
+random_forest,geophysics_geochemistry,2,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5853479853479853,27,75,18,8,0.6923076923076923,0.6458333333333333,0.78842119012622,easting,scenario2,new
+xgboost,integrated,2,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6132612179487179,27,75,18,8,0.6923076923076923,0.6736111111111112,0.774546507256439,easting,scenario2,existing integrated comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5604281135531136,27,75,18,8,0.6923076923076923,0.5972222222222222,0.7693703618188745,easting,scenario2,new
+xgboost,geochemistry,2,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5818738553113553,27,75,18,8,0.6923076923076923,0.7222222222222222,0.87190084931313,easting,scenario2,new
+xgboost,geology,2,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5161458333333333,27,75,18,8,0.6923076923076923,0.6805555555555556,0.8356741410290003,easting,scenario2,new
+xgboost,geophysics_geochemistry,2,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5954842032967033,27,75,18,8,0.6923076923076923,0.6805555555555556,0.8398405634754178,easting,scenario2,new
+random_forest,integrated,3,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5137050653594771,39,64,6,19,0.24,0.6842105263157895,0.4825808249721293,easting,scenario2,existing integrated comparison
+random_forest,geophysics,3,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5325983758888171,39,64,6,19,0.24,0.5087719298245614,0.28424603174603175,easting,scenario2,new
+random_forest,geochemistry,3,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.4824702156503627,39,64,6,19,0.24,0.7017543859649122,0.47757936507936505,easting,scenario2,new
+random_forest,geology,3,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5087528280542986,39,64,6,19,0.24,0.4736842105263158,0.2791146761734997,easting,scenario2,new
+random_forest,geophysics_geochemistry,3,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5239990707821589,39,64,6,19,0.24,0.6578947368421053,0.3558723196881092,easting,scenario2,new
+xgboost,integrated,3,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5555879884004884,39,64,6,19,0.24,0.6929824561403509,0.3768518518518519,easting,scenario2,existing integrated comparison
+xgboost,geophysics,3,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5571615986138045,39,64,6,19,0.24,0.4298245614035088,0.23823232323232324,easting,scenario2,new
+xgboost,geochemistry,3,19,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5014599269194858,39,64,6,19,0.24,0.7982456140350878,0.6168803418803419,easting,scenario2,new
+xgboost,geology,3,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5098474085146879,39,64,6,19,0.24,0.5175438596491229,0.40277777777777773,easting,scenario2,new
+xgboost,geophysics_geochemistry,3,37,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5147846638655462,39,64,6,19,0.24,0.6140350877192984,0.3045875420875421,easting,scenario2,new
+random_forest,integrated,4,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5077572427572428,35,67,10,16,0.38461538461538464,0.40625,0.3515654997176736,easting,scenario2,existing integrated comparison
+random_forest,geophysics,4,18,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5875674325674326,35,67,10,16,0.38461538461538464,0.44999999999999996,0.35780387826827453,easting,scenario2,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5154878454878454,35,67,10,16,0.38461538461538464,0.59375,0.4500866524779569,easting,scenario2,new
+random_forest,geology,4,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5035747585747585,35,67,10,16,0.38461538461538464,0.46875,0.45752756396921157,easting,scenario2,new
+random_forest,geophysics_geochemistry,4,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5659890109890109,35,67,10,16,0.38461538461538464,0.58125,0.42742063492063487,easting,scenario2,new
+xgboost,integrated,4,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5059498834498835,35,67,10,16,0.38461538461538464,0.475,0.3852537334190316,easting,scenario2,existing integrated comparison
+xgboost,geophysics,4,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6202414252414252,35,67,10,16,0.38461538461538464,0.5062500000000001,0.4007213671261659,easting,scenario2,new
+xgboost,geochemistry,4,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5132584082584082,35,67,10,16,0.38461538461538464,0.6,0.4565609676364825,easting,scenario2,new
+xgboost,geology,4,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5660456210456211,35,67,10,16,0.38461538461538464,0.6,0.5136639392599144,easting,scenario2,new
+xgboost,geophysics_geochemistry,4,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5991558441558441,35,67,10,16,0.38461538461538464,0.51875,0.4102838982482945,easting,scenario2,new
+random_forest,integrated,0,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6301644736842105,41,61,4,22,0.15384615384615385,0.6704545454545454,0.2458333333333333,easting,scenario3,existing integrated comparison
+random_forest,geophysics,0,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6434206911509543,41,61,4,22,0.15384615384615385,0.8068181818181819,0.6567982456140351,easting,scenario3,new
+random_forest,geochemistry,0,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5438548293811452,41,61,4,22,0.15384615384615385,0.5113636363636364,0.18258928571428573,easting,scenario3,new
+random_forest,geology,0,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5587662666281087,41,61,4,22,0.15384615384615385,0.7272727272727273,0.2833333333333333,easting,scenario3,new
+random_forest,geophysics_geochemistry,0,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6479135338345865,41,61,4,22,0.15384615384615385,0.6590909090909091,0.23888888888888885,easting,scenario3,new
+xgboost,integrated,0,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6057157316367843,41,61,4,22,0.15384615384615385,0.6931818181818181,0.2672619047619047,easting,scenario3,existing integrated comparison
+xgboost,geophysics,0,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6246880422209369,41,61,4,22,0.15384615384615385,0.7954545454545454,0.5588235294117647,easting,scenario3,new
+xgboost,geochemistry,0,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5297966671486408,41,61,4,22,0.15384615384615385,0.5113636363636364,0.19512774806892455,easting,scenario3,new
+xgboost,geology,0,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5319845286292655,41,61,4,22,0.15384615384615385,0.7272727272727273,0.28869047619047616,easting,scenario3,new
+xgboost,geophysics_geochemistry,0,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6254301619433198,41,61,4,22,0.15384615384615385,0.6931818181818181,0.25847069597069594,easting,scenario3,new
+random_forest,integrated,1,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5978044626941685,38,65,7,18,0.28,0.4841269841269842,0.5058044957113279,easting,scenario3,existing integrated comparison
+random_forest,geophysics,1,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6157189011968425,38,65,7,18,0.28,0.5317460317460317,0.39571205736619264,easting,scenario3,new
+random_forest,geochemistry,1,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6269759039979629,38,65,7,18,0.28,0.5634920634920635,0.46646103896103897,easting,scenario3,new
+random_forest,geology,1,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.5401053603259486,38,65,7,18,0.28,0.6428571428571428,0.37122758194186767,easting,scenario3,new
+random_forest,geophysics_geochemistry,1,37,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6528377259994907,38,65,7,18,0.28,0.48412698412698413,0.4462806861875185,easting,scenario3,new
+xgboost,integrated,1,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7167406735421442,38,65,7,18,0.28,0.5158730158730158,0.404691323169584,easting,scenario3,existing integrated comparison
+xgboost,geophysics,1,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5879798510313217,38,65,7,18,0.28,0.5555555555555556,0.3541280148423005,easting,scenario3,new
+xgboost,geochemistry,1,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6481307295645531,38,65,7,18,0.28,0.6507936507936508,0.698008658008658,easting,scenario3,new
+xgboost,geology,1,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.6204509644766998,38,65,7,18,0.28,0.6190476190476191,0.47266542980828696,easting,scenario3,new
+xgboost,geophysics_geochemistry,1,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.7507257448433918,38,65,7,18,0.28,0.5476190476190477,0.44237912556326875,easting,scenario3,new
+random_forest,integrated,2,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5371451465201464,27,75,18,8,0.6923076923076923,0.7569444444444444,0.8843449079968688,easting,scenario3,existing integrated comparison
+random_forest,geophysics,2,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5279304029304029,27,75,18,8,0.6923076923076923,0.5972222222222222,0.8282513170577963,easting,scenario3,new
+random_forest,geochemistry,2,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5216460622710624,27,75,18,8,0.6923076923076923,0.8125,0.9097438797345134,easting,scenario3,new
+random_forest,geology,2,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5759271978021978,27,75,18,8,0.6923076923076923,0.6736111111111112,0.8158806561992837,easting,scenario3,new
+random_forest,geophysics_geochemistry,2,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5122367216117216,27,75,18,8,0.6923076923076923,0.7361111111111112,0.8662661440676651,easting,scenario3,new
+xgboost,integrated,2,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5447000915750916,27,75,18,8,0.6923076923076923,0.8125,0.9190295815295816,easting,scenario3,existing integrated comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5333562271062271,27,75,18,8,0.6923076923076923,0.5277777777777778,0.7795393335934908,easting,scenario3,new
+xgboost,geochemistry,2,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5441277472527473,27,75,18,8,0.6923076923076923,0.7847222222222222,0.9128680119728714,easting,scenario3,new
+xgboost,geology,2,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5450892857142857,27,75,18,8,0.6923076923076923,0.5625,0.7599005107093343,easting,scenario3,new
+xgboost,geophysics_geochemistry,2,37,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5007211538461538,27,75,18,8,0.6923076923076923,0.7847222222222222,0.9072743208708121,easting,scenario3,new
+random_forest,integrated,3,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5548108345902464,39,64,6,19,0.24,0.8771929824561404,0.7117063492063492,easting,scenario3,existing integrated comparison
+random_forest,geophysics,3,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5842063267614738,39,64,6,19,0.24,0.9122807017543859,0.7291666666666666,easting,scenario3,new
+random_forest,geochemistry,3,19,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.4337073771816419,39,64,6,19,0.24,0.5789473684210527,0.40827886710239647,easting,scenario3,new
+random_forest,geology,3,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6226389113337643,39,64,6,19,0.24,0.5175438596491229,0.3869189089777325,easting,scenario3,new
+random_forest,geophysics_geochemistry,3,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.48948895263233494,39,64,6,19,0.24,0.8859649122807017,0.7265873015873016,easting,scenario3,new
+xgboost,integrated,3,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5107329149608562,39,64,6,19,0.24,0.912280701754386,0.8074786324786325,easting,scenario3,existing integrated comparison
+xgboost,geophysics,3,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5681816957552251,39,64,6,19,0.24,0.9385964912280702,0.7801587301587302,easting,scenario3,new
+xgboost,geochemistry,3,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.4449396906198377,39,64,6,19,0.24,0.6842105263157896,0.46636141636141637,easting,scenario3,new
+xgboost,geology,3,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.61734360410831,39,64,6,19,0.24,0.6535087719298245,0.46900062656641606,easting,scenario3,new
+xgboost,geophysics_geochemistry,3,37,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.4874029259139553,39,64,6,19,0.24,0.8859649122807017,0.6906084656084656,easting,scenario3,new
+random_forest,integrated,4,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5462504162504163,35,67,10,16,0.38461538461538464,0.48125,0.3813755106785797,easting,scenario3,existing integrated comparison
+random_forest,geophysics,4,18,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.6053213453213453,35,67,10,16,0.38461538461538464,0.4125,0.3478072185812124,easting,scenario3,new
+random_forest,geochemistry,4,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5408424908424909,35,67,10,16,0.38461538461538464,0.65,0.5511779448621553,easting,scenario3,new
+random_forest,geology,4,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6535264735264735,35,67,10,16,0.38461538461538464,0.49375,0.41982935279374906,easting,scenario3,new
+random_forest,geophysics_geochemistry,4,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5783549783549783,35,67,10,16,0.38461538461538464,0.59375,0.46245851370851365,easting,scenario3,new
+xgboost,integrated,4,45,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.613068598068598,35,67,10,16,0.38461538461538464,0.6000000000000001,0.5615609880315763,easting,scenario3,existing integrated comparison
+xgboost,geophysics,4,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6215484515484515,35,67,10,16,0.38461538461538464,0.41875,0.34728048734442596,easting,scenario3,new
+xgboost,geochemistry,4,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5874358974358974,35,67,10,16,0.38461538461538464,0.6,0.5736929073342116,easting,scenario3,new
+xgboost,geology,4,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6050049950049949,35,67,10,16,0.38461538461538464,0.55625,0.5198147329107081,easting,scenario3,new
+xgboost,geophysics_geochemistry,4,37,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.5915917415917415,35,67,10,16,0.38461538461538464,0.53125,0.43106288448393704,easting,scenario3,new
+random_forest,integrated,0,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5764444765760555,41,122,4,22,0.15384615384615385,0.7613636363636364,0.3068452380952381,easting,scenario4,existing integrated comparison
+random_forest,geophysics,0,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5892748698669751,41,122,4,22,0.15384615384615385,0.7840909090909091,0.4880952380952381,easting,scenario4,new
+random_forest,geochemistry,0,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5854706477732793,41,122,4,22,0.15384615384615385,0.5795454545454546,0.21180555555555552,easting,scenario4,new
+random_forest,geology,0,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6193496963562753,41,122,4,22,0.15384615384615385,0.7954545454545454,0.35297619047619044,easting,scenario4,new
+random_forest,geophysics_geochemistry,0,37,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5714480913823019,41,122,4,22,0.15384615384615385,0.75,0.29775432900432897,easting,scenario4,new
+xgboost,integrated,0,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5478506362058994,41,122,4,22,0.15384615384615385,0.6590909090909091,0.2366452991452991,easting,scenario4,existing integrated comparison
+xgboost,geophysics,0,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.563277906304222,41,122,4,22,0.15384615384615385,0.7159090909090909,0.4552521008403361,easting,scenario4,new
+xgboost,geochemistry,0,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5629225708502024,41,122,4,22,0.15384615384615385,0.5340909090909091,0.20626984126984127,easting,scenario4,new
+xgboost,geology,0,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6285336538461539,41,122,4,22,0.15384615384615385,0.7159090909090909,0.46781015037593987,easting,scenario4,new
+xgboost,geophysics_geochemistry,0,37,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5356141555812608,41,122,4,22,0.15384615384615385,0.6818181818181818,0.24927156177156176,easting,scenario4,new
+random_forest,integrated,1,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6527024446142093,38,130,7,18,0.28,0.6031746031746033,0.6284257722227646,easting,scenario4,existing integrated comparison
+random_forest,geophysics,1,18,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6592023172905527,38,130,7,18,0.28,0.5873015873015872,0.3653846153846154,easting,scenario4,new
+random_forest,geochemistry,1,19,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.595215017825312,38,130,7,18,0.28,0.5873015873015872,0.5655871044069801,easting,scenario4,new
+random_forest,geology,1,8,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6244612617774383,38,130,7,18,0.28,0.8571428571428572,0.7410173160173159,easting,scenario4,new
+random_forest,geophysics_geochemistry,1,37,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.6155318945760122,38,130,7,18,0.28,0.6031746031746033,0.5194032158317872,easting,scenario4,new
+xgboost,integrated,1,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6197439202953909,38,130,7,18,0.28,0.6428571428571428,0.5534013605442176,easting,scenario4,existing integrated comparison
+xgboost,geophysics,1,18,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6303722625413802,38,130,7,18,0.28,0.5634920634920635,0.43377461032259795,easting,scenario4,new
+xgboost,geochemistry,1,19,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5669157435701554,38,130,7,18,0.28,0.5158730158730158,0.49230324540883547,easting,scenario4,new
+xgboost,geology,1,8,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6652987331296155,38,130,7,18,0.28,0.7698412698412698,0.6948051948051948,easting,scenario4,new
+xgboost,geophysics_geochemistry,1,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.6128947033358798,38,130,7,18,0.28,0.626984126984127,0.5536827458256028,easting,scenario4,new
+random_forest,integrated,2,45,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.5854510073260073,27,150,18,8,0.6923076923076923,0.8125,0.9240196283876456,easting,scenario4,existing integrated comparison
+random_forest,geophysics,2,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5734546703296703,27,150,18,8,0.6923076923076923,0.6597222222222221,0.8553921695588362,easting,scenario4,new
+random_forest,geochemistry,2,19,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.5320054945054945,27,150,18,8,0.6923076923076923,0.8541666666666667,0.940441003211901,easting,scenario4,new
+random_forest,geology,2,8,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.7861778846153845,27,150,18,8,0.6923076923076923,0.7083333333333333,0.831284696603324,easting,scenario4,new
+random_forest,geophysics_geochemistry,2,37,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.5664949633699634,27,150,18,8,0.6923076923076923,0.8055555555555556,0.9215159501486733,easting,scenario4,new
+xgboost,integrated,2,45,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.4933035714285714,27,150,18,8,0.6923076923076923,0.8263888888888888,0.9237852597179222,easting,scenario4,existing integrated comparison
+xgboost,geophysics,2,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5746222527472526,27,150,18,8,0.6923076923076923,0.5694444444444444,0.828777288585641,easting,scenario4,new
+xgboost,geochemistry,2,19,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5126831501831501,27,150,18,8,0.6923076923076923,0.7777777777777778,0.8900105185537837,easting,scenario4,new
+xgboost,geology,2,8,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.6943395146520147,27,150,18,8,0.6923076923076923,0.8194444444444444,0.923827030812325,easting,scenario4,new
+xgboost,geophysics_geochemistry,2,37,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.4686011904761905,27,150,18,8,0.6923076923076923,0.7013888888888888,0.8772467084207113,easting,scenario4,new
+random_forest,integrated,3,45,0,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 2}",0.462841049881491,39,128,6,19,0.24,0.956140350877193,0.8833333333333333,easting,scenario4,existing integrated comparison
+random_forest,geophysics,3,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.603158779537456,39,128,6,19,0.24,0.912280701754386,0.6825757575757575,easting,scenario4,new
+random_forest,geochemistry,3,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.36505119676075554,39,128,6,19,0.24,0.7105263157894738,0.596256038647343,easting,scenario4,new
+random_forest,geology,3,8,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.642745928499605,39,128,6,19,0.24,0.631578947368421,0.42033271309587095,easting,scenario4,new
+random_forest,geophysics_geochemistry,3,37,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.4191296550671551,39,128,6,19,0.24,0.8947368421052633,0.7196127946127946,easting,scenario4,new
+xgboost,integrated,3,45,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.463032616892911,39,128,6,19,0.24,0.8421052631578947,0.6943473193473193,easting,scenario4,existing integrated comparison
+xgboost,geophysics,3,18,2,"{""learning_rate"": 0.05, ""max_depth"": 3}",0.5966511123680242,39,128,6,19,0.24,0.8157894736842106,0.6898148148148148,easting,scenario4,new
+xgboost,geochemistry,3,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.3653267076061194,39,128,6,19,0.24,0.6754385964912281,0.5350224938460232,easting,scenario4,new
+xgboost,geology,3,8,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5596716651404152,39,128,6,19,0.24,0.6666666666666667,0.5444490150372503,easting,scenario4,new
+xgboost,geophysics_geochemistry,3,37,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.4754788614163614,39,128,6,19,0.24,0.8333333333333334,0.7305555555555555,easting,scenario4,new
+random_forest,integrated,4,45,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6043373293373293,35,134,10,16,0.38461538461538464,0.38125,0.3325604136668882,easting,scenario4,existing integrated comparison
+random_forest,geophysics,4,18,3,"{""max_features"": 0.5, ""min_samples_leaf"": 4}",0.6733716283716283,35,134,10,16,0.38461538461538464,0.44375,0.38623251484908505,easting,scenario4,new
+random_forest,geochemistry,4,19,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.4894971694971695,35,134,10,16,0.38461538461538464,0.5062500000000001,0.5179275952805364,easting,scenario4,new
+random_forest,geology,4,8,2,"{""max_features"": ""sqrt"", ""min_samples_leaf"": 4}",0.6950333000333,35,134,10,16,0.38461538461538464,0.44375,0.4247213306652666,easting,scenario4,new
+random_forest,geophysics_geochemistry,4,37,1,"{""max_features"": 0.5, ""min_samples_leaf"": 2}",0.617012987012987,35,134,10,16,0.38461538461538464,0.35625,0.32184717265952967,easting,scenario4,new
+xgboost,integrated,4,45,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5902980352980354,35,134,10,16,0.38461538461538464,0.4312499999999999,0.3534036796536796,easting,scenario4,existing integrated comparison
+xgboost,geophysics,4,18,1,"{""learning_rate"": 0.1, ""max_depth"": 2}",0.6745221445221444,35,134,10,16,0.38461538461538464,0.41250000000000003,0.3822806618046556,easting,scenario4,new
+xgboost,geochemistry,4,19,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.5029204129204129,35,134,10,16,0.38461538461538464,0.51875,0.5344556905083221,easting,scenario4,new
+xgboost,geology,4,8,0,"{""learning_rate"": 0.05, ""max_depth"": 2}",0.674120879120879,35,134,10,16,0.38461538461538464,0.4375,0.4212585668545421,easting,scenario4,new
+xgboost,geophysics_geochemistry,4,37,3,"{""learning_rate"": 0.1, ""max_depth"": 3}",0.5605394605394605,35,134,10,16,0.38461538461538464,0.43125,0.35819248384465774,easting,scenario4,new

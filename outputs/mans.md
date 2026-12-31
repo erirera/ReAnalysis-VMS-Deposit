@@ -20,7 +20,8 @@ Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
 geochemical-availability sensitivity analyses were undertaken. Four
 nested-tuned negative-label strategies were assessed under primary spatial
-and geographic easting folds. Scenario 1 used reviewed drillhole negatives
+and geographic easting folds, with five predictor configurations compared
+for each. Scenario 1 used reviewed drillhole negatives
 and is the primary baseline; its spatial-fold integrated models are the
 primary assessment. Scenario 2 replaced the reviewed negatives with cosine-dissimilar
 grid cells; Scenario 3 replaced them with complete-case
@@ -28,13 +29,16 @@ Mahalanobis-distant cells; and Scenario 4 combined reviewed drillholes with
 Mahalanobis-distant cells. Nested-tuned full-data RF and XGBoost fits for
 each strategy were interpreted using SHAP and used to produce per-model
 target layers.
-Generated negatives were selected using training deposits and excluded from
-held-out easting bands; they are proxy labels, not confirmed barren sites.
+Generated negatives were selected using training deposits and all 45
+predictors and excluded from held-out easting bands; they are proxy labels,
+not confirmed barren sites. Their selection also used predictors omitted from
+some reduced-configuration models.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
-respectively. Combining geophysics and geochemistry did not consistently
-improve mean ROC-AUC over geophysics alone. At the top 10%, 20% and 30%
+respectively. Across strategies and fold schemes, combining geophysics and
+geochemistry did not consistently improve mean ROC-AUC over geophysics alone.
+At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
 For Scenarios 1–4, mean nested-tuned ROC-AUC values for RF/XGBoost were
@@ -391,6 +395,7 @@ flowchart TD
     FC ~~~ NC
     FH ~~~ NC
     NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
+    NC --> PG["Nested predictor-group comparison<br/>All four strategies; both fold schemes<br/>Five configurations; shared full-45-predictor<br/>proxy selections in Scenarios 2-4"]
     NC --> PI["Held-out permutation importance<br/>Primary spatial Scenario 1 integrated models"]
     NS --> NT["Full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>One training sample per strategy<br/>Scenario 1 is the primary final fit"]
     NE -. "Inspected primary results<br/>informed development choices" .-> NT
@@ -399,7 +404,6 @@ flowchart TD
     NM --> NZ["Per-model target layers<br/>All four strategies; top 10%, 20% and 30%"]
     NZ --> Z["Primary Scenario 1<br/>RF-XGBoost shared zones<br/>and filtered shortlist"]
 
-    D --> PG["Nested predictor-group comparison<br/>Primary spatial folds; five configurations<br/>Integrated case is Scenario 1"]
     D --> NR["Negative-label removal sensitivity<br/>Scenario 1 reviewed labels as baseline<br/>Fixed models; 10% and 20% removed<br/>10 repetitions per rate"]
     D --> GC["Geochemical-availability sensitivity<br/>Scenario 1 reviewed labels; fixed models<br/>Withhold validation-region stations<br/>Rebuild geochemical predictors"]
     T --> GC
@@ -436,8 +440,12 @@ Fixed-model sensitivity and SHAP are presented first but are separate from,
 and are not inputs to, the nested-tuned analysis.
 Fixed-model Scenario 1 retains the primary reviewed-label strategy but is
 not the primary nested-tuned model. Predictor-group and station-availability
-analyses also use reviewed labels, while removal sensitivity starts from
-those labels and removes a subset.
+analyses address different questions: the predictor-group comparison covers
+all four strategies under both fold schemes, whereas station availability
+uses reviewed labels. Removal sensitivity starts from the reviewed labels
+and removes a subset. Generated-negative selections in the predictor-group
+comparison were made using all 45 predictors, even for models fitted to
+fewer predictors.
 Fixed-model scenario sensitivity uses ten selections per split for
 Scenarios 2–4; nested tuning uses one. Fixed full-data fits also use one
 selection per applicable strategy. Dashed feedback indicates that inspected
@@ -587,14 +595,31 @@ training split. Class imbalance was addressed using balanced RF class weights
 and an XGBoost positive-class weight based on the training negative-to-
 positive ratio; synthetic minority oversampling was not applied.
 
-Using Scenario 1's reviewed training negatives under the primary spatial
-folds, the nested procedure was repeated for five predictor configurations:
-geophysics; geochemistry; geophysics plus geochemistry; geology/structure;
-and all three groups combined. This five-configuration nested comparison
-was not repeated for Scenarios 2–4 or the easting folds. Outer-fold ROC-AUC
-and average precision were calculated for each model and configuration.
-Means were calculated across folds without weighting by fold size, and
-minimum and maximum fold values were retained to describe variability.
+For each of the four negative-label strategies under both outer-fold
+schemes, the nested procedure compared five predictor configurations:
+geophysics (18 predictors); geochemistry (19); geophysics plus
+geochemistry (37); geology/structure (8); and all three groups combined
+(45). Parameters were selected separately for each classifier,
+configuration, strategy and outer training fold. Each selected model was
+then refitted on its corresponding outer training sample and scored on
+the same held-out deposits and reviewed negative labels used for the other
+configurations within that fold.
+
+The original Scenario 1 spatial-fold predictor comparison and the
+integrated comparisons for the other strategy–fold combinations were
+retained; the integrated outer predictions in the latter combinations
+were reconstructed and checked against the saved results. For Scenarios
+2–4, the existing split-specific generated-negative selections were reused
+unchanged across configurations: a given inner or outer split used the
+same selected cells for every predictor group. Selection was performed
+using all 45 predictors, including those omitted from reduced-configuration
+models. Thus, these comparisons assess classifier inputs conditional on
+the fixed selection procedure, not pipelines independent of the omitted
+predictor groups. Scenario 1 used reviewed negatives rather than generated
+cells. Outer-fold ROC-AUC and average precision were calculated for each
+model and configuration. Means were calculated across folds without
+weighting by fold size, and minimum and maximum fold ROC-AUC values were
+retained to describe variability.
 Average precision depends on the class proportions in each validation fold
 and was not interpreted as regional positive predictive value.
 
@@ -749,11 +774,11 @@ strategies within each band.
 
 #### 3.4.4. Nested-tuned negative-label comparisons
 
-All four strategies were evaluated with the same limited nested
-hyperparameter search under both the five primary spatial folds and the
-five easting bands, using the full set of 45 predictors in every case.
-This compared negative-label strategies, not the five predictor
-configurations in Section 3.3. Each outer training set used four
+The integrated scenario comparison evaluated all four strategies with the
+same limited nested hyperparameter search under both the five primary spatial folds and the
+five easting bands, using all 45 predictors in every case. The additional
+five-configuration comparison for each scenario and fold scheme is described
+in Section 3.3. Each outer training set used four
 coordinate-derived, cluster-preserving inner folds to select parameters by
 mean ROC-AUC.
 Scenario 1 retained the reviewed training negatives. Scenario 2 replaced
@@ -961,16 +986,17 @@ orientation and do not alone establish geological or causal relationships.
 
 ### 4.2. Model performance under spatial cross-validation
 
-The predictor-group comparison did not show a consistent improvement from
-combining geophysics and till geochemistry (Table 3). Mean fold ROC-AUC for
-the combined geophysical–geochemical model was 0.541 for RF and 0.557 for
+The Scenario 1 primary-spatial predictor-group comparison did not show an
+improvement from combining geophysics and till geochemistry (Table 3).
+Mean fold ROC-AUC for the combined geophysical–geochemical model was
+0.541 for RF and 0.557 for
 XGBoost, compared with 0.580 and 0.574, respectively, for geophysics alone.
 The geology/structure configuration had the highest mean fold ROC-AUC for
 both algorithms, although fold ranges were broad. Integrated models yielded
 mean ROC-AUC values of 0.573 for RF and 0.595 for XGBoost.
 
-**Table 3.** Mean outer-fold ROC-AUC and range across the five primary
-spatial folds.
+**Table 3.** Scenario 1 mean outer-fold ROC-AUC and range across the five
+primary spatial folds.
 
 | Predictor group | RF | XGBoost |
 |---|---:|---:|
@@ -986,6 +1012,45 @@ performed poorly in the fold containing seven deposits and 13 negative
 labels, where ROC-AUC was 0.110 for RF and 0.143 for XGBoost. The two
 folds with only three deposits also contributed to uncertainty in
 fold-specific estimates.
+
+The additional predictor-configuration comparison showed that the highest
+mean fold ROC-AUC varied with negative-label strategy, fold scheme and
+classifier (Table 3a). Under the primary spatial folds, Scenario 2's
+highest means were 0.631 for geophysics with RF and 0.667 for geophysics
+plus geochemistry with XGBoost. Geology/structure ranked highest for both
+classifiers in Scenarios 3 and 4, although its Scenario 3 RF mean (0.588)
+was close to the geophysics-only mean (0.584). Under easting folds, the
+integrated configuration ranked highest for both Scenario 1 classifiers
+(0.711 and 0.703), while geophysics plus geochemistry ranked highest for
+both Scenario 2 classifiers (0.681 and 0.646). It exceeded geophysics alone
+for both classifiers in all four easting comparisons, but not consistently
+under the primary spatial folds.
+
+Fold-level variation remained considerable. For example, Scenario 2
+geophysics-only RF ROC-AUC ranged from 0.165 to 0.857 under the primary
+folds. The configuration with the highest mean ROC-AUC did not always have
+the highest mean average precision: for Scenario 3 RF under easting
+folds, geophysics plus geochemistry had mean ROC-AUC 0.672 and average
+precision 0.548, whereas geophysics alone had 0.652 and 0.592,
+respectively. These descriptive differences do not establish superiority:
+folds are small and previously inspected, and generated negatives for
+Scenarios 2–4 were selected using all 45 predictors even when the classifier
+used only a subset. Fold-level ROC-AUC and average precision are available
+in the linked results.
+
+**Table 3a.** Mean outer-fold ROC-AUC for additional strategy and fold
+combinations. Each entry gives RF/XGBoost. Scenario 1 under primary spatial
+folds is reported in Table 3. Means are unweighted across five folds.
+
+| Fold scheme | Scenario | Geophysics | Geochemistry | Geophysics + geochemistry | Geology/structure | Integrated |
+|---|---|---:|---:|---:|---:|---:|
+| Primary spatial | 2 | 0.631/0.647 | 0.549/0.577 | 0.587/0.667 | 0.525/0.553 | 0.506/0.557 |
+| Primary spatial | 3 | 0.584/0.539 | 0.528/0.511 | 0.570/0.572 | 0.588/0.638 | 0.571/0.551 |
+| Primary spatial | 4 | 0.637/0.560 | 0.480/0.489 | 0.553/0.493 | 0.661/0.637 | 0.609/0.519 |
+| Easting | 1 | 0.640/0.644 | 0.609/0.598 | 0.682/0.672 | 0.700/0.683 | 0.711/0.703 |
+| Easting | 2 | 0.591/0.575 | 0.623/0.639 | 0.681/0.646 | 0.545/0.582 | 0.603/0.602 |
+| Easting | 3 | 0.652/0.647 | 0.623/0.646 | 0.672/0.689 | 0.611/0.624 | 0.654/0.707 |
+| Easting | 4 | 0.677/0.615 | 0.648/0.604 | 0.682/0.655 | 0.687/0.682 | 0.703/0.680 |
 
 #### 4.2.1. Held-out and apparent deposit capture
 
@@ -1122,28 +1187,17 @@ These ranges describe selection variability, not confidence intervals.
 
 #### 4.3.4. Nested-tuned comparison of negative-label strategies
 
-The additional nested-tuning comparison used the same five geographic
-easting bands but selected model parameters separately within each scenario's
-outer training set. Scenario 1 retained reviewed drillhole negatives;
-Scenario 3 generated complete-case Mahalanobis negatives from training
-deposits only, with candidate cells excluded from the held-out band and its
-5 km validation buffer. Across outer folds, Scenario 1 had mean ROC-AUC
-0.711 for RF and 0.703 for XGBoost. Scenario 3 had mean ROC-AUC 0.654 for
-RF and 0.707 for XGBoost. Mean average precision was 0.591 and 0.637 for
-Scenario 1, and 0.546 and 0.592 for Scenario 3, respectively (Table 8).
-Fold ranges remained broad, particularly for RF in Scenario 3. These
-easting-fold results should not be read as a direct improvement over the
-primary spatial-fold estimates: the geographic partitions differ and
-training labels in adjacent bands were not required to be 5 km from
-validation labels.
-
-Across all four strategies under the primary spatial folds, Scenario 4 had
+For the integrated 45-predictor models, all four strategies were evaluated
+under both fold schemes (Table 8). Across the primary spatial folds, Scenario 4 had
 the highest mean RF ROC-AUC (0.609), while Scenario 1 had the highest
 mean XGBoost ROC-AUC (0.595). Under easting folds, Scenario 1 had the
 highest mean RF ROC-AUC (0.711), while Scenario 3 had the highest mean
 XGBoost ROC-AUC (0.707). Fold ranges overlapped substantially (Table 8).
 These exploratory point estimates use one generated-negative selection per
-split and do not establish statistical superiority. Scenario 4 also uses
+split and do not establish statistical superiority. Easting-fold estimates
+should not be interpreted as a controlled improvement over the primary
+spatial results: the partitions differ and adjacent-band training labels
+were not required to be 5 km from validation labels. Scenario 4 also uses
 twice as many training negatives as Scenario 1 or 3, so its label composition,
 sample size and class weighting change together.
 
@@ -1489,21 +1543,36 @@ verified exploration outcome.
 
 The results support the use of regional data integration as a framework for
 organizing camp-scale exploration, but they do not demonstrate that adding
-till geochemistry improved prediction over geophysics alone. Indeed, the
-geophysical–geochemical configuration had a lower mean ROC-AUC than the
-geophysics-only configuration for both algorithms. Potential explanations
-include sampling and interpolation effects, correlated predictors, limited
-label coverage, or geological differences among folds; the present analyses
-do not distinguish among these possibilities.
+till geochemistry consistently improved prediction over geophysics alone.
+In Scenario 1 under the primary spatial folds, the geophysical–geochemical
+configuration had a lower mean ROC-AUC than geophysics alone for both
+algorithms; across the additional comparisons, results depended on the
+strategy, fold scheme and classifier. The positive differences in all four
+easting comparisons cannot be attributed to geochemistry alone or treated
+as evidence of improved geographic transfer, because the partition and its
+training–validation separation differ from the primary folds. Potential
+explanations include sampling and interpolation effects, correlated
+predictors, limited label coverage, or geological differences among folds;
+the present analyses do not distinguish among these possibilities.
 
-Geology/structure had the highest mean ROC-AUC in the predictor-group
-comparison. This suggests that the selected mapped geological and
+Geology/structure had the highest mean ROC-AUC in the Scenario 1
+primary-spatial predictor-group comparison, but not in every scenario and
+fold scheme. This suggests that the selected mapped geological and
 structural variables were useful to these particular models under the
 examined folds, but it does not establish a general geological ranking or
-prove that geology-only modelling is optimal elsewhere. Broad fold ranges,
-limited tuning and repeated examination of the same folds constrain
-comparisons. The very low integrated scores in one fold indicate that
-performance was geographically uneven under this partition.
+prove that geology-only modelling is optimal elsewhere. In Scenarios 2–4,
+the comparison is conditional on proxy-negative selection using all 45
+predictors; consequently, it does not isolate a predictor group's
+contribution to the complete selection-and-classification pipeline. A
+reduced-input classifier can still reflect omitted predictors through the
+choice of training negatives. Each generated-negative scenario used only
+one selection per split in this nested comparison, so the results also do
+not quantify sensitivity to alternative selections. Differences in
+ROC-AUC and average-precision rankings emphasize that the conclusions
+depend on the evaluation metric as well as fold class proportions. Broad
+fold ranges, limited tuning and repeated examination of the same folds
+constrain comparisons. The very low integrated scores in one fold indicate
+that performance was geographically uneven under this partition.
 
 The full-survey geochemical workflow also affects interpretation. Although
 the primary validation models did not train on labels in their validation
@@ -1954,6 +2023,8 @@ necessary.
     433–451. https://doi.org/10.1139/cjes-2018-0048
 - [Objective-by-objective consolidated results and full 30-zone table](objective_results_core11.md)
 - [Predictor-group fold summaries](nested_predictor_groups_core11/summary.csv)
+- [All-scenario predictor-group summaries](nested_predictor_groups_all_scenarios_core11/summary.csv)
+  and [outer-fold results](nested_predictor_groups_all_scenarios_core11/outer_fold_metrics.csv).
 - [Core-element PCA coefficients and factor loadings](geochem_features/geochem_core11_clr_loadings.csv)
 - [Fold-wise integrated ROC-AUC and average precision](core11_success_assessment/auc_by_fold.csv)
 - [Held-out and apparent classification metrics](core11_success_assessment/classification_at_area_cutoffs.csv)
