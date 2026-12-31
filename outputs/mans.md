@@ -567,48 +567,13 @@ were retained to describe variability. Average precision depends on the
 class proportions in each validation fold and was not interpreted as
 regional positive predictive value.
 
-### 3.4. Feature importance and sensitivity analyses
+### 3.4. Negative-label strategies, sensitivity and feature importance
 
-For each integrated outer-fold model, permutation importance was calculated
-on its held-out labelled locations as the decrease in ROC-AUC after
-permuting each predictor ten times. Importance values were averaged over
-permutations within each fold and then across folds. A negative decrease
-indicates that permutation increased the fold ROC-AUC. The resulting values
-describe model reliance on individual predictors under this procedure;
-they do not establish causal geological relationships.
+#### 3.4.1. Alternative negative-label strategies
 
-For the final full-data models, interventional TreeSHAP explanations were
-also calculated for the positive-class model score at all 128 labelled
-training locations. The same imputed training locations provided the
-background distribution. Features were summarized by mean absolute SHAP
-value; these explanations describe the fitted models on the labelled
-sample and are not held-out validation or a study-grid-wide importance
-assessment.
-
-The same interventional TreeSHAP procedure was applied separately to the
-fixed-model Scenario 1 and 3 full-data fits. Scenario 1 used its 45 deposits
-and 83 reviewed-negative training locations as both the explanation sample
-and imputed background; Scenario 3 used its 45 deposits and 83 selected
-generated-negative cells. Each reconstructed model's scores were checked
-against its saved full-study map. The scenario-specific backgrounds differ,
-so differences in SHAP values and rankings reflect both the fitted models
-and their explanation samples and backgrounds. These explanations are not
-fold-specific or independent validation.
-
-The geological distribution of negative labels was summarized using the
-100 m geology raster and distances to known VMS locations. Sensitivity to
-negative-label selection was assessed by randomly removing 10% or 20% of
-the available training negatives within each outer fold. Ten random
-repetitions were conducted at each removal rate; validation labels were
-unchanged. These experiments used fixed, untuned model settings and
-training-only median imputation. For each repetition, ROC-AUC was averaged
-across the five folds; ranges across these repeat-level means were used to
-describe sensitivity to the random removals. The removal rates were
-hypothetical and were not estimates of mislabelling.
-
-An additional fixed-model experiment compared four training-negative
-strategies using the same 45 predictors, five previously inspected spatial
-folds and held-out reviewed labels. **Scenario 1** retained the reviewed
+Four training-negative strategies were evaluated using the same 45
+predictors and the same held-out deposits and reviewed negative labels
+within each fold scheme. **Scenario 1** retained the reviewed
 training drillholes and is the baseline used for the primary models and
 final maps. Its basis is observed drillhole evidence, not a mathematical
 distance criterion; the labels do not establish absence.
@@ -706,6 +671,21 @@ were excluded from generated candidates. This combination retains
 drillhole evidence while adding predictor-space contrast; it also doubles
 the number of training negatives.
 
+#### 3.4.2. Negative-label removal sensitivity
+
+The geological distribution of negative labels was summarized using the
+100 m geology raster and distances to known VMS locations. Sensitivity to
+negative-label selection was assessed by randomly removing 10% or 20% of
+the available training negatives within each outer fold. Ten random
+repetitions were conducted at each removal rate; validation labels were
+unchanged. These experiments used fixed, untuned model settings and
+training-only median imputation. For each repetition, ROC-AUC was averaged
+across the five folds; ranges across these repeat-level means were used to
+describe sensitivity to the random removals. The removal rates were
+hypothetical and were not estimates of mislabelling.
+
+#### 3.4.3. Fixed-model negative-label sensitivity experiments
+
 For the primary spatial folds, generated candidates excluded all labelled
 cells and cells within 5 km of any held-out label. Selection was performed
 separately in each fold using only its training deposits. Scenarios 2 and 3
@@ -741,6 +721,8 @@ calculations described above. The same held-out labels were used across all
 four strategies within each band. Unlike the primary folds, the bands
 did not preserve 5 km connected clusters or impose a minimum separation
 between training and validation labels.
+
+#### 3.4.4. Nested-tuned negative-label comparisons
 
 In addition to the fixed-model sensitivity comparison, Scenario 1 and
 Scenario 3 were evaluated with the same limited nested hyperparameter search
@@ -786,6 +768,36 @@ full-data maps are not the outer-fold models and do not provide independent
 validation. Scenario 1 selected the same final hyperparameters and training
 sample as the primary model; Scenario 3 selected a different RF setting and
 used generated rather than reviewed negatives.
+
+#### 3.4.5. Permutation importance and SHAP analysis
+
+For each integrated outer-fold model, permutation importance was calculated
+on its held-out labelled locations as the decrease in ROC-AUC after
+permuting each predictor ten times. Importance values were averaged over
+permutations within each fold and then across folds. A negative decrease
+indicates that permutation increased the fold ROC-AUC. The resulting values
+describe model reliance on individual predictors under this procedure;
+they do not establish causal geological relationships.
+
+For the final full-data models, interventional TreeSHAP explanations were
+also calculated for the positive-class model score at all 128 labelled
+training locations. The same imputed training locations provided the
+background distribution. Features were summarized by mean absolute SHAP
+value; these explanations describe the fitted models on the labelled
+sample and are not held-out validation or a study-grid-wide importance
+assessment.
+
+The same interventional TreeSHAP procedure was applied separately to the
+fixed-model Scenario 1 and 3 full-data fits. Scenario 1 used its 45 deposits
+and 83 reviewed-negative training locations as both the explanation sample
+and imputed background; Scenario 3 used its 45 deposits and 83 selected
+generated-negative cells. Each reconstructed model's scores were checked
+against its saved full-study map. The scenario-specific backgrounds differ,
+so differences in SHAP values and rankings reflect both the fitted models
+and their explanation samples and backgrounds. These explanations are not
+fold-specific or independent validation.
+
+#### 3.4.6. Geochemical-availability sensitivity
 
 A separate geochemical-availability sensitivity analysis assigned till
 stations to the fold of their nearest labelled location. For each validation
