@@ -20,10 +20,14 @@ Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
 geochemical-availability sensitivity analyses were undertaken. The primary
 nested-tuned models and four nested-tuned negative-label strategies were
-assessed under primary spatial and geographic easting folds. Full-data RF
-and XGBoost fits for each strategy were interpreted using SHAP and used to
-produce per-model target layers. Generated negatives were selected using
-training deposits and excluded from held-out easting bands.
+assessed under primary spatial and geographic easting folds. Scenario 1 used
+reviewed drillhole negatives; Scenario 2 replaced them with cosine-dissimilar
+grid cells; Scenario 3 replaced them with complete-case
+Mahalanobis-distant cells; and Scenario 4 combined reviewed drillholes with
+Mahalanobis-distant cells. Full-data RF and XGBoost fits for each strategy
+were interpreted using SHAP and used to produce per-model target layers.
+Generated negatives were selected using training deposits and excluded from
+held-out easting bands; they are proxy labels, not confirmed barren sites.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
@@ -308,6 +312,18 @@ region.
 | Known VMS deposits | 45 labelled locations | Used as positive labels in spatial assessment and final-model training. |
 | Reviewed drillholes | 83 drillholes interpreted as non-VMS | Used as negative labels in spatial assessment and final-model training. |
 | Mineral occurrences | 274 mapped occurrence records | Used for contextual review of selected target zones, not added as training labels or treated as an independent test. |
+
+Four negative-label scenarios were evaluated. Scenario 1 used reviewed
+drillholes as training negatives and forms the primary baseline. Scenario 2
+replaced them with grid cells selected for low cosine similarity to training
+deposits. Scenario 3 replaced them with complete-case grid cells selected
+for high Mahalanobis distance from the training-deposit distribution.
+Scenario 4 combined the reviewed training negatives with an equal number
+of Mahalanobis-selected cells. Scenarios 2 and 3 matched the number of
+reviewed negatives available in the relevant training split; Scenario 4
+therefore doubled that number. Generated cells are proxy negatives, not
+confirmed unmineralized locations. Their selection and validation rules are
+described in Section 3.4.
 
 The supplied geophysical data comprised four gravity grids (`gra_rtz_bmc`,
 `gra_txz_bmc`, `gra_tyz_bmc` and `gra_tzz_bmc`), one magnetic grid
