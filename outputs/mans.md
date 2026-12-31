@@ -68,7 +68,7 @@ processing where appropriate and evaluate prioritized targets using
 independent deposit or drilling outcomes.
 
 **Keywords:** Mineral prospectivity mapping; Volcanogenic massive sulphide;
-Bathurst Mining Camp; Machine learning; Till geochemistry; Spatial
+Bathurst Mining Camp; Machine learning; negative labels; Till geochemistry; Spatial
 cross-validation.
 
 ## Highlights
