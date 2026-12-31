@@ -114,7 +114,7 @@ constructing folds. Its validation locations and class proportions differ from
 the primary folds, so comparisons are not paired fold-to-fold and changes
 cannot be attributed solely to class balance.
 
-## Exploratory nested spatial tuning
+## Nested-tuned models and prospectivity maps
 
 `python pipeline/04_training/nested_spatial_tuning.py` tunes four fixed
 parameter combinations per model using mean inner-fold ROC-AUC. For both
@@ -464,7 +464,12 @@ original-fold results cannot be attributed to fold geometry alone because
 held-out labels, training-to-validation separation and generated-candidate
 regions all change.
 
-### Full-data maps for Scenarios 1 and 3
+### Older fixed-model sensitivity maps for Scenarios 1 and 3
+
+These are separate from the nested-tuned maps in the **Nested-tuned models
+and prospectivity maps** section above. They are retained for the original
+fixed-model sensitivity comparison, not as the scenario-specific
+nested-tuned outputs.
 
 Run `python pipeline/04_training/build_negative_strategy_maps.py` to generate
 separate fixed-model Random Forest and XGBoost maps for both scenarios in

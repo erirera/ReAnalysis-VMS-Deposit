@@ -802,7 +802,8 @@ characterized using mapped geology and intersecting occurrence and till
 station records. The screens were intended to organize geological review,
 not to establish new deposits.
 
-Two additional full-data fixed-model comparisons mapped Scenarios 1 and 3
+**Older fixed-model sensitivity maps.** Two additional full-data
+fixed-model comparisons mapped Scenarios 1 and 3
 separately for RF and XGBoost. Scenario 1 used all 45 deposits and 83
 reviewed drillholes; Scenario 3 used all 45 deposits and one reproducible
 selection of 83 complete-case Mahalanobis negatives (seed 42). For the
@@ -830,7 +831,8 @@ distance filter. These fixed-model scenario-specific shared zones are
 separate from the primary tuned-model shortlist; their known-deposit counts
 are apparent training intersections, not held-out capture.
 
-For comparison, individual-model RF and XGBoost target GeoPackages were also
+**Nested-tuned scenario maps.** For comparison, individual-model RF and
+XGBoost target GeoPackages were also
 exported from the nested-tuned full-data maps for all four strategies. Each
 contains four-neighbour connected top-10%, top-20% and top-30% layers, with
 score ties included and no area or distance filter. Top-10 TreeSHAP
@@ -1074,7 +1076,8 @@ split and do not establish statistical superiority. Scenario 4 also uses
 twice as many training negatives as Scenario 1 or 3, so its label composition,
 sample size and class weighting change together.
 
-On refitting each strategy to all labels for mapping, Scenario 1 selected
+On tuning each strategy using folds defined from all labelled locations and
+refitting to its scenario-specific full-data training sample, Scenario 1 selected
 the same RF and XGBoost settings as the primary model. As a result, its
 full-data fitted models and SHAP rankings matched the primary case.
 Scenario 3 selected RF `min_samples_leaf=4` and `max_features=0.5`;
