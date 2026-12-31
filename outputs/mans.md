@@ -18,10 +18,11 @@ hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
 Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
-geochemical-availability sensitivity analyses were undertaken. The primary
-nested-tuned models and four nested-tuned negative-label strategies were
-assessed under primary spatial and geographic easting folds. Scenario 1 used
-reviewed drillhole negatives; Scenario 2 replaced them with cosine-dissimilar
+geochemical-availability sensitivity analyses were undertaken. Four
+nested-tuned negative-label strategies were assessed under primary spatial
+and geographic easting folds. Scenario 1 used reviewed drillhole negatives
+and is the primary baseline; its spatial-fold integrated models are the
+primary assessment. Scenario 2 replaced the reviewed negatives with cosine-dissimilar
 grid cells; Scenario 3 replaced them with complete-case
 Mahalanobis-distant cells; and Scenario 4 combined reviewed drillholes with
 Mahalanobis-distant cells. Nested-tuned full-data RF and XGBoost fits for
@@ -381,12 +382,14 @@ flowchart TD
     P --> D["Sample predictors at 128 labelled locations"]
     L --> D
 
-    D --> NS["Four training-negative strategies<br/>1: reviewed drillholes<br/>2: cosine-dissimilar proxy cells<br/>3: Mahalanobis-distant proxy cells<br/>4: reviewed + Mahalanobis proxy cells"]
+    D --> NS["Four training-negative strategies<br/>1: reviewed drillholes (primary baseline)<br/>2: cosine-dissimilar proxy cells<br/>3: Mahalanobis-distant proxy cells<br/>4: reviewed + Mahalanobis proxy cells"]
     P --> NS
-    NS --> FC["Fixed-model scenario sensitivity<br/>Primary spatial and easting folds<br/>10 generated selections per split for Scenarios 2-4"]
+    NS --> FC["Fixed-model scenario sensitivity<br/>Scenario 1: reviewed-label baseline<br/>Primary spatial and easting folds<br/>10 generated selections per split for Scenarios 2-4"]
     NS --> FX["Separate fixed-model full-data fits<br/>All four strategies; RF and XGBoost<br/>One full-data selection per applicable strategy"]
     FX --> FH["Fixed-model SHAP<br/>Training-sample explanations, not validation"]
     NS --> NC["Nested-tuned scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>Easting: no 5 km label separation<br/>4 inner spatial tuning folds; RF and XGBoost<br/>One generated selection per split for Scenarios 2-4"]
+    FC ~~~ NC
+    FH ~~~ NC
     NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
     NC --> PI["Held-out permutation importance<br/>Primary spatial Scenario 1 integrated models"]
     NS --> NT["Full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>One training sample per strategy<br/>Scenario 1 is the primary final fit"]
@@ -397,8 +400,8 @@ flowchart TD
     NZ --> Z["Primary Scenario 1<br/>RF-XGBoost shared zones<br/>and filtered shortlist"]
 
     D --> PG["Nested predictor-group comparison<br/>Primary spatial folds; five configurations<br/>Integrated case is Scenario 1"]
-    D --> NR["Negative-label removal sensitivity<br/>Fixed models; 10% and 20% removed<br/>10 repetitions per rate"]
-    D --> GC["Geochemical-availability sensitivity<br/>Withhold validation-region stations<br/>Rebuild geochemical predictors; fixed models"]
+    D --> NR["Negative-label removal sensitivity<br/>Scenario 1 reviewed labels as baseline<br/>Fixed models; 10% and 20% removed<br/>10 repetitions per rate"]
+    D --> GC["Geochemical-availability sensitivity<br/>Scenario 1 reviewed labels; fixed models<br/>Withhold validation-region stations<br/>Rebuild geochemical predictors"]
     T --> GC
 
     PG --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
@@ -418,8 +421,10 @@ flowchart TD
 spatial analyses use full-survey geochemical features; the separate
 station-withheld sensitivity experiment rebuilds them using permitted
 stations. The nested scenario assessment compares all four strategies under
-both outer-fold schemes; Scenario 1 under the primary spatial folds is the
-primary integrated analysis. Each strategy's final model is tuned using
+both outer-fold schemes; Scenario 1 is the reviewed-label baseline in each.
+Scenario 1 under the primary spatial folds is the primary integrated
+assessment, whereas Scenario 1 under easting folds is an alternative
+evaluation of the same label strategy. Each strategy's final model is tuned using
 four folds defined from all 128 labels and refitted to its own full-data
 training sample, not copied or averaged from the outer-fold models. The
 final fit for a strategy is the same across the two outer-fold schemes;
@@ -427,7 +432,12 @@ Scenario 1 is the primary final fit. Its individual target layers are
 included in the all-scenario outputs, while shared zones and the filtered
 shortlist are additional primary-model screens.
 
-Fixed-model sensitivity and SHAP are separate from nested-tuned analysis.
+Fixed-model sensitivity and SHAP are presented first but are separate from,
+and are not inputs to, the nested-tuned analysis.
+Fixed-model Scenario 1 retains the primary reviewed-label strategy but is
+not the primary nested-tuned model. Predictor-group and station-availability
+analyses also use reviewed labels, while removal sensitivity starts from
+those labels and removes a subset.
 Fixed-model scenario sensitivity uses ten selections per split for
 Scenarios 2–4; nested tuning uses one. Fixed full-data fits also use one
 selection per applicable strategy. Dashed feedback indicates that inspected

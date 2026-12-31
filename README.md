@@ -2,9 +2,13 @@
 
 Workspace for Mineral Prospectivity Mapping (MPM) in the **Bathurst Mining Camp (BMC), New Brunswick, Canada** (`EPSG:2953`).
 
-The original negative-label objective characterizes the geological distribution
-of proxy-negative labels and model sensitivity to their removal. Separate
-exploratory Scenarios 2 and 3 compare those reviewed drillholes with
+Scenario 1 uses reviewed drillhole negatives and is the primary label-strategy
+baseline throughout. Its integrated nested-tuned assessment under the primary
+spatial folds and its full-data fits are the primary models. Scenario 1 under
+easting folds uses the same label strategy but a different evaluation
+partition; fixed-model Scenario 1 uses that strategy with untuned settings.
+Removal sensitivity starts from the reviewed labels and removes a subset.
+Exploratory Scenarios 2 and 3 replace the reviewed negatives with
 dissimilarity-based proxy negatives; Scenario 4 combines reviewed drillholes
 and Mahalanobis-selected cells.
 
