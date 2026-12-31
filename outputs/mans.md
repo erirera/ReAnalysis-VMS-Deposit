@@ -386,7 +386,16 @@ flowchart TD
     T -. "Withhold validation-region stations<br/>and rebuild geochemical features" .-> S
     S --> SR["Negative-label and station-availability results<br/>Fold metrics, repeat ranges and coverage"]
 
-    D --> FT["Final-model tuning<br/>4 spatial folds using all 128 labels"]
+    D --> NS["Four training-negative strategies<br/>1: reviewed drillholes<br/>2: cosine-dissimilar proxy cells<br/>3: Mahalanobis-distant proxy cells<br/>4: reviewed + Mahalanobis proxy cells"]
+    P --> NS
+    NS --> NC["Nested scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>4 inner spatial tuning folds; RF and XGBoost"]
+    NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
+    NS --> NT["Scenario-specific full-data tuning<br/>4 inner folds defined from 128 labels<br/>Refit on each strategy's training sample"]
+    NT --> NM["Full-study RF and XGBoost maps<br/>Relative, uncalibrated scores"]
+    NT --> NH["Top-10-feature SHAP<br/>Training-sample explanations, not validation"]
+    NM --> NZ["Per-model target layers<br/>Top 10%, 20% and 30%"]
+
+    D --> FT["Primary final-model tuning<br/>4 spatial folds using all 128 labels"]
     E -. "Inspected results informed<br/>development choices" .-> FT
     FT --> FM["Train new RF and XGBoost models<br/>on all 128 labelled locations"]
     FM --> SH["SHAP on training locations<br/>Explains final models; not validation"]
@@ -394,6 +403,9 @@ flowchart TD
     M --> Z["Top 10%, 20% and 30% per model<br/>Shared zones and shortlist scenarios"]
 
     E --> I["Integrate results and limitations<br/>Interpret performance, sensitivities and exploratory targets"]
+    NE --> I
+    NH --> I
+    NZ --> I
     SR --> I
     SH --> I
     Z --> I
@@ -404,16 +416,15 @@ flowchart TD
 spatial analyses use full-survey geochemical features; the station-withheld
 sensitivity experiment rebuilds them using permitted stations. Dashed
 feedback indicates that inspected spatial results informed development
-choices. The final models were tuned separately and newly trained on all
-128 labels, not copied or averaged from the outer-fold models. The
-additional nested scenario fits, their SHAP analyses and
-per-model target layers, and the separate fixed-model scenario sensitivity
-maps are not shown in the figure.
-Previously inspected folds and training-map
-targets do not constitute independent validation. Sensitivity results inform
-interpretation and limitations; fixed-model sensitivity results did not
-retune the primary final maps. Scenario-specific easting models were tuned
-separately within their own outer training folds.
+choices. The primary final models were tuned separately and newly trained on
+all 128 labels, not copied or averaged from the outer-fold models. The
+scenario branch compares all four training-negative strategies under both
+outer-fold schemes and refits each on its own full-data training sample.
+Scenario 1's full-data fit matches the primary fit. Generated proxy
+negatives do not establish absence of mineralization. Easting folds do not
+enforce the primary folds' 5 km training-to-validation separation. The
+separate fixed-model sensitivity maps are not shown. Previously inspected
+folds and training-map targets do not constitute independent validation.
 
 The analytical branches in Figure 1 address related but distinct
 questions using the same study datasets. The spatial-assessment branch
