@@ -1,8 +1,9 @@
-"""Export top-10 SHAP explanations for primary and easting-scenario models."""
+"""Export top-10 SHAP explanations for nested scenario models."""
 
 from __future__ import annotations
 
 import json
+import argparse
 from pathlib import Path
 import sys
 
@@ -19,6 +20,7 @@ import shap
 
 from build_dataset import FEATURE_RASTERS
 from build_preliminary_maps import read_predictors, select_features
+from nested_negative_scenario_tuning import PRIMARY_OUT_DIR
 
 PIPELINE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PIPELINE_DIR))
@@ -28,6 +30,10 @@ from config import DATASET_DIR, ROOT, STUDY_MASK_100M
 CASES = ("primary", "scenario1_easting", "scenario3_easting")
 PRIMARY_DIR = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
 EASTING_DIR = ROOT / "outputs" / "nested_negative_scenarios_easting_core11"
+ADDITIONAL_DIRS = {
+    "spatial": ROOT / "outputs" / "nested_scenarios_2_4_spatial_core11",
+    "easting": ROOT / "outputs" / "nested_scenarios_2_4_easting_core11",
+}
 OUT_DIR = ROOT / "outputs" / "nested_model_comparison"
 MODEL_STEPS = {
     "random_forest": "randomforestclassifier",
@@ -40,14 +46,17 @@ def load_case(case: str, features: list[str], grid: np.ndarray, study: np.ndarra
         model_dir = PRIMARY_DIR
         models_dir = model_dir
         scenario = None
-    elif case == "scenario1_easting":
-        model_dir = EASTING_DIR / "final_models" / "scenario1"
+    elif case in ("scenario1_easting", "scenario3_easting"):
+        scenario = case.removesuffix("_easting")
+        model_dir = EASTING_DIR / "final_models" / scenario
         models_dir = model_dir
-        scenario = "scenario1"
-    elif case == "scenario3_easting":
-        model_dir = EASTING_DIR / "final_models" / "scenario3"
+        selection_dir = EASTING_DIR
+    elif case in tuple(f"scenario{n}_{scheme}" for n in (2, 4)
+                       for scheme in ("spatial", "easting")):
+        scenario, scheme = case.split("_")
+        selection_dir = ADDITIONAL_DIRS[scheme]
+        model_dir = selection_dir / "final_models" / scenario
         models_dir = model_dir
-        scenario = "scenario3"
     else:
         raise ValueError(f"Unknown comparison case: {case}")
 
@@ -57,38 +66,39 @@ def load_case(case: str, features: list[str], grid: np.ndarray, study: np.ndarra
     ids = frame["point_id"].astype(str).to_numpy()
     sources = np.where(labels == 1, "deposit", "reviewed_negative")
 
-    if scenario == "scenario3":
+    if scenario in ("scenario2", "scenario3", "scenario4"):
         selections = pd.read_csv(
-            EASTING_DIR / "generated_negative_selections.csv",
+            selection_dir / "generated_negative_selections.csv",
             float_precision="round_trip",
         )
         selections = selections[
-            (selections.scenario == "scenario3")
+            (selections.scenario == scenario)
             & (selections.stage == "final_map_fit")
         ]
         if len(selections) != int((labels == 0).sum()):
             raise ValueError("Expected one full-data generated negative per reviewed negative.")
         row_col = selections[["row", "col"]].to_numpy(dtype=int)
-        if (row_col < 0).any() or (row_col[:, 0] >= study.shape[0]).any() \
+        if len(np.unique(row_col, axis=0)) != len(row_col) \
+                or (row_col < 0).any() or (row_col[:, 0] >= study.shape[0]).any() \
                 or (row_col[:, 1] >= study.shape[1]).any() \
                 or not study[row_col[:, 0], row_col[:, 1]].all():
-            raise ValueError("Scenario 3 selections fall outside the study mask.")
+            raise ValueError(f"{scenario} selections fall outside the study mask.")
         generated = grid[np.searchsorted(np.flatnonzero(study),
                                          np.ravel_multi_index(row_col.T, study.shape))]
-        if not np.isfinite(generated).all():
-            raise ValueError("Scenario 3 generated negatives must have complete predictors.")
-        positive = labels == 1
-        X = np.concatenate((X[positive], generated))
+        if scenario != "scenario2" and not np.isfinite(generated).all():
+            raise ValueError(f"{scenario} generated negatives must have complete predictors.")
+        retain = np.ones(len(labels), dtype=bool) if scenario == "scenario4" else labels == 1
+        X = np.concatenate((X[retain], generated))
         ids = np.concatenate((
-            ids[positive],
+            ids[retain],
             np.asarray([f"GRID_R{r}_C{c}" for r, c in row_col], dtype=str),
         ))
-        labels = np.concatenate((np.ones(int(positive.sum()), dtype=int),
-                                 np.zeros(len(generated), dtype=int)))
         sources = np.concatenate((
-            np.full(int(positive.sum()), "deposit", dtype=str),
-            np.full(len(generated), "generated_negative", dtype=str),
+            sources[retain],
+            np.repeat("generated_negative", len(generated)),
         ))
+        labels = np.concatenate((labels[retain],
+                                 np.zeros(len(generated), dtype=int)))
 
     if len(set(labels)) != 2 or np.isinf(X).any():
         raise ValueError(f"Invalid training data for {case}.")
@@ -98,6 +108,9 @@ def load_case(case: str, features: list[str], grid: np.ndarray, study: np.ndarra
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--additional-cases", action="store_true")
+    args = parser.parse_args()
     names = [name for name, _ in select_features(FEATURE_RASTERS, "core11")]
     manifest = pd.read_csv(DATASET_DIR / "feature_names.csv", header=None)[0].tolist()
     if manifest != [name for name, _ in FEATURE_RASTERS]:
@@ -113,7 +126,11 @@ def main() -> None:
     if grid.shape != (int(study.sum()), len(names)):
         raise ValueError("Study-grid predictors do not match the core feature manifest.")
 
-    for case in CASES:
+    cases = (
+        tuple(f"scenario{n}_{scheme}" for scheme in ("spatial", "easting") for n in (2, 4))
+        if args.additional_cases else CASES
+    )
+    for case in cases:
         model_dir, X, labels, ids, sources = load_case(case, names, grid, study)
         case_dir = OUT_DIR / case / "shap_top10"
         case_dir.mkdir(parents=True, exist_ok=True)
@@ -205,11 +222,41 @@ def main() -> None:
         (case_dir / "metadata.json").write_text(json.dumps({
             "case": case,
             "status": "Training-location explanations for the full-data fitted map models",
-            "method": "Interventional TreeSHAP with each case's imputed labelled training locations as background",
+            "method": "Interventional TreeSHAP with each case's imputed training locations as background",
             "interpretation": "SHAP values explain model scores; they are not causal or independent validation.",
             "models": model_info,
         }, indent=2) + "\n", encoding="utf-8")
         print(f"Saved top-10 SHAP results for {case} to {case_dir}", flush=True)
+    if args.additional_cases:
+        metric_frames = []
+        for scheme, source in (
+            ("spatial", PRIMARY_OUT_DIR), ("spatial", ADDITIONAL_DIRS["spatial"]),
+            ("easting", EASTING_DIR), ("easting", ADDITIONAL_DIRS["easting"]),
+        ):
+            metrics = pd.read_csv(source / "outer_fold_metrics.csv")
+            metrics["case"] = metrics["scenario"] + "_" + scheme
+            metric_frames.append(metrics)
+        comparison = pd.concat(metric_frames, ignore_index=True)
+        groups = comparison.groupby(["case", "model"], as_index=False)
+        expected = {
+            (f"scenario{n}_{scheme}", model)
+            for n in (1, 2, 3, 4)
+            for scheme in ("spatial", "easting")
+            for model in MODEL_STEPS
+        }
+        counts = groups["outer_fold"].agg(["size", "nunique"])
+        if (set(zip(counts["case"], counts["model"])) != expected
+                or not counts["size"].eq(5).all()
+                or not counts["nunique"].eq(5).all()):
+            raise ValueError("Expected five outer folds for each of the 16 case/model pairs.")
+        summary = groups.agg(
+            mean_outer_fold_roc_auc=("roc_auc", "mean"),
+            min_outer_fold_roc_auc=("roc_auc", "min"),
+            max_outer_fold_roc_auc=("roc_auc", "max"),
+            mean_outer_fold_average_precision=("average_precision", "mean"),
+        )
+        summary.to_csv(OUT_DIR / "nested_tuning_all_scenarios.csv", index=False)
+        return
     primary_metrics = pd.read_csv(PRIMARY_DIR / "primary_fold_metrics.csv")
     primary_metrics["case"] = "primary"
     easting_metrics = pd.read_csv(EASTING_DIR / "outer_fold_metrics.csv")

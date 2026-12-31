@@ -1,8 +1,9 @@
-"""Compare held-out deposit capture for primary and easting nested models."""
+"""Compare held-out deposit capture for nested scenario models."""
 
 from __future__ import annotations
 
 import json
+import argparse
 from pathlib import Path
 import sys
 
@@ -16,6 +17,7 @@ from build_preliminary_maps import read_predictors, select_features
 from compare_negative_strategies import easting_quantile_folds
 from nested_negative_scenario_tuning import (
     EASTING_OUT_DIR,
+    PRIMARY_OUT_DIR,
     scenario_training_data,
 )
 from nested_spatial_tuning import PARAMETERS, tuned_model
@@ -29,11 +31,22 @@ from spatial_cv import buffered_training_mask
 
 PRIMARY_DIR = ROOT / "outputs" / "preliminary_prospectivity_maps_core11"
 CAPTURE_DIR = ROOT / "outputs" / "nested_model_comparison" / "success_rates"
+ADDITIONAL_DIRS = {
+    "spatial": ROOT / "outputs" / "nested_scenarios_2_4_spatial_core11",
+    "easting": ROOT / "outputs" / "nested_scenarios_2_4_easting_core11",
+}
 AREA_CUTOFFS = np.array([10, 20, 30])
 ALL_CUTOFFS = np.arange(1, 101)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all-scenarios", action="store_true")
+    args = parser.parse_args()
+    capture_dir = (
+        CAPTURE_DIR.parent / "success_rates_all_scenarios"
+        if args.all_scenarios else CAPTURE_DIR
+    )
     specs = select_features(FEATURE_RASTERS, "core11")
     names = [name for name, _ in specs]
     frame = pd.read_parquet(DATASET_DIR / "labelled_feature_matrix.parquet")
@@ -69,27 +82,39 @@ def main() -> None:
     grid_folds = np.searchsorted(boundaries, grid_coords[:, 0], side="left")
 
     records = []
-    primary_metrics = pd.read_csv(PRIMARY_DIR / "primary_fold_metrics.csv")
-    primary_predictions = pd.read_csv(PRIMARY_DIR / "primary_fold_predictions.csv")
-    easting_metrics = pd.read_csv(EASTING_OUT_DIR / "outer_fold_metrics.csv")
-    easting_predictions = pd.read_csv(EASTING_OUT_DIR / "outer_predictions.csv")
-    for case in ("primary", "scenario1_easting", "scenario3_easting"):
-        is_primary = case == "primary"
-        folds = frame["spatial_fold"].to_numpy() if is_primary else easting_folds
-        metric_source = primary_metrics if is_primary else easting_metrics
-        prediction_source = primary_predictions if is_primary else easting_predictions
-        scenario = None if is_primary else case.replace("_easting", "")
+    cases = (
+        [("primary", "spatial", None, PRIMARY_DIR),
+         ("scenario3_spatial", "spatial", "scenario3", PRIMARY_OUT_DIR)]
+        + [(f"scenario{n}_{scheme}", scheme, f"scenario{n}",
+            (EASTING_OUT_DIR if n in (1, 3) else ADDITIONAL_DIRS[scheme]))
+           for scheme in ("spatial", "easting") for n in (1, 2, 3, 4)
+           if (scheme, n) not in (("spatial", 1), ("spatial", 3))]
+        if args.all_scenarios else
+        [("primary", "spatial", None, PRIMARY_DIR),
+         ("scenario1_easting", "easting", "scenario1", EASTING_OUT_DIR),
+         ("scenario3_easting", "easting", "scenario3", EASTING_OUT_DIR)]
+    )
+    for case, scheme, scenario, source_dir in cases:
+        is_primary = scenario is None
+        is_spatial = scheme == "spatial"
+        folds = frame["spatial_fold"].to_numpy() if is_spatial else easting_folds
+        metric_source = pd.read_csv(source_dir / (
+            "primary_fold_metrics.csv" if is_primary else "outer_fold_metrics.csv"
+        ))
+        prediction_source = pd.read_csv(source_dir / (
+            "primary_fold_predictions.csv" if is_primary else "outer_predictions.csv"
+        ))
 
         for model_name in PARAMETERS:
             for fold in range(5):
                 validation = folds == fold
                 training = (
                     buffered_training_mask(coords, folds, fold, SPATIAL_CV_BUFFER_M)
-                    if is_primary else ~validation
+                    if is_spatial else ~validation
                 )
                 if (set(labels[validation]) != {0, 1}
                         or set(labels[training]) != {0, 1}
-                        or (is_primary and np.any(~validation & ~training))):
+                        or (is_spatial and np.any(~validation & ~training))):
                     raise ValueError(f"Invalid outer fold {case} {fold}.")
 
                 metric_mask = (
@@ -113,7 +138,7 @@ def main() -> None:
                     train_x, train_y, _, _ = scenario_training_data(
                         scenario, features, labels, training, grid, grid_coords,
                         label_indices, coords[validation], RANDOM_STATE + fold,
-                        grid_folds != fold if scenario == "scenario3" else None,
+                        grid_folds != fold if not is_spatial else None,
                     )
                 model = tuned_model(model_name, params, RANDOM_STATE + fold, train_y)
                 model.fit(train_x, train_y)
@@ -148,8 +173,6 @@ def main() -> None:
             print(f"Completed capture assessment {case} {model_name}", flush=True)
 
     by_fold = pd.concat(records, ignore_index=True)
-    CAPTURE_DIR.mkdir(parents=True, exist_ok=True)
-    by_fold.to_csv(CAPTURE_DIR / "held_out_capture_by_fold.csv", index=False)
     summary = by_fold.groupby(["case", "model", "nominal_area_pct"], as_index=False).agg(
         actual_area_pct=("actual_area_pct", "mean"),
         deposits_captured=("tp", "sum"),
@@ -163,9 +186,7 @@ def main() -> None:
     )
     summary["fold_capture_min_pct"] = 100 * summary["fold_capture_min"]
     summary["fold_capture_max_pct"] = 100 * summary["fold_capture_max"]
-    summary.to_csv(CAPTURE_DIR / "held_out_capture_summary.csv", index=False)
     at_cutoffs = summary[summary.nominal_area_pct.isin(AREA_CUTOFFS)].copy()
-    at_cutoffs.to_csv(CAPTURE_DIR / "held_out_capture_at_10_20_30.csv", index=False)
 
     existing_primary = pd.read_csv(
         ROOT / "outputs" / "core11_success_assessment" / "held_out_capture_curve.csv",
@@ -187,15 +208,20 @@ def main() -> None:
                 raise ValueError(f"Primary capture does not reproduce the saved assessment: {model_name}, {percentage}%.")
 
     metadata = {
-        "assessment": "Held-out deposit capture for primary and nested easting Scenario 1/3 models",
+        "assessment": "Held-out deposit capture for nested scenario models",
         "thresholds": "Per outer-fold model, quantiles are computed over all study-grid cells; ties are included.",
         "aggregation": "Deposit counts are summed across the five disjoint validation folds; capture is pooled TP divided by 45 deposits.",
+        "case_naming": "The primary case is Scenario 1 under primary spatial folds.",
         "area": "Actual selected area is averaged across five fold-specific whole-grid models.",
         "interpretation": "These are internal fold-specific ranking/capture estimates, not independent discovery rates.",
         "easting_caveat": "The easting outer folds do not enforce a 5 km separation between reviewed training and validation labels.",
-        "generated_negatives": "Scenario 3 negatives are reselected using training deposits only and exclude the held-out easting band and validation buffer.",
+        "generated_negatives": "Generated negatives are reselected using training deposits only; candidates exclude validation buffers and, for easting folds, the held-out band.",
     }
-    (CAPTURE_DIR / "metadata.json").write_text(
+    capture_dir.mkdir(parents=True, exist_ok=True)
+    by_fold.to_csv(capture_dir / "held_out_capture_by_fold.csv", index=False)
+    summary.to_csv(capture_dir / "held_out_capture_summary.csv", index=False)
+    at_cutoffs.to_csv(capture_dir / "held_out_capture_at_10_20_30.csv", index=False)
+    (capture_dir / "metadata.json").write_text(
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8",
     )
     print(at_cutoffs[[
@@ -203,7 +229,7 @@ def main() -> None:
         "deposits_captured", "deposits_total", "capture_pct",
         "fold_capture_min_pct", "fold_capture_max_pct",
     ]].round(3).to_string(index=False))
-    print(f"\nSaved held-out capture comparison to {CAPTURE_DIR}")
+    print(f"\nSaved held-out capture comparison to {capture_dir}")
 
 
 if __name__ == "__main__":

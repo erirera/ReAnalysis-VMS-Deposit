@@ -1,0 +1,44 @@
+{
+  "case": "scenario2_spatial",
+  "status": "Training-location explanations for the full-data fitted map models",
+  "method": "Interventional TreeSHAP with each case's imputed training locations as background",
+  "interpretation": "SHAP values explain model scores; they are not causal or independent validation.",
+  "models": {
+    "random_forest": {
+      "top_features": [
+        "geol_is_vms_host_group",
+        "geol_is_cover_or_intrusive",
+        "geochem_zn_ppm_log10_idw",
+        "dist_vms_host_contact_m",
+        "geochem_sb_ppm_log10_idw",
+        "geochem_mo_ppm_log10_idw",
+        "gra_tzz_bmc",
+        "gra_rtz_bmc_analytical_signal",
+        "gra_rtz_bmc_tdr_radians",
+        "geochem_as_ppm_log10_idw"
+      ],
+      "baseline_score": 0.36753475644625594,
+      "max_additivity_error": 1.598204824038163e-08,
+      "explained_locations": 128,
+      "score_scale": "positive-class model output; not calibrated"
+    },
+    "xgboost": {
+      "top_features": [
+        "geol_is_vms_host_group",
+        "geochem_zn_ppm_log10_idw",
+        "gra_rtz_bmc_analytical_signal",
+        "gra_tzz_bmc",
+        "geochem_sb_ppm_log10_idw",
+        "geochem_pca_pc4",
+        "mag_thg",
+        "rad_k_bmc",
+        "geochem_pca_pc3",
+        "gra_tyz_bmc"
+      ],
+      "baseline_score": 0.35544582604444586,
+      "max_additivity_error": 1.2550739597605443e-07,
+      "explained_locations": 128,
+      "score_scale": "positive-class model output; not calibrated"
+    }
+  }
+}

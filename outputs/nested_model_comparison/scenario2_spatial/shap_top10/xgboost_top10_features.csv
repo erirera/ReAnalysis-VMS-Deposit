@@ -1,0 +1,11 @@
+case,model,rank,feature,mean_abs_shap,mean_shap
+scenario2_spatial,xgboost,1,geol_is_vms_host_group,0.2026110777294189,2.7755575615628914e-17
+scenario2_spatial,xgboost,2,geochem_zn_ppm_log10_idw,0.09230103235044143,-2.8080836267374565e-17
+scenario2_spatial,xgboost,3,gra_rtz_bmc_analytical_signal,0.035270658884702814,-9.75781955236954e-19
+scenario2_spatial,xgboost,4,gra_tzz_bmc,0.03140100628241942,3.97089045672816e-18
+scenario2_spatial,xgboost,5,geochem_sb_ppm_log10_idw,0.016859899000749544,-1.951563910473908e-18
+scenario2_spatial,xgboost,6,geochem_pca_pc4,0.01663950949007103,2.791820594150174e-18
+scenario2_spatial,xgboost,7,mag_thg,0.016059102447983455,1.3688052427629493e-18
+scenario2_spatial,xgboost,8,rad_k_bmc,0.013841921118703296,4.336808689942018e-19
+scenario2_spatial,xgboost,9,geochem_pca_pc3,0.01241724824527899,-3.7269449679189215e-20
+scenario2_spatial,xgboost,10,gra_tyz_bmc,0.011317131106633564,9.58841296291868e-19

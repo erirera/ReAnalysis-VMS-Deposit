@@ -1,0 +1,10 @@
+{
+  "assessment": "Held-out deposit capture for nested scenario models",
+  "thresholds": "Per outer-fold model, quantiles are computed over all study-grid cells; ties are included.",
+  "aggregation": "Deposit counts are summed across the five disjoint validation folds; capture is pooled TP divided by 45 deposits.",
+  "case_naming": "The primary case is Scenario 1 under primary spatial folds.",
+  "area": "Actual selected area is averaged across five fold-specific whole-grid models.",
+  "interpretation": "These are internal fold-specific ranking/capture estimates, not independent discovery rates.",
+  "easting_caveat": "The easting outer folds do not enforce a 5 km separation between reviewed training and validation labels.",
+  "generated_negatives": "Generated negatives are reselected using training deposits only; candidates exclude validation buffers and, for easting folds, the held-out band."
+}

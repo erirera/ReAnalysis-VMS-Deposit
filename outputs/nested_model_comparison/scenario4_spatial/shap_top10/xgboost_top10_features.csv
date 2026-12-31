@@ -1,0 +1,11 @@
+case,model,rank,feature,mean_abs_shap,mean_shap
+scenario4_spatial,xgboost,1,geochem_zn_ppm_log10_idw,0.06031798068200617,-9.865725929725917e-18
+scenario4_spatial,xgboost,2,mag_tdr_radians,0.04572565483000046,7.15265129905129e-18
+scenario4_spatial,xgboost,3,geochem_fa_factor2,0.034782142517811324,-1.0030154695221349e-18
+scenario4_spatial,xgboost,4,geochem_ni_ppm_log10_idw,0.03336970835434655,3.559882772976102e-18
+scenario4_spatial,xgboost,5,geochem_pca_pc1,0.033057579733942695,-1.2167728646661965e-18
+scenario4_spatial,xgboost,6,rad_th_bmc,0.032123446878991636,-1.3519127563077546e-18
+scenario4_spatial,xgboost,7,mag_rmi_bmc,0.029449505389635103,-3.896961742241737e-18
+scenario4_spatial,xgboost,8,gra_txz_bmc,0.028240565619582048,-2.1293525131658436e-18
+scenario4_spatial,xgboost,9,fault_density_2km,0.02618326706370977,-5.3768206317006245e-18
+scenario4_spatial,xgboost,10,rad_uk_bmc,0.01978896224420368,2.104688198341529e-18

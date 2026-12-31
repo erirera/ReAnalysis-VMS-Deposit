@@ -19,10 +19,11 @@ hyperparameter search. The integrated models used 45 predictors, including
 Predictor-group comparisons, held-out permutation importance, negative-label
 removal and selection experiments, an alternative spatial partition, and
 geochemical-availability sensitivity analyses were undertaken. The primary
-nested-tuned models and additional nested-tuned Scenario 1 and 3 models
-evaluated with geographic easting folds were interpreted using SHAP and used
-to produce per-model target layers. Scenario 3 generated negatives were
-selected within training data and excluded from held-out easting bands.
+nested-tuned models and four nested-tuned negative-label strategies were
+assessed under primary spatial and geographic easting folds. Full-data RF
+and XGBoost fits for each strategy were interpreted using SHAP and used to
+produce per-model target layers. Generated negatives were selected using
+training deposits and excluded from held-out easting bands.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
@@ -37,6 +38,8 @@ for XGBoost. At the nominal top 20% area cutoff, pooled held-out capture was
 66.7%/71.1% for Scenario 3. These estimates are not directly comparable
 across fold schemes because the geographic partitions differ and easting
 folds do not enforce a 5 km training-to-validation separation. The
+primary-fold Scenario 4 mean ROC-AUC was 0.609 for RF and 0.519 for
+XGBoost; Scenario 2 yielded 0.506 and 0.557. The
 full-data Scenario 3 SHAP rankings placed interpolated zinc first for both
 models; Scenario 1 reproduced the primary models' settings and SHAP rankings.
 Intersections of the primary final models' top 10%, 20% and 30% areas covered
@@ -44,7 +47,7 @@ Intersections of the primary final models' top 10%, 20% and 30% areas covered
 area, respectively. Applying alternative minimum-area and distance filters
 to the primary shortlist yielded between zero and 30 zones per scenario.
 Top-10%, top-20% and top-30% individual-model target layers were generated
-for all three full-data cases.
+for all four full-data strategies.
 
 Target zones require geological review and verification.
 The results demonstrate an exploratory framework for integrating regional
@@ -340,7 +343,7 @@ assessment, and all 128 were subsequently used to train the final maps.
 For the separate sensitivity experiments, training negatives were removed
 or replaced or supplemented by generated grid-cell negatives, or
 validation-region till stations were temporarily withheld, as described in
-Section 3.4. These experimental scenarios did not change the final
+Section 3.4. These experimental scenarios did not replace the primary
 full-data models. The 274 occurrence records were kept for
 target context rather than automatically assigned as VMS labels because
 their deposit types and independence require verification. The inspected
@@ -386,7 +389,7 @@ sensitivity experiment rebuilds them using permitted stations. Dashed
 feedback indicates that inspected spatial results informed development
 choices. The final models were tuned separately and newly trained on all
 128 labels, not copied or averaged from the outer-fold models. The
-easting-quantile nested Scenario 1 and 3 fits, their SHAP analyses and
+additional nested scenario fits, their SHAP analyses and
 per-model target layers, and the separate fixed-model scenario sensitivity
 maps are not shown in the figure.
 Previously inspected folds and training-map
@@ -404,8 +407,9 @@ partition and geochemical station availability. The primary final-mapping
 branch separately tunes models using four folds from the full labelled
 dataset and then trains new RF and XGBoost models on all 128 labels. The
 primary final maps are not produced by combining the outer-fold models.
-An additional nested branch evaluates Scenario 1 and Scenario 3 using
-easting-quantile outer folds and fits scenario-specific full-data models.
+An additional nested branch evaluates all four strategies using primary
+spatial and easting-quantile outer folds and fits scenario-specific
+full-data models.
 Separate fixed-model Scenario 1 and 3 sensitivity maps are also retained;
 they are distinct from the nested-tuned maps and do not replace the primary
 maps.
@@ -731,9 +735,24 @@ complete study grid; whole-grid score quantiles defined nominal 10%, 20% and
 30% area cutoffs, including ties, and capture counts were pooled across the
 five disjoint held-out folds.
 
-After outer-fold evaluation, each scenario was tuned on all 128 labelled
-locations using four coordinate-derived inner folds and refitted for its
-full-study map. The Scenario 3 full-data fit used one reproducible set of
+The same limited nested search was also applied to Scenarios 2 and 4 under
+both the primary spatial folds and easting bands. Scenario 2 sampled a
+matched number of cells from the lowest cosine-similarity decile using only
+training deposits; its eligible-cell median imputation and scaling followed
+the fixed-model selection procedure. Scenario 4 retained the reviewed
+training negatives and added a matched number of complete-case Mahalanobis
+negatives. Within each fold and tuning split, Scenario 4 used the same
+selection seed and eligible candidates as Scenario 3. Generated candidates
+excluded labelled cells, validation buffers and, for easting outer folds,
+the entire held-out band. One reproducible selection was made per split,
+unlike the ten selections in the fixed-model sensitivity experiments.
+The same held-out deposit and reviewed-drillhole labels were used to
+evaluate all four strategies within each fold scheme.
+
+After outer-fold evaluation, each scenario was tuned using four
+coordinate-derived inner folds defined from all 128 labelled locations and
+refitted on its scenario-specific training sample for its full-study map.
+The Scenario 3 full-data fit used one reproducible set of
 83 complete-case generated negatives selected using all 45 deposits. These
 full-data maps are not the outer-fold models and do not provide independent
 validation. Scenario 1 selected the same final hyperparameters and training
@@ -763,9 +782,9 @@ Apparent capture was assessed by comparing the locations used for model
 training with the highest-scoring 10%, 20% and 30% of each final map. For
 held-out capture, each nested-tuned outer-fold model was refitted on its
 training data and scored across the complete study grid. The primary models
-used their buffered spatial training folds; the easting Scenario 1 and 3
-models used the other four bands, with Scenario 3 negatives reselected for
-each outer fit as described above. Each fold model's cutoff was calculated
+used their buffered spatial training folds; the easting scenario models
+used the other four bands, with generated negatives reselected for each
+outer fit as described above. Each fold model's cutoff was calculated
 from its own full-grid score distribution. Held-out deposit and negative-
 label counts were pooled across the five disjoint labelled folds; the
 reported mapped-area fraction is the average across five distinct fold
@@ -812,13 +831,13 @@ separate from the primary tuned-model shortlist; their known-deposit counts
 are apparent training intersections, not held-out capture.
 
 For comparison, individual-model RF and XGBoost target GeoPackages were also
-exported from the primary and both nested-tuned easting full-data maps. Each
+exported from the nested-tuned full-data maps for all four strategies. Each
 contains four-neighbour connected top-10%, top-20% and top-30% layers, with
-score ties included and no area or distance filter. Interpretable top-10
-TreeSHAP summaries were produced for both classifiers in all three cases
-using each final model's own training locations as the explanation and
-background sample. The maps, target polygons and SHAP summaries describe
-fitted full-data models; they are not independent validation.
+score ties included and no area or distance filter. Top-10 TreeSHAP
+summaries were produced for both classifiers using each final model's own
+training locations as the explanation and background sample. The maps,
+target polygons and SHAP summaries describe fitted full-data models; they
+are not independent validation.
 
 ## 4. Results
 
@@ -1028,7 +1047,7 @@ These ranges describe selection variability, not confidence intervals.
 | 4: reviewed + Mahalanobis | RF | 0.712 (0.696–0.729) | 0.601 | 68.9 (62.2–73.3) |
 | 4: reviewed + Mahalanobis | XGBoost | 0.678 (0.647–0.719) | 0.553 | 61.1 (57.8–66.7) |
 
-#### 4.3.4. Nested-tuned Scenario 1 and Scenario 3 under easting folds
+#### 4.3.4. Nested-tuned comparison of negative-label strategies
 
 The additional nested-tuning comparison used the same five geographic
 easting bands but selected model parameters separately within each scenario's
@@ -1045,6 +1064,16 @@ primary spatial-fold estimates: the geographic partitions differ and
 training labels in adjacent bands were not required to be 5 km from
 validation labels.
 
+Across all four strategies under the primary spatial folds, Scenario 4 had
+the highest mean RF ROC-AUC (0.609), while Scenario 1 had the highest
+mean XGBoost ROC-AUC (0.595). Under easting folds, Scenario 1 had the
+highest mean RF ROC-AUC (0.711), while Scenario 3 had the highest mean
+XGBoost ROC-AUC (0.707). Fold ranges overlapped substantially (Table 8).
+These exploratory point estimates use one generated-negative selection per
+split and do not establish statistical superiority. Scenario 4 also uses
+twice as many training negatives as Scenario 1 or 3, so its label composition,
+sample size and class weighting change together.
+
 On refitting each strategy to all labels for mapping, Scenario 1 selected
 the same RF and XGBoost settings as the primary model. As a result, its
 full-data fitted models and SHAP rankings matched the primary case.
@@ -1053,24 +1082,37 @@ XGBoost selected `max_depth=2` and `learning_rate=0.1`. Scenario 3's
 full-data map and SHAP results therefore reflect both its alternative
 negative sample and, for RF, a different selected setting.
 
-**Table 8.** Nested-tuned outer-fold performance for the primary spatial
-folds and Scenario 1/3 easting-quantile folds. Means are unweighted across
-five folds; ranges are minimum–maximum fold ROC-AUC.
+**Table 8.** Nested-tuned outer-fold performance for all four negative-label
+strategies under primary spatial and easting-quantile folds. Means are
+unweighted across five folds; ranges are minimum–maximum fold ROC-AUC.
+Scenario 1 spatial is the primary nested-tuned model.
 
 | Evaluation case | Model | Mean ROC-AUC (range) | Mean average precision |
 |---|---|---:|---:|
-| Primary spatial folds | RF | 0.573 (0.110–0.744) | 0.465 |
-| Primary spatial folds | XGBoost | 0.595 (0.143–0.810) | 0.494 |
+| Scenario 1 spatial folds (primary) | RF | 0.573 (0.110–0.744) | 0.465 |
+| Scenario 1 spatial folds (primary) | XGBoost | 0.595 (0.143–0.810) | 0.494 |
+| Scenario 2 spatial folds | RF | 0.506 (0.110–0.762) | 0.429 |
+| Scenario 2 spatial folds | XGBoost | 0.557 (0.121–0.795) | 0.437 |
+| Scenario 3 spatial folds | RF | 0.571 (0.044–0.949) | 0.515 |
+| Scenario 3 spatial folds | XGBoost | 0.551 (0.099–0.846) | 0.456 |
+| Scenario 4 spatial folds | RF | 0.609 (0.088–0.923) | 0.519 |
+| Scenario 4 spatial folds | XGBoost | 0.519 (0.110–0.741) | 0.403 |
 | Scenario 1 easting folds | RF | 0.711 (0.425–0.854) | 0.591 |
 | Scenario 1 easting folds | XGBoost | 0.703 (0.388–0.833) | 0.637 |
+| Scenario 2 easting folds | RF | 0.603 (0.406–0.736) | 0.469 |
+| Scenario 2 easting folds | XGBoost | 0.602 (0.405–0.761) | 0.443 |
 | Scenario 3 easting folds | RF | 0.654 (0.481–0.877) | 0.546 |
 | Scenario 3 easting folds | XGBoost | 0.707 (0.516–0.912) | 0.592 |
+| Scenario 4 easting folds | RF | 0.703 (0.381–0.956) | 0.615 |
+| Scenario 4 easting folds | XGBoost | 0.680 (0.431–0.842) | 0.552 |
 
 The fold-specific full-grid capture assessment pooled held-out deposits across
 the five disjoint folds (Table 9). At the nominal top 20% area, capture
 ranged from 31.1% to 40.0% for the primary spatial models, 53.3% to 60.0%
-for Scenario 1, and 66.7% to 71.1% for Scenario 3. Fold-to-fold ranges were
-wide, and the easting results use a different partition without a 5 km
+for Scenario 1 easting, and 66.7% to 71.1% for Scenario 3 easting. Under
+the primary folds, Scenario 3 RF and Scenario 2 XGBoost each captured
+23/45 deposits (51.1%) at this cutoff. Fold-to-fold ranges were wide, and
+the easting results use a different partition without a 5 km
 separation requirement for reviewed training labels; they should not be
 interpreted as a controlled gain over the primary models. The primary
 capture counts reproduce the previously reported assessment.
@@ -1082,12 +1124,22 @@ included; actual selected area can differ slightly from the nominal cutoff.
 
 | Evaluation case | Model | Top 10% area | Top 20% area | Top 30% area |
 |---|---|---:|---:|---:|
-| Primary spatial folds | RF | 9/45 (20.0%; 0–33.3) | 18/45 (40.0%; 0–66.7) | 24/45 (53.3%; 0–100.0) |
-| Primary spatial folds | XGBoost | 5/45 (11.1%; 0–33.3) | 14/45 (31.1%; 0–66.7) | 21/45 (46.7%; 14.3–66.7) |
+| Scenario 1 spatial folds (primary) | RF | 9/45 (20.0%; 0–33.3) | 18/45 (40.0%; 0–66.7) | 24/45 (53.3%; 0–100.0) |
+| Scenario 1 spatial folds (primary) | XGBoost | 5/45 (11.1%; 0–33.3) | 14/45 (31.1%; 0–66.7) | 21/45 (46.7%; 14.3–66.7) |
+| Scenario 2 spatial folds | RF | 10/45 (22.2%; 0–33.3) | 19/45 (42.2%; 14.3–50.0) | 28/45 (62.2%; 28.6–83.3) |
+| Scenario 2 spatial folds | XGBoost | 11/45 (24.4%; 0–42.9) | 23/45 (51.1%; 14.3–66.7) | 31/45 (68.9%; 42.9–100.0) |
+| Scenario 3 spatial folds | RF | 14/45 (31.1%; 0–100.0) | 23/45 (51.1%; 0–100.0) | 26/45 (57.8%; 0–100.0) |
+| Scenario 3 spatial folds | XGBoost | 12/45 (26.7%; 0–66.7) | 20/45 (44.4%; 14.3–100.0) | 27/45 (60.0%; 14.3–100.0) |
+| Scenario 4 spatial folds | RF | 17/45 (37.8%; 0–100.0) | 22/45 (48.9%; 0–100.0) | 26/45 (57.8%; 0–100.0) |
+| Scenario 4 spatial folds | XGBoost | 13/45 (28.9%; 0–35.7) | 22/45 (48.9%; 14.3–66.7) | 25/45 (55.6%; 14.3–100.0) |
 | Scenario 1 easting folds | RF | 20/45 (44.4%; 25.0–66.7) | 27/45 (60.0%; 40.0–83.3) | 30/45 (66.7%; 40.0–83.3) |
 | Scenario 1 easting folds | XGBoost | 18/45 (40.0%; 20.0–50.0) | 24/45 (53.3%; 40.0–75.0) | 28/45 (62.2%; 50.0–75.0) |
+| Scenario 2 easting folds | RF | 16/45 (35.6%; 0–50.0) | 27/45 (60.0%; 40.0–83.3) | 32/45 (71.1%; 50.0–83.3) |
+| Scenario 2 easting folds | XGBoost | 14/45 (31.1%; 0–66.7) | 27/45 (60.0%; 42.9–83.3) | 32/45 (71.1%; 50.0–100.0) |
 | Scenario 3 easting folds | RF | 21/45 (46.7%; 20.0–83.3) | 30/45 (66.7%; 30.0–100.0) | 34/45 (75.6%; 50.0–100.0) |
 | Scenario 3 easting folds | XGBoost | 25/45 (55.6%; 30.0–100.0) | 32/45 (71.1%; 50.0–100.0) | 34/45 (75.6%; 50.0–100.0) |
+| Scenario 4 easting folds | RF | 23/45 (51.1%; 10.0–83.3) | 28/45 (62.2%; 10.0–100.0) | 34/45 (75.6%; 40.0–100.0) |
+| Scenario 4 easting folds | XGBoost | 15/45 (33.3%; 10.0–50.0) | 25/45 (55.6%; 30.0–83.3) | 35/45 (77.8%; 60.0–100.0) |
 
 #### 4.3.5. Geochemical coverage and station-availability sensitivity
 
@@ -1150,26 +1202,31 @@ area and minimum distance from a known deposit.
 | 2 | 2 | 9 | 29.53 |
 | 2 | 5 | 0 | 0.00 |
 
-The primary and nested-tuned easting full-data maps yielded the individual-
-model target zones in Table 11. Each model selected approximately 389.34,
+The four strategies' nested-tuned full-data maps yielded the individual-
+model target zones in Table 11. For a given scenario and model, spatial and
+easting analyses produced identical final maps because their full-data
+refitting procedure was the same. Each model selected approximately 389.34,
 778.67 and 1,168.00 km² at the nominal top-10%, top-20% and top-30%
 thresholds. Polygon counts are unfiltered four-neighbour connected
 components: counts can decrease as selected areas expand when adjacent
 components merge. These are not discrete discoveries, and nested cutoff
 layers are not independent.
 
-**Table 11.** Numbers of individual-model target polygons from the primary
-and nested-tuned easting full-data maps. Unlike Table 10, these are not
-intersections of RF and XGBoost or filtered shortlists.
+**Table 11.** Numbers of individual-model target polygons from the nested-
+tuned full-data maps. Unlike Table 10, these are not intersections of RF
+and XGBoost or filtered shortlists. Full-data maps are identical across the
+two outer-fold schemes for each strategy.
 
 | Case | Model | Top 10% | Top 20% | Top 30% |
 |---|---|---:|---:|---:|
-| Primary spatial | RF | 1,711 | 2,145 | 2,437 |
-| Primary spatial | XGBoost | 1,921 | 2,951 | 3,418 |
-| Scenario 1 easting | RF | 1,711 | 2,145 | 2,437 |
-| Scenario 1 easting | XGBoost | 1,921 | 2,951 | 3,418 |
-| Scenario 3 easting | RF | 1,378 | 1,266 | 1,150 |
-| Scenario 3 easting | XGBoost | 2,264 | 2,669 | 3,082 |
+| Scenario 1 (primary) | RF | 1,711 | 2,145 | 2,437 |
+| Scenario 1 (primary) | XGBoost | 1,921 | 2,951 | 3,418 |
+| Scenario 2 | RF | 975 | 995 | 857 |
+| Scenario 2 | XGBoost | 1,558 | 1,708 | 1,292 |
+| Scenario 3 | RF | 1,378 | 1,266 | 1,150 |
+| Scenario 3 | XGBoost | 2,264 | 2,669 | 3,082 |
+| Scenario 4 | RF | 1,765 | 2,502 | 3,145 |
+| Scenario 4 | XGBoost | 1,863 | 2,999 | 3,620 |
 
 The separately generated fixed-model shared RF–XGBoost zones are summarized
 in Table 12. At the nominal top-10% cutoff, those shared areas were
@@ -1309,6 +1366,15 @@ generated-negative cells as the explanation sample and background.
 | 9 | `rad_uk_bmc` | 0.0128 | `geochem_ni_ppm_log10_idw` | 0.0276 |
 | 10 | `geochem_sb_ppm_log10_idw` | 0.0125 | `gra_txz_bmc` | 0.0260 |
 
+For Scenario 2, the VMS host-group indicator ranked first for RF and
+XGBoost, with mean absolute SHAP values of 0.1090 and 0.2026. For Scenario 4,
+interpolated zinc ranked first for both models, at 0.0271 and 0.0603.
+Scenario 2 explanations used 45 deposits and 83 generated cells; Scenario 4
+used those deposits, 83 reviewed negatives and 83 generated cells. Because
+the models, explanation samples and backgrounds differ, SHAP magnitudes
+should not be interpreted as directly comparable measures of geological
+importance across strategies.
+
 ## 5. Discussion
 
 ### 5.1. Controls on VMS prospectivity in the Bathurst Mining Camp
@@ -1332,9 +1398,9 @@ confirmations of the same prediction. Primary spatial-fold results describe
 performance on held-out labels under the full-survey scenario. The
 negative-removal, fixed-model selection-strategy and station-withholding
 experiments assess sensitivity under untuned settings. Separately, the
-nested Scenario 1 and Scenario 3 easting analysis tunes within each outer
-training set and evaluates each strategy against the easting-held-out
-labels. The primary and scenario full-data maps are refitted models, not
+nesting analysis tunes all four strategies within each outer training set
+and evaluates them against held-out labels under both fold schemes. The
+primary and scenario full-data maps are refitted models, not
 the outer-fold models. None of these analyses provides an independently
 verified exploration outcome.
 
@@ -1418,12 +1484,12 @@ association with targets is therefore not treated as independent validation
 or confirmation of concealed VMS mineralization. The absence of a recorded
 occurrence does not establish that a zone is barren.
 
-The primary and nested-tuned easting Scenario 1 and Scenario 3 maps and
-their individual-model target layers allow comparison of final full-data
-fits under different evaluation and negative-label designs, not independent
-evidence that a target is mineralized. Scenario 3's final map uses one
-generated-negative selection, and all three cases use the 45 known deposits
-for fitting. Scenario 1's final models and maps match the primary because
+The four strategies' nested-tuned maps and individual-model target layers
+allow comparison of final full-data fits under different negative-label
+designs, not independent evidence that a target is mineralized. The
+generated-negative maps each use one selection, and all four strategies use
+the 45 known deposits for fitting. Scenario 1's final models and maps match
+the primary because
 its final training data and selected settings are identical. Differences in
 Scenario 3 raw scores do not directly quantify changes in deposit
 probability or model skill. The individual-model polygons are unfiltered
@@ -1474,8 +1540,8 @@ Because removals were random and hypothetical, the experiment does not
 identify erroneous drillholes, estimate an error rate, or compare
 alternative negative-label generation strategies by itself. The separate
 fixed-model strategy comparison addresses selection sensitivity. Nested
-tuning was additionally carried out for Scenario 1 and Scenario 3 under
-easting outer folds, but only over the limited search grid.
+tuning was additionally carried out for all four strategies under both
+primary and easting outer folds, but only over the limited search grid.
 
 Using reviewed drillholes for the primary models is a defensible,
 evidence-based choice: each negative has drillhole evidence, whereas
@@ -1535,6 +1601,19 @@ should therefore be interpreted alongside the differing validation bands,
 label composition and training-to-validation separation, not as evidence
 that either negative-label strategy is superior. They are internal
 fold-specific estimates rather than independent discovery rates.
+
+The expanded nested comparison supports presenting Scenarios 1 and 3 as
+contrasting interpretations, rather than as the two best strategies.
+Scenario 1 retains direct drillhole evidence, whereas Scenario 3 examines
+complete-case predictor-space contrast using generated rather than reviewed
+training negatives. Reviewed negatives still set its sample size and serve
+as validation labels. Neither source proves absence of mineralization. Scenario 4's
+primary-fold RF mean ROC-AUC was higher than either of those scenarios,
+although its XGBoost mean was lower and its training-negative count and class
+weights also changed. The single-selection results and wide fold ranges
+cannot establish a general winner. Maps for Scenarios 2 and 4 are therefore
+retained as additional exploratory outputs rather than dismissed on the
+basis of this comparison.
 
 The labelled sample is small and may reflect historical exploration
 priorities rather than the distribution of mineralization or unmineralized
@@ -1732,11 +1811,14 @@ over the primary spatial folds because the geographic holdouts and
 training-to-validation separation differ. Scenario 1's full-data models
 matched the primary fit, whereas Scenario 3 used generated negatives and
 selected a different RF setting. Its nested-tuned SHAP analysis ranked
-interpolated zinc first for both models. All three cases have full-data
+interpolated zinc first for both models. All four strategies have full-data
 prospectivity maps, top-10 SHAP summaries and individual-model RF and
-XGBoost target layers, but these fitted outputs are exploratory screens,
-not independent validation or proof of mineralization. Independent outcomes
-and geological review remain necessary.
+XGBoost target layers. Scenarios 1 and 3 provide contrasting reviewed-label
+and generated-negative interpretations, not a demonstrated pair of superior
+strategies; Scenario 4 had the highest primary-fold RF mean ROC-AUC. These
+fitted outputs are exploratory screens, not independent validation or proof
+of mineralization. Independent outcomes and geological review remain
+necessary.
 
 ---
 
@@ -1795,8 +1877,17 @@ and geological review remain necessary.
 - [Held-out permutation importance](nested_predictor_groups_core11/permutation_importance_summary.csv)
 - [Final-model SHAP feature summary](core11_final_model_shap/feature_importance.csv)
 - [Primary, Scenario 1 easting and Scenario 3 easting nested-tuning comparison](nested_model_comparison/nested_tuning_comparison.csv)
+- [All four strategies: nested-tuning comparison under both fold schemes](nested_model_comparison/nested_tuning_all_scenarios.csv)
+- Nested Scenario 2/4 outputs:
+  [primary spatial folds](nested_scenarios_2_4_spatial_core11/) and
+  [easting folds](nested_scenarios_2_4_easting_core11/).
+- Scenario 2/4 top-10 SHAP and per-model target layers:
+  [Scenario 2](nested_model_comparison/scenario2_easting/) and
+  [Scenario 4](nested_model_comparison/scenario4_easting/).
 - [Held-out capture at 10%, 20% and 30% whole-grid cutoffs](nested_model_comparison/success_rates/held_out_capture_at_10_20_30.csv)
   and [capture assessment metadata](nested_model_comparison/success_rates/metadata.json).
+- [All four strategies: held-out capture under both fold schemes](nested_model_comparison/success_rates_all_scenarios/held_out_capture_at_10_20_30.csv)
+  and [fold-level capture](nested_model_comparison/success_rates_all_scenarios/held_out_capture_by_fold.csv).
 - Nested easting [outer-fold metrics](nested_negative_scenarios_easting_core11/outer_fold_metrics.csv),
   [outer predictions](nested_negative_scenarios_easting_core11/outer_predictions.csv)
   and [selected generated-negative cells](nested_negative_scenarios_easting_core11/generated_negative_selections.csv).

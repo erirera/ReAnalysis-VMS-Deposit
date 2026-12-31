@@ -1,0 +1,9 @@
+{
+  "scenario": null,
+  "source_maps": "outputs\\nested_scenarios_2_4_easting_core11\\final_models\\scenario4",
+  "models": "RF and XGBoost full-data models loaded from the requested model directory.",
+  "selection": "Per-model full-study score quantiles at top 10%, 20%, and 30%; ties included.",
+  "zones": "Four-neighbour connected components, including model-only and shared cells; no area or distance filter.",
+  "known_vms_count": "Training deposits in zone cells, not independently held-out discoveries.",
+  "limitations": "Exploratory relative uncalibrated scores; not independent validation or confirmed deposits."
+}

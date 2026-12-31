@@ -211,6 +211,36 @@ top-10%, top-20% and top-30% cutoffs plus fold ranges in
 do not enforce a 5 km separation between reviewed training and validation
 labels and are not directly comparable to the primary spatial-fold estimates.
 
+For nested tuning of the remaining negative strategies without overwriting the
+existing Scenario 1/3 results, run:
+
+```
+python pipeline\04_training\nested_negative_scenario_tuning.py --fold-scheme spatial --scenarios scenario2 scenario4 --output-dir outputs\nested_scenarios_2_4_spatial_core11
+python pipeline\04_training\nested_negative_scenario_tuning.py --fold-scheme easting-quantile --scenarios scenario2 scenario4 --output-dir outputs\nested_scenarios_2_4_easting_core11
+python pipeline\04_training\explain_nested_model_comparison.py --additional-cases
+python pipeline\04_training\assess_nested_scenario_capture.py --all-scenarios
+```
+
+Scenario 2 selects the lowest cosine-similarity decile using training
+deposits; its candidate-cell preprocessing permits missing values. Scenario
+4 retains reviewed training negatives and adds a matched number of
+complete-case Mahalanobis-selected cells, using the same seeds and selection
+rules as Scenario 3. Generated cells exclude labelled locations and
+validation buffers; easting runs also exclude the held-out band. Each split
+uses one reproducible generated-negative selection, not an average over the
+ten selections of the earlier fixed-model sensitivity analysis.
+
+The full-data maps are in each new run's `final_models` directory; SHAP
+outputs and the all-scenario fold-metric table are under
+`outputs\nested_model_comparison`. Export `RF_targets.gpkg` and
+`XGBoost_targets.gpkg` for each scenario and fold scheme using the exporter
+above with the corresponding model and output directories. Final-model
+tuning uses the same labelled locations to define inner folds regardless of
+outer evaluation scheme; the fitted training sample follows each strategy.
+The outer-fold assessments, not the final maps, distinguish the geographic
+holdouts. Results describe the inspected folds and one
+generated sample per split, not independent evidence of strategy superiority.
+
 `python pipeline/04_training/nested_predictor_groups.py` applies the same
 limited inner-fold ROC-AUC search to the five predictor groups using the
 primary spatial folds. It saves inner tuning, outer-fold metrics, predictions,

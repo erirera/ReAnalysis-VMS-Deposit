@@ -1,0 +1,11 @@
+{
+  "fold_scheme": "spatial",
+  "outer_folds": 5,
+  "inner_folds": 4,
+  "generated_negative_size": "matched to reviewed negatives available in the corresponding fit split",
+  "scenarios": [
+    "scenario2",
+    "scenario4"
+  ],
+  "easting_validation": "Five coordinate-derived primary spatial folds with 5 km buffered training."
+}

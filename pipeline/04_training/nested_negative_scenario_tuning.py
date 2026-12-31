@@ -1,4 +1,4 @@
-"""Nested spatial tuning for reviewed and Mahalanobis-selected negatives."""
+"""Nested spatial tuning for alternative negative-label strategies."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from build_dataset import FEATURE_RASTERS
 from build_preliminary_maps import read_predictors, score_grid, select_features
 from compare_negative_strategies import (
-    easting_quantile_folds, eligible_cells, mahalanobis_candidates, sample_candidates,
+    combine_negative_sources, dissimilar_candidates, easting_quantile_folds,
+    eligible_cells, mahalanobis_candidates, sample_candidates,
 )
 from nested_spatial_tuning import PARAMETERS, inner_splits, tuned_model
 
@@ -47,7 +48,7 @@ def scenario_training_data(
     """Build one scenario's training set without selecting negatives near validation."""
     if scenario == "scenario1":
         return features[train_mask], labels[train_mask], np.empty(0, dtype=int), np.empty(0)
-    if scenario != "scenario3":
+    if scenario not in ("scenario2", "scenario3", "scenario4"):
         raise ValueError(f"Unknown negative strategy: {scenario}")
     if (train_mask.shape != labels.shape or grid_coords.shape != (len(grid), 2)
             or validation_coords.ndim != 2 or validation_coords.shape[1] != 2):
@@ -56,7 +57,7 @@ def scenario_training_data(
     positive = train_mask & (labels == 1)
     negative_count = int((train_mask & (labels == 0)).sum())
     if not positive.any() or negative_count <= 0:
-        raise ValueError("Scenario 3 needs training deposits and reviewed negatives to set its sample size.")
+        raise ValueError(f"{scenario} needs training deposits and reviewed negatives to set its sample size.")
     eligible, _ = eligible_cells(
         grid_coords, label_indices, validation_coords, SPATIAL_CV_BUFFER_M,
     )
@@ -64,14 +65,22 @@ def scenario_training_data(
         if eligible_grid_mask.shape != eligible.shape or eligible_grid_mask.dtype != bool:
             raise ValueError("Invalid geographic candidate-cell mask.")
         eligible &= eligible_grid_mask
-    candidates, distances, _ = mahalanobis_candidates(grid, eligible, features[positive])
+    if scenario == "scenario2":
+        candidates, scores, _ = dissimilar_candidates(grid, eligible, features[positive])
+    else:
+        candidates, scores, _ = mahalanobis_candidates(grid, eligible, features[positive])
     chosen = sample_candidates(candidates, negative_count, seed)
+    if scenario == "scenario4":
+        training_x, training_y = combine_negative_sources(
+            features[train_mask], labels[train_mask], grid[chosen],
+        )
+        return training_x, training_y, chosen, scores
     training_x = np.concatenate((features[positive], grid[chosen]))
     training_y = np.concatenate((
         np.ones(int(positive.sum()), dtype=int),
         np.zeros(negative_count, dtype=int),
     ))
-    return training_x, training_y, chosen, distances
+    return training_x, training_y, chosen, scores
 
 
 def selection_rows(
@@ -97,7 +106,8 @@ def selection_rows(
             "col": int(cols[index]),
             "x": float(grid_coords[index, 0]),
             "y": float(grid_coords[index, 1]),
-            "mahalanobis_distance": float(distances[index]),
+            "mahalanobis_distance": float(distances[index]) if scenario != "scenario2" else np.nan,
+            "cosine_similarity": float(distances[index]) if scenario == "scenario2" else np.nan,
         }
         for index in chosen
     ]
@@ -202,8 +212,19 @@ def main() -> None:
     parser.add_argument(
         "--fold-scheme", choices=("spatial", "easting-quantile"), default="spatial",
     )
+    parser.add_argument(
+        "--scenarios", nargs="+", choices=("scenario1", "scenario2", "scenario3", "scenario4"),
+        default=list(SCENARIOS),
+    )
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
-    out_dir = EASTING_OUT_DIR if args.fold_scheme == "easting-quantile" else PRIMARY_OUT_DIR
+    if len(set(args.scenarios)) != len(args.scenarios):
+        parser.error("Each scenario must be listed only once.")
+    if args.output_dir is None and tuple(args.scenarios) != SCENARIOS:
+        parser.error("Specify --output-dir for a different scenario set to preserve existing outputs.")
+    out_dir = args.output_dir or (
+        EASTING_OUT_DIR if args.fold_scheme == "easting-quantile" else PRIMARY_OUT_DIR
+    )
     specs = select_features(FEATURE_RASTERS, "core11")
     names = [name for name, _ in specs]
     manifest = pd.read_csv(DATASET_DIR / "feature_names.csv", header=None)[0].tolist()
@@ -247,7 +268,7 @@ def main() -> None:
     )
 
     outer_metrics, outer_predictions, tuning_records, generated, memberships = [], [], [], [], []
-    for scenario in SCENARIOS:
+    for scenario in args.scenarios:
         for outer_fold in range(5):
             outer_validation = folds == outer_fold
             outer_train = (
@@ -319,11 +340,11 @@ def main() -> None:
     generated.extend(write_full_data_models(
         out_dir, features, labels, coords, grid, grid_coords, label_indices,
         grid_rows, grid_cols, study, profile, names, frame["point_id"].to_numpy(),
-        args.fold_scheme,
+        args.fold_scheme, args.scenarios,
     ))
     pd.DataFrame(generated, columns=[
         "scenario", "stage", "outer_fold", "inner_fold", "seed", "row", "col",
-        "x", "y", "mahalanobis_distance",
+        "x", "y", "mahalanobis_distance", "cosine_similarity",
     ]).to_csv(out_dir / "generated_negative_selections.csv", index=False)
     summary = metrics_frame.groupby(["scenario", "model"], as_index=False).agg(
         mean_fold_roc_auc=("roc_auc", "mean"),
@@ -336,10 +357,11 @@ def main() -> None:
         "fold_scheme": args.fold_scheme,
         "outer_folds": 5,
         "inner_folds": 4,
-        "scenario3_generated_negative_size": "matched to reviewed negatives available in the corresponding fit split",
+        "generated_negative_size": "matched to reviewed negatives available in the corresponding fit split",
+        "scenarios": args.scenarios,
         "easting_validation": (
             "Five geographic easting-quantile bands; training labels retained in other bands. "
-            "Scenario 3 candidate cells exclude the held-out easting band and 5 km around held-out labels."
+            "Generated-negative candidates exclude the held-out easting band and 5 km around held-out labels."
             if args.fold_scheme == "easting-quantile" else
             "Five coordinate-derived primary spatial folds with 5 km buffered training."
         ),
@@ -363,6 +385,7 @@ def write_full_data_models(
     names: list[str],
     point_ids: np.ndarray,
     fold_scheme: str,
+    scenarios: list[str],
 ) -> list[dict]:
     all_training = np.ones(len(labels), dtype=bool)
     no_outer_validation = np.zeros(len(labels), dtype=bool)
@@ -370,7 +393,7 @@ def write_full_data_models(
     full_tuning = []
     full_tuning_dir = out_dir / "final_models"
     full_tuning_dir.mkdir(parents=True, exist_ok=True)
-    for scenario in SCENARIOS:
+    for scenario in scenarios:
         prepared, inner_selections, inner_memberships = prepare_inner_datasets(
             scenario, features, labels, coords, grid, grid_coords, label_indices,
             all_training, no_outer_validation, "full_data", grid_rows, grid_cols,
@@ -413,7 +436,7 @@ def write_full_data_models(
                     description="Nested-tuned relative model score; not a calibrated deposit probability",
                     scenario=scenario,
                     model=name,
-                    validation="Five-fold spatial outer evaluation; map refit on all scenario training data",
+                    validation=f"Five-fold {fold_scheme} outer evaluation; map refit on all scenario training data",
                 )
             joblib.dump(model, scenario_dir / f"{name}_model.joblib")
             model_info[name] = {
@@ -430,9 +453,16 @@ def write_full_data_models(
             "fold_scheme": fold_scheme,
             "models": model_info,
         }
-        if scenario == "scenario3":
+        if scenario in ("scenario3", "scenario4"):
             metadata["negative_selection"] = (
                 "Complete-case cells from the highest Mahalanobis-distance decile, selected using all "
+                "training deposits; all labelled cells excluded; seed 42."
+            )
+            if scenario == "scenario4":
+                metadata["negative_selection"] += " Reviewed drillhole negatives are also retained."
+        elif scenario == "scenario2":
+            metadata["negative_selection"] = (
+                "Cells from the lowest mean cosine-similarity decile, selected using all "
                 "training deposits; all labelled cells excluded; seed 42."
             )
         (scenario_dir / "metadata.json").write_text(

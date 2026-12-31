@@ -1,0 +1,11 @@
+case,model,rank,feature,mean_abs_shap,mean_shap
+scenario2_easting,random_forest,1,geol_is_vms_host_group,0.10898313618454836,0.0
+scenario2_easting,random_forest,2,geol_is_cover_or_intrusive,0.0727261612115484,0.0
+scenario2_easting,random_forest,3,geochem_zn_ppm_log10_idw,0.05682359318123176,0.0
+scenario2_easting,random_forest,4,dist_vms_host_contact_m,0.05009342505460168,0.0
+scenario2_easting,random_forest,5,geochem_sb_ppm_log10_idw,0.045462909226024806,0.0
+scenario2_easting,random_forest,6,geochem_mo_ppm_log10_idw,0.013728339024636327,0.0
+scenario2_easting,random_forest,7,gra_tzz_bmc,0.01342365811163937,0.0
+scenario2_easting,random_forest,8,gra_rtz_bmc_analytical_signal,0.012910635704260542,0.0
+scenario2_easting,random_forest,9,gra_rtz_bmc_tdr_radians,0.009675268332221876,0.0
+scenario2_easting,random_forest,10,geochem_as_ppm_log10_idw,0.009209887629051394,0.0

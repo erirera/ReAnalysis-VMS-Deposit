@@ -1,0 +1,11 @@
+case,model,rank,feature,mean_abs_shap,mean_shap
+scenario4_easting,random_forest,1,geochem_zn_ppm_log10_idw,0.027142314098784006,1.5785161487561467e-18
+scenario4_easting,random_forest,2,mag_fvd,0.023467689013760763,2.532202988629652e-18
+scenario4_easting,random_forest,3,geochem_ni_ppm_log10_idw,0.021629475849631978,-3.0090464085664046e-18
+scenario4_easting,random_forest,4,geochem_pca_pc1,0.021047358565903982,-1.0687869757203077e-18
+scenario4_easting,random_forest,5,mag_tdr_radians,0.019407482730095123,-5.598799465119458e-18
+scenario4_easting,random_forest,6,mag_rmi_bmc,0.016272375459733018,-2.063581006967671e-18
+scenario4_easting,random_forest,7,geochem_fa_factor2,0.015074638818988928,2.3677742231342203e-18
+scenario4_easting,random_forest,8,gra_txz_bmc,0.014407673669512839,-3.9051831805165087e-19
+scenario4_easting,random_forest,9,geochem_mo_ppm_log10_idw,0.013869725839948437,-4.003840439813768e-18
+scenario4_easting,random_forest,10,rad_th_bmc,0.010672894457718695,6.453829045695704e-19
