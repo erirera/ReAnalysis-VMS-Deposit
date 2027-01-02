@@ -16,12 +16,12 @@ drillholes assigned negative labels. Random Forest (RF) and XGBoost
 models were assessed using five spatial folds and a limited nested
 hyperparameter search. The integrated models used 45 predictors, including
 11 core till elements and eight derived multivariate geochemical variables.
-Predictor-group comparisons, held-out permutation importance, negative-label
-removal and selection experiments, an alternative spatial partition, and
-geochemical-availability sensitivity analyses were undertaken. Four
-nested-tuned negative-label strategies were assessed under primary spatial
-and geographic easting folds, with five predictor configurations compared
-for each. Scenario 1 used reviewed drillhole negatives
+Fixed-model negative-label and geochemical-availability sensitivities were
+conducted separately from nested-tuned assessments of four negative-label
+strategies under primary spatial and geographic easting folds. For each strategy and
+fold scheme, five classifier-input configurations were compared:
+geophysics, geochemistry, geology/structure, geophysics plus geochemistry,
+and all three combined. Scenario 1 used reviewed drillhole negatives
 and is the primary baseline; its spatial-fold integrated models are the
 primary assessment. Scenario 2 replaced the reviewed negatives with cosine-dissimilar
 grid cells; Scenario 3 replaced them with complete-case
@@ -31,13 +31,16 @@ each strategy were interpreted using SHAP and used to produce per-model
 target layers.
 Generated negatives were selected using training deposits and all 45
 predictors and excluded from held-out easting bands; they are proxy labels,
-not confirmed barren sites. Their selection also used predictors omitted from
-some reduced-configuration models.
+not confirmed barren sites. Within each split, the same selections were used
+across configurations, so reduced models remained dependent on omitted
+predictors through negative selection.
 
 Mean spatial-fold ROC-AUC for the integrated models was 0.573 for RF and
 0.595 for XGBoost, with fold ranges of 0.110–0.744 and 0.143–0.810,
-respectively. Across strategies and fold schemes, combining geophysics and
-geochemistry did not consistently improve mean ROC-AUC over geophysics alone.
+respectively. The highest mean predictor-configuration ROC-AUC varied by
+strategy, fold scheme and classifier. Across these comparisons, combining
+geophysics and geochemistry did not consistently improve mean ROC-AUC over
+geophysics alone.
 At the top 10%, 20% and 30%
 of five fold-specific maps, held-out deposit capture was 20.0%, 40.0% and
 53.3% for RF, and 11.1%, 31.1% and 46.7% for XGBoost, respectively.
@@ -394,8 +397,8 @@ flowchart TD
     NS --> NC["Nested-tuned scenario assessment<br/>5 primary spatial or 5 easting outer folds<br/>Easting: no 5 km label separation<br/>4 inner spatial tuning folds; RF and XGBoost<br/>One generated selection per split for Scenarios 2-4"]
     FC ~~~ NC
     FH ~~~ NC
-    NC --> NE["Held-out scenario comparison<br/>ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%"]
-    NC --> PG["Nested predictor-group comparison<br/>All four strategies; both fold schemes<br/>Five configurations; shared full-45-predictor<br/>proxy selections in Scenarios 2-4"]
+    NC --> NE["Integrated 45-predictor comparison<br/>Held-out ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%<br/>Scenario 1 spatial is primary"]
+    NC --> PG["Nested predictor-group comparison<br/>All four strategies; both fold schemes<br/>Geophysics, geochemistry, geology/structure,<br/>geophysics + geochemistry, integrated<br/>Tune each configuration separately<br/>Shared split-specific proxy selections<br/>based on all 45 predictors in Scenarios 2-4"]
     NC --> PI["Held-out permutation importance<br/>Primary spatial Scenario 1 integrated models"]
     NS --> NT["Full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>One training sample per strategy<br/>Scenario 1 is the primary final fit"]
     NE -. "Inspected primary results<br/>informed development choices" .-> NT
@@ -428,7 +431,13 @@ stations. The nested scenario assessment compares all four strategies under
 both outer-fold schemes; Scenario 1 is the reviewed-label baseline in each.
 Scenario 1 under the primary spatial folds is the primary integrated
 assessment, whereas Scenario 1 under easting folds is an alternative
-evaluation of the same label strategy. Each strategy's final model is tuned using
+evaluation of the same label strategy. The five-configuration comparison
+separately tunes geophysics, geochemistry, geology/structure, geophysics
+plus geochemistry, and the integrated set for each strategy and fold
+scheme. The integrated configuration is the same assessment represented
+in the held-out scenario comparison, not a second independent experiment.
+Only the integrated scenario models were used for the illustrated held-out
+deposit-capture and final-map outputs. Each strategy's final model is tuned using
 four folds defined from all 128 labels and refitted to its own full-data
 training sample, not copied or averaged from the outer-fold models. The
 final fit for a strategy is the same across the two outer-fold schemes;
@@ -443,9 +452,10 @@ not the primary nested-tuned model. Predictor-group and station-availability
 analyses address different questions: the predictor-group comparison covers
 all four strategies under both fold schemes, whereas station availability
 uses reviewed labels. Removal sensitivity starts from the reviewed labels
-and removes a subset. Generated-negative selections in the predictor-group
-comparison were made using all 45 predictors, even for models fitted to
-fewer predictors.
+and removes a subset. In Scenarios 2–4, each split's generated-negative
+selection was made using all 45 predictors and reused across configurations,
+even for models fitted to fewer predictors. Thus, the comparison does not
+isolate complete pipelines from the omitted predictors.
 Fixed-model scenario sensitivity uses ten selections per split for
 Scenarios 2–4; nested tuning uses one. Fixed full-data fits also use one
 selection per applicable strategy. Dashed feedback indicates that inspected
