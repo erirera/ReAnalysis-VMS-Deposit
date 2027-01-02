@@ -400,12 +400,12 @@ flowchart TD
     NC --> NE["Integrated 45-predictor comparison<br/>Held-out ROC-AUC, average precision<br/>and deposit capture at top 10%, 20%, 30%<br/>Scenario 1 spatial is primary"]
     NC --> PG["Nested predictor-group comparison<br/>All four strategies; both fold schemes<br/>Geophysics, geochemistry, geology/structure,<br/>geophysics + geochemistry, integrated<br/>Tune each configuration separately<br/>Shared split-specific proxy selections<br/>based on all 45 predictors in Scenarios 2-4"]
     NC --> PI["Held-out permutation importance<br/>Primary spatial Scenario 1 integrated models"]
-    NS --> NT["Full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>One training sample per strategy<br/>Scenario 1 is the primary final fit"]
+    NS --> NT["Separate full-data tuning and refit<br/>4 inner folds defined from 128 labels<br/>Not an outer-fold model<br/>Scenario 1: primary final RF and XGBoost"]
     NE -. "Inspected primary results<br/>informed development choices" .-> NT
     NT --> NM["Full-study RF and XGBoost maps<br/>All four strategies; uncalibrated scores"]
     NT --> NH["Nested-tuned top-10-feature SHAP<br/>Training-sample explanations, not validation"]
     NM --> NZ["Per-model target layers<br/>All four strategies; top 10%, 20% and 30%"]
-    NZ --> Z["Primary Scenario 1<br/>RF-XGBoost shared zones<br/>and filtered shortlist"]
+    NZ --> Z["Primary Scenario 1 full-data maps<br/>Intersect RF and XGBoost high-score areas<br/>Filter shared top-10% zones for shortlist"]
 
     D --> NR["Negative-label removal sensitivity<br/>Scenario 1 reviewed labels as baseline<br/>Fixed models; 10% and 20% removed<br/>10 repetitions per rate"]
     D --> GC["Geochemical-availability sensitivity<br/>Scenario 1 reviewed labels; fixed models<br/>Withhold validation-region stations<br/>Rebuild geochemical predictors"]
@@ -437,13 +437,16 @@ plus geochemistry, and the integrated set for each strategy and fold
 scheme. The integrated configuration is the same assessment represented
 in the held-out scenario comparison, not a second independent experiment.
 Only the integrated scenario models were used for the illustrated held-out
-deposit-capture and final-map outputs. Each strategy's final model is tuned using
-four folds defined from all 128 labels and refitted to its own full-data
-training sample, not copied or averaged from the outer-fold models. The
-final fit for a strategy is the same across the two outer-fold schemes;
-Scenario 1 is the primary final fit. Its individual target layers are
-included in the all-scenario outputs, while shared zones and the filtered
-shortlist are additional primary-model screens.
+deposit-capture and final-map outputs. The spatial and easting outer-fold
+models provide alternative assessments; neither set of outer-fold models
+produced the primary shortlist. Separately, each strategy's final RF and
+XGBoost models are tuned using four folds defined from all 128 labels and
+refitted to its own full-data training sample, not copied or averaged from
+the outer-fold models. Scenario 1's full-data RF and XGBoost score maps are
+identical across the two fold-scheme runs. The primary shared zones were
+derived from those full-data maps, and their shared top-10% zones were
+filtered to produce the shortlist. Identical final maps do not make the two
+outer-fold assessments independent validations of the shortlist.
 
 Fixed-model sensitivity and SHAP are presented first but are separate from,
 and are not inputs to, the nested-tuned analysis.
@@ -471,7 +474,8 @@ predictions for labelled locations omitted from each fold's model training.
 Fixed-model sensitivity analyses examine hypothetical negative-label
 removal or selection, spatial partition and geochemical station
 availability. Separate full-data tuning produces the primary and other
-scenario maps; the primary map is the Scenario 1 fit, not a further model.
+scenario maps; the primary maps are the Scenario 1 RF and XGBoost fits, not
+maps produced by either outer-fold assessment.
 Fixed-model full-data fits and their SHAP explanations are retained for all
 four strategies and do not replace the nested-tuned maps.
 
@@ -831,9 +835,12 @@ each used the 45 deposits and 83 generated negatives; Scenario 4 used the
 45 deposits, 83 reviewed negatives and 83 generated negatives. Scenarios 3
 and 4 used the same reproducible full-data Mahalanobis selection. These
 full-data maps are not the outer-fold models and do not provide independent
-validation. Scenario 1 selected the same final hyperparameters and training
-sample as the primary model; Scenario 3 selected a different RF setting and
-used generated rather than reviewed negatives.
+validation. Scenario 1's full-data RF and XGBoost maps are identical across
+the spatial- and easting-assessment runs; neither set of held-out models is
+the final map-producing fit. Scenario 1 selected the same final
+hyperparameters and training sample as the primary models; Scenario 3
+selected a different RF setting and used generated rather than reviewed
+negatives.
 
 #### 3.4.5. Permutation importance and SHAP analysis
 
@@ -917,7 +924,10 @@ counts are apparent training intersections, not held-out capture.
 were tuned over the same limited grids using four coordinate-based,
 cluster-preserving folds formed from all 128 labelled locations, then
 refitted on the strategy's full-data training sample and applied separately
-to the study grid. Scenario 1 is the primary final fit. Individual-model
+to the study grid. The primary final maps are the separate Scenario 1 RF
+and XGBoost full-data fits, not the spatial or easting outer-fold models.
+The Scenario 1 full-data maps are identical across the two assessment runs.
+Individual-model
 target GeoPackages were exported from these maps for all four strategies.
 Each contains four-neighbour connected top-10%, top-20% and top-30% layers,
 with score ties included and no area or distance filter. Top-10 TreeSHAP
@@ -937,8 +947,10 @@ average across five distinct fold maps, not an area measured on one combined
 map. Cells tied at a cutoff were included. Sensitivity, specificity and
 precision were calculated relative to the labelled sample.
 
-For the primary target screen, cells selected by both models at each nominal
-cutoff were grouped into zones using four-neighbour connectivity. For the
+For the primary target screen, cells selected by both Scenario 1 full-data
+models at each nominal cutoff were grouped into zones using four-neighbour
+connectivity. No outer-fold predictions were combined to construct these
+zones. For the
 shared top-10% zones, minimum-area thresholds of 0.5, 1 and 2 km² were
 crossed with minimum distances of 0.5, 2 and 5 km from known VMS locations.
 Thresholds were inclusive. Selected zones were characterized using mapped
