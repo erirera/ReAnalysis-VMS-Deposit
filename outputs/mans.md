@@ -1450,8 +1450,10 @@ contributions at the training locations were `mag_fvd` (0.0392), nickel
 These rankings describe the final models on the labelled sample and should
 not be interpreted as held-out predictive importance or causal effects.
 
-**Table 14.** Top 10 predictors for each final full-data model ranked by
-mean absolute SHAP value across the 128 labelled training locations.
+**Table 14. Scenario 1 — reviewed drillholes.** Top 10 predictors by mean
+absolute SHAP value for the primary nested-tuned full-data fits, using
+45 deposits and 83 reviewed negative locations as the explanation sample
+and background.
 
 | Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
 |---:|---|---:|---|---:|
@@ -1489,18 +1491,33 @@ feature correlations and the quantities measured may contribute to this
 contrast; it does not by itself establish why nickel was influential or
 whether it is a reliable exploration indicator.
 
-For the nested-tuned Scenario 1 easting case, RF and XGBoost selected the
-same full-data settings and used the same training examples as the primary
-models. Their full-data predictions and SHAP rankings therefore matched
-those in Table 14. The nested-tuned Scenario 3 easting case differed:
-interpolated zinc ranked first for both models, with mean absolute SHAP
-values of 0.1312 for RF and 0.1033 for XGBoost. These results explain
-contributions at the respective training locations relative to
-scenario-specific backgrounds; they are neither held-out importance nor
-estimates of causal effects.
+The Scenario 1 full-data models produced the same predictions and SHAP
+rankings in the spatial and easting assessment runs. For Scenario 2, the
+VMS host-group indicator ranked first for RF and XGBoost, with mean
+absolute SHAP values of 0.1090 and 0.2026 (Table 15).
 
-**Table 15.** Top 10 predictors by mean absolute SHAP value for the
-nested-tuned Scenario 3 easting full-data fits, using 45 deposits and 83
+**Table 15. Scenario 2 — cosine dissimilarity.** Top 10 predictors by mean
+absolute SHAP value for the nested-tuned full-data fits, using 45 deposits and 83
+cosine-selected negative cells as the explanation sample and background.
+
+| Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `geol_is_vms_host_group` | 0.1090 | `geol_is_vms_host_group` | 0.2026 |
+| 2 | `geol_is_cover_or_intrusive` | 0.0727 | `geochem_zn_ppm_log10_idw` | 0.0923 |
+| 3 | `geochem_zn_ppm_log10_idw` | 0.0568 | `gra_rtz_bmc_analytical_signal` | 0.0353 |
+| 4 | `dist_vms_host_contact_m` | 0.0501 | `gra_tzz_bmc` | 0.0314 |
+| 5 | `geochem_sb_ppm_log10_idw` | 0.0455 | `geochem_sb_ppm_log10_idw` | 0.0169 |
+| 6 | `geochem_mo_ppm_log10_idw` | 0.0137 | `geochem_pca_pc4` | 0.0166 |
+| 7 | `gra_tzz_bmc` | 0.0134 | `mag_thg` | 0.0161 |
+| 8 | `gra_rtz_bmc_analytical_signal` | 0.0129 | `rad_k_bmc` | 0.0138 |
+| 9 | `gra_rtz_bmc_tdr_radians` | 0.0097 | `geochem_pca_pc3` | 0.0124 |
+| 10 | `geochem_as_ppm_log10_idw` | 0.0092 | `gra_tyz_bmc` | 0.0113 |
+
+For Scenario 3, interpolated zinc ranked first for both models, with mean
+absolute SHAP values of 0.1312 for RF and 0.1033 for XGBoost (Table 16).
+
+**Table 16. Scenario 3 — Mahalanobis distance.** Top 10 predictors by mean
+absolute SHAP value for the nested-tuned full-data fits, using 45 deposits and 83
 generated-negative cells as the explanation sample and background.
 
 | Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
@@ -1516,14 +1533,33 @@ generated-negative cells as the explanation sample and background.
 | 9 | `rad_uk_bmc` | 0.0128 | `geochem_ni_ppm_log10_idw` | 0.0276 |
 | 10 | `geochem_sb_ppm_log10_idw` | 0.0125 | `gra_txz_bmc` | 0.0260 |
 
-For Scenario 2, the VMS host-group indicator ranked first for RF and
-XGBoost, with mean absolute SHAP values of 0.1090 and 0.2026. For Scenario 4,
-interpolated zinc ranked first for both models, at 0.0271 and 0.0603.
-Scenario 2 explanations used 45 deposits and 83 generated cells; Scenario 4
-used those deposits, 83 reviewed negatives and 83 generated cells. Because
-the models, explanation samples and backgrounds differ, SHAP magnitudes
-should not be interpreted as directly comparable measures of geological
-importance across strategies.
+For Scenario 4, interpolated zinc ranked first for both models, with mean
+absolute SHAP values of 0.0271 for RF and 0.0603 for XGBoost (Table 17).
+
+**Table 17. Scenario 4 — reviewed drillholes plus Mahalanobis negatives.**
+Top 10 predictors by mean absolute SHAP value for the nested-tuned
+full-data fits, using 45 deposits, 83 reviewed
+negative locations and 83 generated-negative cells as the explanation
+sample and background.
+
+| Rank | RF predictor | Mean absolute SHAP | XGBoost predictor | Mean absolute SHAP |
+|---:|---|---:|---|---:|
+| 1 | `geochem_zn_ppm_log10_idw` | 0.0271 | `geochem_zn_ppm_log10_idw` | 0.0603 |
+| 2 | `mag_fvd` | 0.0235 | `mag_tdr_radians` | 0.0457 |
+| 3 | `geochem_ni_ppm_log10_idw` | 0.0216 | `geochem_fa_factor2` | 0.0348 |
+| 4 | `geochem_pca_pc1` | 0.0210 | `geochem_ni_ppm_log10_idw` | 0.0334 |
+| 5 | `mag_tdr_radians` | 0.0194 | `geochem_pca_pc1` | 0.0331 |
+| 6 | `mag_rmi_bmc` | 0.0163 | `rad_th_bmc` | 0.0321 |
+| 7 | `geochem_fa_factor2` | 0.0151 | `mag_rmi_bmc` | 0.0294 |
+| 8 | `gra_txz_bmc` | 0.0144 | `gra_txz_bmc` | 0.0282 |
+| 9 | `geochem_mo_ppm_log10_idw` | 0.0139 | `fault_density_2km` | 0.0262 |
+| 10 | `rad_th_bmc` | 0.0107 | `rad_uk_bmc` | 0.0198 |
+
+These results describe contributions at each model's training locations
+relative to its scenario-specific background. They are not held-out
+importance or causal effects. Because fitted models, explanation samples
+and backgrounds differ, SHAP magnitudes should not be interpreted as
+directly comparable measures of geological importance across strategies.
 
 For the separate fixed-model fits, the leading RF and XGBoost predictors,
 respectively, were magnetic first vertical derivative and geochemical PC1
